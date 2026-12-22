@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="مقالات شطرنج ChessHub — آموزش، استراتژی، تاریخچه و نکات حرفه‌ای + انتشار مستقیم مقاله توسط کاربران" />
+    <title>ChessHub | مقالات</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | مقالات" />
+    <meta property="og:description" content="مقالات شطرنج ChessHub — آموزش، استراتژی، تاریخچه و نکات حرفه‌ای + انتشار مستقیم مقاله توسط کاربران" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="css/articles.css?v=20.0" />
+      <link rel="stylesheet" href="/css/site.css?v=26.3" />
+      <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+      <style>
+      /* دکمه‌های سربرگ */
+      .btn-sm { border: 1px solid var(--gray-border, #e2e8f0); background: #fff; color: var(--text-dark, #334155); font-family: "Vazir", sans-serif; font-size: 0.76rem; font-weight: 800; padding: 0.45rem 1.1rem; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: 0.15s; }
+      .btn-sm:hover { border-color: var(--accent, #3182ce); color: var(--accent-dark, #2c5282); }
+      .btn-sm.primary { background: linear-gradient(135deg, var(--accent, #3182ce), #1e5a9e); border-color: transparent; color: #fff; }
+      .btn-sm.primary:hover { filter: brightness(1.08); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="header-placeholder"></div>
+
+      <section class="lsuite-head">
+        <div class="lsuite-head-text">
+          <h1>مقالات شطرنج</h1>
+          <p>آموزش، استراتژی و تاریخچه — به زبان ساده، برای پیشرفت واقعی</p>
+        </div>
+        <div class="lsuite-head-actions">
+          <button class="btn-sm primary" id="writeOpenBtn" type="button"><i class="fas fa-feather-pointed"></i> نوشتن مقاله</button>
+          <button class="btn-sm" type="button" onclick="ContribGuide.open('articles')"><i class="fas fa-circle-question"></i> راهنما</button>
+        </div>
+      </section>
+
+      <div class="art-grid" id="artGrid"></div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <!-- ===== خواندن مقاله ===== -->
+    <div class="art-reader" id="artReader">
+      <div class="art-reader-head">
+        <h2 id="readerTitle"></h2>
+        <div class="reader-actions">
+          <button id="readerEdit" style="display:none"><i class="fas fa-pen"></i> ویرایش</button>
+          <button id="readerDelete" style="display:none"><i class="fas fa-trash-alt"></i> حذف</button>
+          <button id="readerClose"><i class="fas fa-xmark"></i> بستن</button>
+        </div>
+      </div>
+      <div class="art-reader-body" id="readerBody"></div>
+    </div>
+
+    <!-- ===== دفترچه نوشتن مقاله ===== -->
+    <div class="writer" id="writer">
+      <div class="writer-head">
+        <h2 id="writerHeadTitle"><i class="fas fa-feather-pointed"></i> نوشتن مقاله جدید</h2>
+        <button id="writerClose"><i class="fas fa-xmark"></i> بستن</button>
+      </div>
+      <div class="writer-body">
+        <!-- ═══ کارت ۱: اطلاعات پایه ═══ -->
+        <section class="w-card">
+          <header class="w-card-head">
+            <span class="w-card-ico"><i class="fas fa-circle-info"></i></span>
+            <div>
+              <h3>اطلاعات پایه</h3>
+              <p>نویسنده، دسته‌بندی، آیکن و عنوان مقاله</p>
+            </div>
+          </header>
+          <div class="w-card-body">
+            <div class="w-row">
+              <div class="w-field">
+                <label>نام نویسنده <span class="req">*</span></label>
+                <input type="text" id="wAuthor" maxlength="40" readonly placeholder="پروفایل تو" style="background:#f3f5fa;color:#6b7590" />
+                <div class="w-hint">👤 نام تو از پروفایلی که در شروع انتخاب کردی می‌آید و در کل سایت یکسان است.</div>
+              </div>
+              <div class="w-field">
+                <label>دسته‌بندی</label>
+                <select id="wCat">
+                  <option value="مبانی">مبانی</option>
+                  <option value="تاکتیک">تاکتیک</option>
+                  <option value="آخربازی">آخربازی</option>
+                  <option value="گشایش">گشایش</option>
+                  <option value="استراتژی">استراتژی</option>
+                  <option value="تاریخچه">تاریخچه</option>
+                  <option value="پیشرفت">پیشرفت و روانشناسی</option>
+                  <option value="سایر">سایر</option>
+                </select>
+              </div>
+            </div>
+            <div class="w-field">
+              <label>آیکن کارت مقاله</label>
+              <div class="w-icon-row">
+                <span class="w-icon-preview" id="wIconPreview"><i class="fas fa-book-open"></i></span>
+                <select id="wIcon"></select>
+              </div>
+              <div class="w-hint">آیکن کارت را از همان مجموعهٔ آیکن‌های «گشایش همکاری» انتخاب کن.</div>
+            </div>
+            <div class="w-field">
+              <label>عنوان مقاله <span class="req">*</span></label>
+              <input type="text" id="wTitle" maxlength="120" placeholder="مثلاً: راز حمله به شاه در پرتگاه وزیر" />
+            </div>
+            <div class="w-field">
+              <label>توضیح کوتاه (نمایش روی کارت) <span class="req">*</span></label>
+              <textarea id="wDesc" maxlength="300" style="min-height:70px" placeholder="در یک تا دو جمله بگو خواننده با خوندن این مقاله چه چیزی یاد می‌گیرد…"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ کارت ۲: متن مقاله ═══ -->
+        <section class="w-card">
+          <header class="w-card-head">
+            <span class="w-card-ico"><i class="fas fa-file-lines"></i></span>
+            <div>
+              <h3>متن مقاله</h3>
+              <p>قالب‌بندی ساده: تیتر با ##، فهرست با -، خط خالی = پاراگراف</p>
+            </div>
+          </header>
+          <div class="w-card-body">
+            <div class="w-field">
+              <label>متن مقاله <span class="req">*</span></label>
+              <textarea id="wBody" maxlength="40000" placeholder="مقاله‌ات را این‌جا بنویس…"></textarea>
+              <div class="w-hint">
+                <b>راهنمای قالب‌بندی ساده:</b>
+                خطی که با <b>##</b> شروع شود → تیتر فرعی &nbsp;|&nbsp;
+                خطی که با <b>-</b> شروع شود → فهرست گلوله‌ای &nbsp;|&nbsp;
+                خط خالی → پاراگراف جدید.
+                هر خط عادی یک پاراگراف کامل مقاله است.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ کارت ۳: انتشار ═══ -->
+        <section class="w-card">
+          <header class="w-card-head">
+            <span class="w-card-ico"><i class="fas fa-rocket"></i></span>
+            <div>
+              <h3>انتشار</h3>
+              <p>مقاله بلافاصله برای همهٔ کاربران سایت نمایش داده می‌شود</p>
+            </div>
+          </header>
+          <div class="w-card-body">
+            <div class="w-actions">
+              <button class="primary" id="wPublish"><i class="fas fa-paper-plane"></i> انتشار برای همه</button>
+              <button id="wCancel">انصراف</button>
+            </div>
+            <div class="w-note">
+              <b>انتشار مستقیم:</b> مقاله بلافاصله با نام تو برای <b>همه‌ی کاربران سایت</b> در همین صفحه نمایش داده می‌شود.
+              فقط خودت (با همین نام نویسنده) می‌توانی بعداً آن را <b>ویرایش</b> یا <b>حذف</b> کنی. لطفاً محتوای خودت را بنویس.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/author.js"></script>
+    <script src="js/profile.js?v=14.1"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="js/articles-data.js?v=14.1"></script>
+    <script src="js/contrib-guide.js?v=14.1"></script>
+    <script>
+      (function () {
+        "use strict";
+        const FA = "0123456789";
+        function fa(n) { return String(n).replace(/\d/g, function (d) { return FA[+d]; }); }
+        function $(id) { return document.getElementById(id); }
+        function escapeHtml(v) {
+          return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+        function currentUser() {
+          return (window.ChessHubAuthor && window.ChessHubAuthor.name) || "";
+        }
+
+        // ═══════════ مقالات پایه (جزئی از کد سایت) ═══════════
+                /* 🔑 v11.32 — مقالات پایه از فایل مشترک + لایهٔ اورراید ادمین */
+        let articlesForRender = (window.articlesData || []).slice();
+        const ARTICLES = window.articlesData || [];
+
+        // ═══════════ آیکن‌های «گشایش همکاری» — دقیقاً همان 20 آیکن ═══════════
+        const COOP_ICONS = [
+          "fas fa-book-open",
+          "fas fa-chess-queen",
+          "fas fa-chess-king",
+          "fas fa-chess-rook",
+          "fas fa-chess-bishop",
+          "fas fa-chess-knight",
+          "fas fa-chess-pawn",
+          "fas fa-chess-board",
+          "fas fa-flag-checkered",
+          "fas fa-crown",
+          "fas fa-shield-alt",
+          "fas fa-bolt",
+          "fas fa-fire",
+          "fas fa-brain",
+          "fas fa-crosshairs",
+          "fas fa-bullseye",
+          "fas fa-graduation-cap",
+          "fas fa-puzzle-piece",
+          "fas fa-lightbulb",
+          "fas fa-star",
+        ];
+        // 🏷️ برچسب فارسی هر آیکن — در کشوی انتخاب به‌جای نام انگلیسی کلاس نمایش داده می‌شود
+        const COOP_ICON_LABELS = {
+          "fas fa-book-open": "کتاب باز (آموزش)",
+          "fas fa-chess-queen": "وزیر",
+          "fas fa-chess-king": "شاه",
+          "fas fa-chess-rook": "رخ",
+          "fas fa-chess-bishop": "فیل",
+          "fas fa-chess-knight": "اسب",
+          "fas fa-chess-pawn": "پیاده",
+          "fas fa-chess-board": "صفحهٔ شطرنج",
+          "fas fa-flag-checkered": "پایان بازی",
+          "fas fa-crown": "تاج (قهرمانی)",
+          "fas fa-shield-alt": "سپر (دفاع)",
+          "fas fa-bolt": "برق (سرعت)",
+          "fas fa-fire": "آتش (حمله)",
+          "fas fa-brain": "مغز (استراتژی)",
+          "fas fa-crosshairs": "نشانه‌گیری (تاکتیک)",
+          "fas fa-bullseye": "هدف",
+          "fas fa-graduation-cap": "کلاه فارغ‌التحصیلی (یادگیری)",
+          "fas fa-puzzle-piece": "پازل",
+          "fas fa-lightbulb": "لامپ (نکته)",
+          "fas fa-star": "ستاره",
+        };
+
+        function initIconSelect() {
+          const sel = $("wIcon");
+          if (!sel) return;
+          COOP_ICONS.forEach(function (ic) {
+            const o = document.createElement("option");
+            o.value = ic;
+            o.textContent = COOP_ICON_LABELS[ic] || ic.replace("fas fa-", "").replace(/-/g, " ");
+            sel.appendChild(o);
+          });
+          sel.addEventListener("change", updateIconPreview);
+        }
+
+        function updateIconPreview() {
+          const el = $("wIconPreview");
+          if (!el) return;
+          el.innerHTML = '<i class="' + ($("wIcon").value || COOP_ICONS[0]) + '"></i>';
+        }
+
+        // ═══════════ وضعیت ═══════════
+        let communityArticles = []; // 🌍 مقالات عمومی کاربران (از سرور)
+        let currentViewing = null;  // مقاله‌ی در حال خواندن
+        let editingArticle = null;  // ✏️ مقاله‌ی در حال ویرایش (null = نوشتن مقاله‌ی جدید)
+
+        // متن خام مقاله کاربر → HTML امن (فرار کامل + قالب‌بندی ساده)
+        function formatUserBody(raw) {
+          const lines = String(raw || "").split(/\r?\n/);
+          let html = "";
+          let inList = false;
+          const closeList = function () { if (inList) { html += "</ul>"; inList = false; } };
+          lines.forEach(function (line) {
+            const t = line.trim();
+            if (!t) { closeList(); return; }
+            if (t.indexOf("###") === 0) {
+              closeList();
+              html += "<h2>" + escapeHtml(t.slice(3).trim()) + "</h2>";
+            } else if (t.indexOf("##") === 0) {
+              closeList();
+              html += "<h2>" + escapeHtml(t.slice(2).trim()) + "</h2>";
+            } else if (t.indexOf("-") === 0) {
+              if (!inList) { html += "<ul>"; inList = true; }
+              html += "<li>" + escapeHtml(t.slice(1).trim()) + "</li>";
+            } else {
+              closeList();
+              html += "<p>" + escapeHtml(t) + "</p>";
+            }
+          });
+          closeList();
+          return html;
+        }
+
+        function readMinutes(a) {
+          if (a.read) return a.read;
+          const words = String(a.body || "").split(/\s+/).filter(Boolean).length;
+          return Math.max(1, Math.round(words / 180));
+        }
+
+        // ═══════════ رندر لیست ═══════════
+        function renderArticles() {
+          const grid = $("artGrid");
+          if (!grid) return;
+          grid.innerHTML = "";
+
+          articlesForRender.forEach(function (a) {
+            grid.appendChild(buildCard(a, false));
+          });
+
+          if (!communityArticles.length) {
+            const empty = document.createElement("div");
+            empty.className = "art-empty";
+            empty.innerHTML =
+              '<i class="fas fa-feather-pointed"></i>' +
+              "هنوز هیچ مقاله‌ای توسط کاربران منتشر نشده — تو اولین نفر باش! " +
+              "با دکمه‌ی «نوشتن مقاله جدید» مقاله‌ات بلافاصله برای همه منتشر می‌شود.";
+            grid.appendChild(empty);
+            return;
+          }
+          communityArticles.forEach(function (a) {
+            grid.appendChild(buildCard(a, true));
+          });
+        }
+
+        function buildCard(a, isCommunity) {
+          const card = document.createElement("div");
+          card.className = "art-card" + (isCommunity ? " community" : "");
+          card.innerHTML =
+            '<div class="a-icon"><i class="fas ' +
+            escapeHtml(isCommunity ? a.icon || COOP_ICONS[0] : a.icon) +
+            '"></i></div>' +
+            "<h3>" + escapeHtml(a.title) + "</h3>" +
+            "<p>" + escapeHtml(a.desc) + "</p>" +
+            '<div class="a-meta">' +
+            "<span><i class=\"fas fa-tag\"></i> " + escapeHtml(a.cat) + "</span>" +
+            (isCommunity
+              ? '<span class="a-author"><i class="fas fa-pen-nib"></i> ' + escapeHtml(a.author || "ناشناس") + "</span>"
+              : "") +
+            '<span class="a-read"><i class="fas fa-book-open"></i> ' + fa(readMinutes(a)) + " دقیقه مطالعه</span>" +
+            "</div>";
+          card.addEventListener("click", function () { openReader(a, isCommunity); });
+          return card;
+        }
+
+        // ═══════════ خواندن ═══════════
+        function openReader(a, isCommunity) {
+          currentViewing = isCommunity ? a : null;
+          $("readerTitle").textContent = a.title;
+          let hero =
+            '<div class="a-hero"><span class="a-cat">' + escapeHtml(a.cat) + "</span>" +
+            "<span><i class='fas fa-clock'></i> " + fa(readMinutes(a)) + " دقیقه مطالعه</span>";
+          if (isCommunity) {
+            hero +=
+              '<span class="a-byuser"><i class="fas fa-globe"></i> مقاله‌ی کاربران — اثر ' +
+              escapeHtml(a.author || "ناشناس") + "</span>";
+          } else {
+            hero += "<span><i class='fas fa-chess-queen'></i> ChessHub</span>";
+          }
+          hero += "</div>";
+
+          $("readerBody").innerHTML = hero +
+            '<article class="a-prose">' + (isCommunity ? formatUserBody(a.body) : a.body) + "</article>";
+
+          // ویرایش/حذف فقط توسط نویسنده‌ی همان مقاله (یا آپلودکننده‌ی فایل — مطابق مجوز سرور)
+          const me = currentUser();
+          const isMine = isCommunity && me &&
+            (a.author === me || (!!a.importedBy && a.importedBy === me));
+          const editBtn = $("readerEdit");
+          editBtn.style.display = isMine ? "flex" : "none";
+          editBtn.onclick = function () {
+            closeReader();
+            openWriter(a);
+          };
+          const delBtn = $("readerDelete");
+          delBtn.style.display = isMine ? "flex" : "none";
+
+          $("artReader").classList.add("open");
+          document.body.style.overflow = "hidden";
+          $("artReader").scrollTop = 0;
+          // 🔗 لینک جدا برای هر مقاله — #a=<id>
+          if (a.id && !restoringHash) {
+            try { history.pushState({ ar: 1 }, "", "#a=" + encodeURIComponent(a.id)); } catch (e) {}
+          }
+        }
+
+        /* ═══ لینک مستقیم مقاله ═══ */
+        let restoringHash = false;
+        function applyDeepLink() {
+          const m = (location.hash || "").match(/^#a=([^&]+)$/);
+          if (!m) return false;
+          const id = decodeURIComponent(m[1]);
+          const base = articlesForRender.find(function (x) { return String(x.id) === id; });
+          if (base) { restoringHash = true; openReader(base, false); restoringHash = false; return true; }
+          const comm = communityArticles.find(function (x) {
+            return String(x.id) === id || String(x.serverId || "") === id;
+          });
+          if (comm) { restoringHash = true; openReader(comm, true); restoringHash = false; return true; }
+          return false;
+        }
+        window.addEventListener("popstate", function () {
+          const open = $("artReader").classList.contains("open");
+          const m = (location.hash || "").match(/^#a=([^&]+)$/);
+          if (!open) { applyDeepLink(); return; }
+          if (!m) { closeReader(); }
+        });
+
+        $("readerDelete").addEventListener("click", function () {
+          const a = currentViewing;
+          if (!a) return;
+          if (!confirm("مقاله‌ی «" + a.title + "» برای همیشه حذف شود؟")) return;
+          this.disabled = true;
+          const self = this;
+          CommunityHub.save("articles", "delete", a.serverId || a.id, { author: currentUser() })
+            .then(function () {
+              toast("🗑 مقاله حذف شد و برای دیگران هم دیگر نمایش داده نمی‌شود");
+              // حذف از نسخه‌ی محلی هم (اگر باشد)
+              try {
+                const KEY = "chesshub_user_articles";
+                const list = JSON.parse(localStorage.getItem(KEY) || "[]")
+                  .filter(function (x) { return String(x.id) !== String(a.id) && String(x.serverId || "") !== String(a.id); });
+                localStorage.setItem(KEY, JSON.stringify(list));
+              } catch (e) {}
+              communityArticles = communityArticles.filter(function (x) { return x !== a; });
+              renderArticles();
+              $("artReader").classList.remove("open");
+              document.body.style.overflow = "";
+            })
+            .catch(function (err) {
+              alert("حذف از سرور ممکن نشد: " + err.message);
+            })
+            .finally(function () { self.disabled = false; });
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            if ($("artReader").classList.contains("open")) $("readerClose").click();
+            if ($("writer").classList.contains("open")) closeWriter();
+          }
+        });
+
+        // ═══════════ نوشتن / ویرایش و انتشار ═══════════
+        function closeReader() {
+          $("artReader").classList.remove("open");
+          document.body.style.overflow = "";
+          if (!restoringHash && (location.hash || "").indexOf("#a=") === 0) {
+            try { history.pushState(null, "", location.pathname + location.search); } catch (e) {}
+          }
+        }
+
+        function setWriterMode(isEdit) {
+          $("writerHeadTitle").innerHTML = isEdit
+            ? '<i class="fas fa-pen"></i> ویرایش مقاله'
+            : '<i class="fas fa-feather-pointed"></i> نوشتن مقاله جدید';
+          $("wPublish").innerHTML = isEdit
+            ? '<i class="fas fa-save"></i> ذخیره تغییرات برای همه'
+            : '<i class="fas fa-paper-plane"></i> انتشار برای همه';
+        }
+
+        function openWriter(editItem) {
+          editingArticle = editItem || null;
+          if (editingArticle) {
+            // ✏️ حالت ویرایش — فیلدها با محتوای فعلی مقاله پر می‌شوند
+            // (نام نویسنده ثابت می‌ماند؛ سرور فقط نویسنده‌ی همان اثر را می‌پذیرد)
+            $("wAuthor").value = editingArticle.author || currentUser() || "";
+            $("wAuthor").readOnly = true;
+            $("wCat").value = editingArticle.category || "سایر";
+            $("wIcon").value = editingArticle.icon || COOP_ICONS[0];
+            updateIconPreview();
+            $("wTitle").value = editingArticle.title || "";
+            $("wDesc").value = editingArticle.desc || "";
+            $("wBody").value = editingArticle.body || "";
+          } else {
+            // 👤 نام نویسنده از پروفایل سراسری سایت می‌آید — همیشه قفل است
+            $("wAuthor").value =
+              (window.ChessHubProfile && ChessHubProfile.name) || currentUser() || "";
+            $("wAuthor").readOnly = true;
+            $("wIcon").value = COOP_ICONS[0];
+            updateIconPreview();
+            $("wTitle").value = "";
+            $("wDesc").value = "";
+            $("wBody").value = "";
+          }
+          setWriterMode(!!editingArticle);
+          $("writer").classList.add("open");
+          document.body.style.overflow = "hidden";
+          setTimeout(function () { $("wTitle").focus(); }, 320);
+        }
+        function closeWriter() {
+          $("writer").classList.remove("open");
+          document.body.style.overflow = "";
+          editingArticle = null;
+          setWriterMode(false);
+        }
+        $("writeOpenBtn").addEventListener("click", function () { openWriter(null); });
+        /* پنل ادمین → انتشار مقاله با فرم اصلی: ?write=1 خودکار دفترچه را باز می‌کند */
+        try {
+          if (new URLSearchParams(window.location.search).get("write") === "1") {
+            setTimeout(function () { openWriter(null); }, 400);
+          }
+        } catch (e) {}
+
+        /* 🔑 حالت ادمین — articles.html?edit=<id> با حساب Team ChessHub:
+           ویرایش مقالهٔ هر کاربر با همان فرم «نوشتن مقاله» */
+        (function () {
+          let editId = null;
+          try { editId = new URLSearchParams(window.location.search).get("edit"); } catch (e) {}
+          if (!editId) return;
+          function whenAuth(cb, n) {
+            const u = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
+            if (u || (n || 0) > 15) return cb();
+            setTimeout(function () { whenAuth(cb, (n || 0) + 1); }, 200);
+          }
+          whenAuth(function () {
+            const u = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
+            const isAdmin = !!u && String(u.name || "").trim().toLowerCase() === "team chesshub";
+            if (!isAdmin) return;
+            fetch("/api/v1/admin/content", { cache: "no-store" })
+              .then(function (r) { return r.json(); })
+              .then(function (j) {
+                const list = (j && j.data && j.data.articles) || [];
+                const it = list.find(function (x) { return String(x.id) === String(editId); });
+                if (!it) return toast("❌ مقالهٔ مورد نظر پیدا نشد");
+                openWriter({
+                  serverId: it.id,
+                  author: it.author || "",
+                  category: it.category || "سایر",
+                  icon: it.thumbIcon || COOP_ICONS[0],
+                  title: it.title || "",
+                  desc: it.description || "",
+                  body: it.content || "",
+                });
+              })
+              .catch(function () { toast("❌ خطا در واکشی مقاله"); });
+          });
+        })();
+        $("writerClose").addEventListener("click", closeWriter);
+        $("wCancel").addEventListener("click", closeWriter);
+        $("readerClose").addEventListener("click", closeReader);
+
+        $("wPublish").addEventListener("click", async function () {
+          const btn = this;
+          const isEdit = !!editingArticle;
+          // 👤 نام نویسنده = پروفایل سراسری سایت (یکتا) — نه از فیلد خوانده می‌شود نه تغییر می‌کند
+          const author =
+            (window.ChessHubProfile && ChessHubProfile.name) || $("wAuthor").value.trim();
+          const title = $("wTitle").value.trim();
+          const desc = $("wDesc").value.trim();
+          const body = $("wBody").value.trim();
+          if (author.length < 2) return toast("اول پروفایلت را بساز — یک بار در شروع سایت ازت پرسیده می‌شود");
+          if (title.length < 5) return toast("عنوان مقاله خیلی کوتاه است");
+          if (desc.length < 10) return toast("توضیح کوتاه را بنویس — روی کارت مقاله نمایش داده می‌شود");
+          if (body.length < 50) return toast("متن مقاله خیلی کوتاه است — حداقل چند پاراگراف بنویس");
+
+          // نام واردشده = هویت نویسنده در سراسر سایت (دروس/گشایش‌ها هم)
+
+          const action = isEdit ? "update" : "publish";
+          const editId = isEdit ? (editingArticle.serverId || editingArticle.id) : null;
+          btn.disabled = true;
+          btn.innerHTML = isEdit
+            ? '<i class="fas fa-spinner fa-pulse"></i> در حال ذخیره…'
+            : '<i class="fas fa-spinner fa-pulse"></i> در حال انتشار…';
+          try {
+            const j = await CommunityHub.save("articles", action, editId, {
+              title: title,
+              category: $("wCat").value,
+              icon: $("wIcon").value || COOP_ICONS[0],
+              desc: desc,
+              body: body,
+              author: author,
+            });
+            if (j.item) {
+              if (isEdit) {
+                // جایگزینی نسخه‌ی قبلی در فهرست عمومی
+                const idx = communityArticles.findIndex(function (x) {
+                  return String(x.id) === String(j.item.id);
+                });
+                if (idx >= 0) communityArticles[idx] = j.item;
+                else communityArticles.unshift(j.item);
+              } else {
+                communityArticles.unshift(j.item);
+              }
+              // نسخه‌ی محلی برای حالت آفلاین
+              try {
+                const KEY = "chesshub_user_articles";
+                const list = JSON.parse(localStorage.getItem(KEY) || "[]");
+                const li = list.findIndex(function (x) {
+                  return String(x.id) === String(j.item.id) || String(x.serverId || "") === String(j.item.id);
+                });
+                const local = Object.assign({}, j.item, { serverId: j.item.id });
+                if (li >= 0) list[li] = local;
+                else list.unshift(local);
+                localStorage.setItem(KEY, JSON.stringify(list.slice(0, 50)));
+              } catch (e) {}
+            }
+            toast(isEdit
+              ? "✏️ تغییرات مقاله ذخیره شد — نسخه‌ی جدید برای همه‌ی کاربران سایت نمایش داده می‌شود!"
+              : "🌍 مقاله‌ات منتشر شد — الان برای همه‌ی کاربران سایت قابل مشاهده است!");
+            const saved = j.item;
+            closeWriter();
+            renderArticles();
+            if (saved) openReader(saved, true);
+          } catch (err) {
+            toast((isEdit ? "ذخیره تغییرات نشد: " : "انتشار نشد: ") + err.message);
+          } finally {
+            btn.disabled = false;
+            setWriterMode(!!editingArticle);
+          }
+        });
+
+        // 🌍 واکشی مقالات عمومی سرور
+        function refreshCommunity() {
+          /* 🔑 v11.32 — اول اورراید ادمین روی مقالات پایه اعمال می‌شود */
+          const prep = window.AdminOverrides
+            ? AdminOverrides.apply("articles", ARTICLES)
+            : Promise.resolve(ARTICLES.slice());
+          return prep
+            .then(function (list) {
+              articlesForRender = list;
+            })
+            .then(function () {
+              if (!window.CommunityHub) { renderArticles(); applyDeepLink(); return; }
+              return CommunityHub.fetchAll()
+                .then(function (c) {
+                  communityArticles = (c.articles || []).slice();
+                  renderArticles();
+                  applyDeepLink();
+                })
+                .catch(function () {
+                  /* سرور در دسترس نیست — مقالات پایه نمایش داده می‌شوند */
+                  renderArticles();
+                  applyDeepLink();
+                });
+            });
+        }
+
+        function toast(msg) {
+          let el = document.querySelector(".settings-toast");
+          if (!el) {
+            el = document.createElement("div");
+            el.className = "settings-toast";
+            document.body.appendChild(el);
+          }
+          el.textContent = msg;
+          el.classList.add("show");
+          clearTimeout(el._t);
+          el._t = setTimeout(function () { el.classList.remove("show"); }, 2800);
+        }
+
+        // ═══════════ شروع ═══════════
+        initIconSelect();
+        renderArticles();
+        refreshCommunity();
+      })();
+    </script>
+      <script src="/js/site.js?v=26"></script>
+  </body>
+</html>

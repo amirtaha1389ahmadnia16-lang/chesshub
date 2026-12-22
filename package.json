@@ -1,0 +1,15 @@
+{
+  "name": "chesshub",
+  "version": "2.0.0-v1",
+  "private": true,
+  "type": "module",
+  "description": "ChessHub 2.0 — تحلیل ۱۰ بازی اخیر با Stockfish واقعی؛ بدون هیچ وابستگی خارجی (node server.js)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "test:engine": "RUN_ENGINE_TESTS=1 node --test tests/engine.real.test.js"
+  }
+}

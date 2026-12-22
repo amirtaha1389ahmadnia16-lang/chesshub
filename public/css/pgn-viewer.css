@@ -1,0 +1,72 @@
+/* ============================================================
+   ♛ ChessHub 2.0 — استایل کامپوننت مشترک فهرست PGN
+   زبان بصری واحد برای: بازی با بات / مرور بازی / پایگاه بازی‌ها /
+   (و همان ظاهر برای درخت تحلیل) — اعداد انگلیسی، جدول شماره|سفید|سیاه
+   ============================================================ */
+
+.pgn-viewer {
+  font-family: "Segoe UI", "Vazir", Tahoma, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-align: left;
+  scrollbar-width: thin;
+}
+.pgn-viewer .pgn-empty {
+  direction: rtl;
+  text-align: center;
+  color: var(--text-light, #718096);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.8rem 0.4rem;
+}
+.pgn-viewer .pgn-row {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr 1fr;
+  align-items: stretch;
+}
+.pgn-viewer .pgn-row:nth-child(odd) { background: rgba(113, 128, 150, 0.05); }
+.pgn-viewer .pgn-num {
+  color: var(--text-light, #718096);
+  font-weight: 700;
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 0.55rem;
+  user-select: none;
+}
+.pgn-viewer .pgn-move {
+  appearance: none;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text-dark, #1a202c);
+  padding: 0.18rem 0.4rem;
+  cursor: pointer;
+  text-align: center;
+  border-radius: var(--radius-sm, 6px);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.pgn-viewer .pgn-move:hover:not(.pgn-blank) { background: rgba(49, 130, 206, 0.12); }
+.pgn-viewer .pgn-move.cur {
+  background: var(--accent, #3182ce);
+  color: #fff;
+}
+.pgn-viewer .pgn-blank { cursor: default; }
+.pgn-viewer .pgn-result {
+  font-weight: 800;
+  color: var(--text-light, #718096);
+  text-align: center;
+  padding: 0.35rem 0 0.15rem;
+  font-size: 0.78rem;
+}
+
+/* موبایل — ستون شماره فشرده‌تر، خوانایی حفظ */
+@media (max-width: 480px) {
+  .pgn-viewer { font-size: 0.78rem; }
+  .pgn-viewer .pgn-row { grid-template-columns: 2rem 1fr 1fr; }
+  .pgn-viewer .pgn-num { padding-right: 0.35rem; font-size: 0.68rem; }
+}

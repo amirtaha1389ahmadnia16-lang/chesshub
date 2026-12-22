@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>ChessHub | پنل مدیریت</title>
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      html { background: #0e2a55; }
+      body {
+        margin: 0;
+        font-family: "Vazir", "Vazirmatn", Tahoma, sans-serif;
+        background: var(--bg, #f6f8fb);
+        color: var(--text-dark, #17203a);
+        line-height: 1.8;
+        min-height: 100vh;
+      }
+      /* ---------- نوار بالای پنل ---------- */
+      .ap-top {
+        background: linear-gradient(135deg, #0e2a55, #1c3a6e);
+        color: #fff;
+        padding: 0.9rem clamp(1rem, 3vw, 2rem);
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: 0 6px 20px -10px rgba(10, 31, 66, 0.6);
+      }
+      .ap-top .ap-brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 900; font-size: 1.05rem; }
+      .ap-top .ap-brand img { width: 30px; height: 30px; }
+      .ap-badge {
+        background: linear-gradient(135deg, #c05621, #9c4221);
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.22rem 0.75rem;
+        border-radius: 99px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .ap-top .ap-spacer { flex: 1; }
+      .ap-top .ap-out {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #fff;
+        font-family: inherit;
+        font-size: 0.74rem;
+        font-weight: 800;
+        padding: 0.4rem 0.9rem;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .ap-top .ap-out:hover { background: rgba(255, 255, 255, 0.22); }
+      .ap-top .ap-home { color: #fff; text-decoration: none; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem; opacity: 0.9; }
+      .ap-top .ap-home:hover { opacity: 1; }
+
+      .ap-wrap { max-width: 1080px; margin: 0 auto; padding: 1.2rem clamp(0.8rem, 3vw, 1.5rem) 3rem; }
+
+      /* ---------- کارت ورود ---------- */
+      .ap-login { max-width: 420px; margin: clamp(2rem, 8vh, 5rem) auto; }
+      .ap-card {
+        background: #fff;
+        border: 1px solid var(--border, #dbe1ea);
+        border-radius: 18px;
+        box-shadow: 0 20px 44px -34px rgba(15, 23, 42, 0.4);
+        overflow: hidden;
+      }
+      .ap-card-head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.95rem 1.3rem;
+        border-bottom: 1px solid #eef2f7;
+        background: linear-gradient(180deg, #fbfdff, #fff);
+      }
+      .ap-card-head .ap-ico {
+        width: 2.3rem;
+        height: 2.3rem;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.95rem;
+        color: var(--accent, #3b82f6);
+        background: var(--accent-soft, #eaf2fe);
+      }
+      .ap-card-head h3 { margin: 0; font-size: 0.95rem; font-weight: 900; color: var(--primary-dark, #1a202c); }
+      .ap-card-head p { margin: 0.1rem 0 0; font-size: 0.72rem; font-weight: 600; color: var(--text-light, #64748b); }
+      .ap-card-body { padding: 1.1rem 1.3rem 1.3rem; }
+
+      .ap-field { margin-bottom: 0.9rem; }
+      .ap-field label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--primary-dark, #1a202c); margin-bottom: 0.35rem; }
+      .ap-field input, .ap-field select, .ap-field textarea {
+        width: 100%;
+        border: 1.5px solid var(--gray-border, #e2e8f0);
+        border-radius: 12px;
+        background: #f8fafc;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.6rem 0.85rem;
+        color: var(--primary-dark, #1a202c);
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+      .ap-field textarea { min-height: 140px; line-height: 1.9; resize: vertical; }
+      .ap-field input:focus, .ap-field select:focus, .ap-field textarea:focus {
+        border-color: var(--accent, #3b82f6);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+        background: #fff;
+      }
+      .ap-field .req { color: #e25555; }
+      .ap-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+      @media (max-width: 640px) { .ap-row { grid-template-columns: 1fr; gap: 0; } }
+
+      .ap-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 800;
+        padding: 0.55rem 1.2rem;
+        border-radius: 12px;
+        cursor: pointer;
+        border: 1px solid var(--gray-border, #dbe1ea);
+        background: #fff;
+        color: var(--text-dark, #334155);
+        transition: 0.15s;
+      }
+      .ap-btn.primary {
+        background: linear-gradient(135deg, var(--accent, #3b82f6), #1e5a9e);
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 8px 18px -8px rgba(49, 130, 206, 0.7);
+      }
+      .ap-btn.primary:hover { filter: brightness(1.07); }
+      .ap-btn.danger { color: #e05252; border-color: #f3c1c1; }
+      .ap-btn.danger:hover { background: #fdf0f0; }
+      .ap-btn.warn { color: #b7791f; border-color: #ecd9b0; }
+      .ap-btn.warn:hover { background: #fdf8ec; }
+      .ap-btn.sm { font-size: 0.7rem; padding: 0.32rem 0.7rem; border-radius: 9px; }
+      .ap-error {
+        background: #fdeaea;
+        border: 1px solid #f3c1c1;
+        color: #742a2a;
+        border-radius: 10px;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+        display: none;
+      }
+      .ap-error.show { display: block; }
+
+      /* ---------- تب‌ها ---------- */
+      .ap-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+      .ap-tab {
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 800;
+        padding: 0.45rem 1rem;
+        border-radius: 99px;
+        border: 1px solid var(--gray-border, #dbe1ea);
+        background: #fff;
+        color: var(--text-light, #5b6577);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .ap-tab i { font-size: 0.72rem; }
+      .ap-tab.active {
+        background: var(--accent, #3b82f6);
+        border-color: var(--accent, #3b82f6);
+        color: #fff;
+      }
+      .ap-panel { display: none; }
+      .ap-panel.active { display: block; }
+
+      /* ---------- جدول کاربران ---------- */
+      .ap-table-wrap { overflow-x: auto; }
+      table.ap-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 28px -22px rgba(15, 23, 42, 0.4); }
+      .ap-table th, .ap-table td { padding: 0.6rem 0.7rem; text-align: right; font-size: 0.76rem; border-bottom: 1px solid #eef2f7; }
+      .ap-table th { background: #0e2a55; color: #fff; font-weight: 800; white-space: nowrap; }
+      .ap-table tr:last-child td { border-bottom: none; }
+      .ap-table td .u-name { font-weight: 800; color: var(--primary-dark, #1a202c); display: inline-flex; align-items: center; gap: 0.35rem; }
+      .ap-table td .u-email { color: var(--text-light, #64748b); font-size: 0.7rem; direction: ltr; text-align: right; }
+      .ap-pill { font-size: 0.62rem; font-weight: 800; padding: 0.1rem 0.5rem; border-radius: 99px; white-space: nowrap; }
+      .ap-pill.ok { background: #e6f4ea; color: #22543d; }
+      /* v5.4 — نمایش پسورد واقعی در جدول کاربران */
+      .ap-pw {
+        display: inline-flex; align-items: center; gap: 0.3rem;
+        direction: ltr; font-family: ui-monospace, monospace;
+        font-size: 0.72rem; color: #1e293b;
+        background: #f1f5f9; border: 1px solid #e2e8f0;
+        border-radius: 8px; padding: 0.14rem 0.4rem; max-width: 170px;
+      }
+      .ap-pw span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ap-pw-eye {
+        background: none; border: none; cursor: pointer; color: #64748b;
+        font-size: 0.68rem; padding: 0 0.1rem;
+      }
+      .ap-pw-eye:hover { color: #2563eb; }
+      .ap-pill.ban { background: #fdeaea; color: #742a2a; }
+      .ap-pill.adm { background: #eaf2fe; color: #1e5a9e; }
+      .ap-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+
+      /* ---------- کارت محتوا ---------- */
+      .ap-list { display: flex; flex-direction: column; gap: 0.6rem; }
+      .ap-item {
+        background: #fff;
+        border: 1px solid var(--gray-border, #dbe1ea);
+        border-radius: 14px;
+        padding: 0.8rem 1rem;
+        display: flex;
+        gap: 0.8rem;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .ap-item .it-ico {
+        width: 2.2rem; height: 2.2rem; border-radius: 11px; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.9rem; color: #fff; background: linear-gradient(135deg, var(--accent, #3b82f6), #1e5a9e);
+      }
+      .ap-item .it-main { flex: 1; min-width: 200px; }
+      .ap-item .it-title { font-weight: 900; font-size: 0.86rem; color: var(--primary-dark, #1a202c); }
+      .ap-item .it-sub { font-size: 0.7rem; color: var(--text-light, #64748b); margin-top: 0.15rem; }
+      .ap-item .it-sub b { color: var(--accent-dark, #1e5a9e); }
+      .ap-item .it-actions { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
+      .ap-count { font-size: 0.72rem; font-weight: 700; color: var(--text-light, #64748b); margin-bottom: 0.7rem; }
+
+      /* ---------- مودال ویرایش ---------- */
+      .ap-overlay {
+        position: fixed; inset: 0; background: rgba(10, 21, 43, 0.55);
+        backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        display: none; align-items: center; justify-content: center; padding: 0.8rem; z-index: 300;
+      }
+      .ap-overlay.show { display: flex; }
+      .ap-modal { width: min(680px, 100%); max-height: 88dvh; overflow-y: auto; }
+      .ap-modal .ap-card-body { max-height: none; }
+
+      /* ---------- توست ---------- */
+      .ap-toast {
+        position: fixed; bottom: 1.2rem; left: 50%; transform: translate(-50%, 20px);
+        background: #16233b; color: #fff; font-size: 0.78rem; font-weight: 700;
+        padding: 0.55rem 1.2rem; border-radius: 12px; opacity: 0; pointer-events: none;
+        transition: 0.25s ease; z-index: 400; max-width: 90vw; text-align: center;
+      }
+      .ap-toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .ap-pub-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+      .ap-pub-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+        padding: 1.2rem 1rem; border-radius: 16px; text-decoration: none;
+        border: 1.5px solid var(--gray-border, #dbe1ea); background: #fff;
+        transition: 0.15s; text-align: center;
+      }
+      .ap-pub-btn i { font-size: 1.5rem; color: var(--accent, #3b82f6); }
+      .ap-pub-btn b { font-size: 0.86rem; color: var(--primary-dark, #1a202c); }
+      .ap-pub-btn small { font-size: 0.68rem; color: var(--text-light, #64748b); }
+      .ap-pub-btn:hover { border-color: var(--accent, #3b82f6); box-shadow: 0 12px 26px -16px rgba(49,130,206,0.6); transform: translateY(-2px); }
+      .ap-priv { font-size: 0.64rem; color: var(--text-light, #64748b); text-align: center; margin-top: 1.4rem; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header class="ap-top">
+      <span class="ap-brand"><img src="/assets/img/logo-rook.png" alt="" /> ChessHub</span>
+      <span class="ap-badge"><i class="fas fa-shield-halved"></i> پنل مدیریت — Team ChessHub</span>
+      <span class="ap-spacer"></span>
+      <a class="ap-home" href="/"><i class="fas fa-house"></i> سایت</a>
+      <button class="ap-out" id="apLogout"><i class="fas fa-right-from-bracket"></i> خروج</button>
+    </header>
+
+    <div class="ap-wrap">
+      <!-- ═══ ورود ═══ -->
+      <div class="ap-login" id="loginView">
+        <div class="ap-card">
+          <div class="ap-card-head">
+            <span class="ap-ico"><i class="fas fa-lock"></i></span>
+            <div>
+              <h3>ورود به پنل مدیریت</h3>
+              <p>فقط با حساب «Team ChessHub»</p>
+            </div>
+          </div>
+          <div class="ap-card-body">
+            <div class="ap-error" id="loginErr"></div>
+            <div class="ap-field">
+              <label>نام کاربری <span class="req">*</span></label>
+              <input id="loginName" type="text" autocomplete="username" placeholder="Team ChessHub" />
+            </div>
+            <div class="ap-field">
+              <label>رمز عبور <span class="req">*</span></label>
+              <input id="loginPw" type="password" autocomplete="current-password" placeholder="••••••••••" />
+            </div>
+            <button class="ap-btn primary" id="loginBtn" style="width:100%; justify-content:center">
+              <i class="fas fa-right-to-bracket"></i> ورود به پنل
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ داشبورد ═══ -->
+      <div id="dashView" hidden>
+        <div class="ap-tabs">
+          <button class="ap-tab active" data-tab="users"><i class="fas fa-users"></i> کاربران</button>
+          <button class="ap-tab" data-tab="lessons"><i class="fas fa-book-open"></i> دروس</button>
+          <button class="ap-tab" data-tab="openings"><i class="fas fa-chess-knight"></i> گشایش‌ها</button>
+          <button class="ap-tab" data-tab="articles"><i class="fas fa-newspaper"></i> مقالات</button>
+          <button class="ap-tab" data-tab="publish"><i class="fas fa-paper-plane"></i> انتشار جدید</button>
+        </div>
+
+        <!-- کاربران -->
+        <section class="ap-panel active" id="panel-users">
+          <div class="ap-card">
+            <div class="ap-card-head">
+              <span class="ap-ico"><i class="fas fa-users"></i></span>
+              <div>
+                <h3>همهٔ کاربران</h3>
+                <p>مسدودسازی (بیرون‌اندازی فوری)، حذف حساب یا تغییر رمز</p>
+              </div>
+            </div>
+            <div class="ap-card-body">
+              <div class="ap-count" id="usersCount"></div>
+              <div class="ap-table-wrap">
+                <table class="ap-table">
+                  <thead>
+                    <tr><th>کاربر</th><th>ایمیل</th><th>پسورد</th><th>عضویت</th><th>آخرین ورود</th><th>وضعیت</th><th>عملیات</th></tr>
+                  </thead>
+                  <tbody id="usersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- محتوا: دروس / گشایش‌ها / مقالات -->
+        <section class="ap-panel" id="panel-lessons"><div class="ap-card">
+          <div class="ap-card-head"><span class="ap-ico"><i class="fas fa-book-open"></i></span><div><h3>دروس منتشرشدهٔ کاربران</h3><p>ویرایش یا حذف هر درس — تغییر دید عمومی/خصوصی</p></div></div>
+          <div class="ap-card-body"><div class="ap-count" id="lessonsCount"></div><div class="ap-list" id="lessonsList"></div></div>
+        </div></section>
+
+        <section class="ap-panel" id="panel-openings"><div class="ap-card">
+          <div class="ap-card-head"><span class="ap-ico"><i class="fas fa-chess-knight"></i></span><div><h3>گشایش‌های منتشرشدهٔ کاربران</h3><p>ویرایش یا حذف هر گشایش</p></div></div>
+          <div class="ap-card-body"><div class="ap-count" id="openingsCount"></div><div class="ap-list" id="openingsList"></div></div>
+        </div></section>
+
+        <section class="ap-panel" id="panel-articles"><div class="ap-card">
+          <div class="ap-card-head"><span class="ap-ico"><i class="fas fa-newspaper"></i></span><div><h3>مقالات منتشرشدهٔ کاربران</h3><p>ویرایش یا حذف هر مقاله</p></div></div>
+          <div class="ap-card-body"><div class="ap-count" id="articlesCount"></div><div class="ap-list" id="articlesList"></div></div>
+        </div></section>
+
+        <!-- انتشار جدید -->
+        <section class="ap-panel" id="panel-publish">
+          <div class="ap-card">
+            <div class="ap-card-head">
+              <span class="ap-ico"><i class="fas fa-paper-plane"></i></span>
+              <div>
+                <h3>انتشار محتوای جدید</h3>
+                <p>نویسنده: <b>Team ChessHub</b></p>
+              </div>
+            </div>
+            <div class="ap-card-body">
+              <p style="font-size:0.8rem;font-weight:700;color:#334155;margin:0 0 1rem">
+                انتشار با <b>همان فرم‌های اصلی سایت</b> انجام می‌شود — چون با حساب Team ChessHub وارد هستی،
+                هر چیزی که در این فرم‌ها منتشر کنی به‌طور خودکار با نویسندهٔ «Team ChessHub» ثبت می‌شود.
+              </p>
+              <div class="ap-pub-links">
+                <a class="ap-pub-btn" href="/lesson-coop"><i class="fas fa-book-open"></i><b>ساخت درس آموزشی</b><small>فرم همکاری در دروس — کامل با ویرایشگر</small></a>
+                <a class="ap-pub-btn" href="/opening-coop"><i class="fas fa-chess-knight"></i><b>ساخت گشایش</b><small>فرم همکاری در گشایش‌ها — با واریانت‌ها و تخته</small></a>
+                <a class="ap-pub-btn" href="/articles?write=1"><i class="fas fa-feather-pointed"></i><b>نوشتن مقاله</b><small>دفترچهٔ مقاله — کامل با قالب‌بندی</small></a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <p class="ap-priv">ChessHub — پنل مدیریت داخلی · این صفحه از موتورهای جستجو پنهان است</p>
+      </div>
+    </div>
+
+    <!-- مودال ویرایش محتوا -->
+    <div class="ap-overlay" id="editOverlay">
+      <div class="ap-card ap-modal">
+        <div class="ap-card-head">
+          <span class="ap-ico"><i class="fas fa-pen"></i></span>
+          <div><h3>ویرایش محتوا</h3><p id="editSub"></p></div>
+        </div>
+        <div class="ap-card-body">
+          <div class="ap-error" id="editErr"></div>
+          <div class="ap-field"><label>عنوان / نام</label><input id="editTitle" type="text" /></div>
+          <div class="ap-field" id="editMovesField" hidden><label>حرکات (با فاصله)</label><input id="editMoves" type="text" dir="ltr" /></div>
+          <div class="ap-field"><label>توضیح کوتاه</label><input id="editDesc" type="text" /></div>
+          <div class="ap-field" id="editContentField"><label>متن کامل</label><textarea id="editContent"></textarea></div>
+          <div class="ap-field"><label>دید</label><select id="editVis"><option value="public">عمومی</option><option value="private">خصوصی</option></select></div>
+          <div style="display:flex; gap:0.5rem; justify-content:flex-end; flex-wrap:wrap">
+            <button class="ap-btn" id="editCancel">انصراف</button>
+            <button class="ap-btn primary" id="editSave"><i class="fas fa-check"></i> ذخیره</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ap-toast" id="apToast"></div>
+
+    <script>
+      (function () {
+        "use strict";
+        var ADMIN_NAME = "Team ChessHub";
+        var state = { user: null, content: null, editing: null };
+
+        var $ = function (id) { return document.getElementById(id); };
+        function toast(msg) {
+          var t = $("apToast");
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(t.__t);
+          t.__t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+        }
+        function showErr(id, msg) {
+          var el = $(id);
+          if (msg) { el.innerHTML = "<i class=\"fas fa-circle-exclamation\"></i> " + msg; el.classList.add("show"); }
+          else { el.classList.remove("show"); }
+        }
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        function faDate(ts) {
+          if (!ts) return "—";
+          try { return new Date(ts).toLocaleDateString("fa-IR"); } catch (e) { return "—"; }
+        }
+        function api(url, opts) {
+          opts = opts || {};
+          opts.headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+          opts.credentials = "same-origin";
+          return fetch(url, opts).then(function (r) {
+            return r.json().catch(function () { return null; }).then(function (j) {
+              if (!r.ok || !j || j.ok === false) throw new Error((j && j.error && j.error.message) || "خطای سرور " + r.status);
+              return j;
+            });
+          });
+        }
+
+        /* ---------------- ورود ---------------- */
+        function boot() {
+          api("/api/v1/auth/me", { headers: {} })
+            .then(function (j) {
+              var u = j.data && j.data.user;
+              if (u && u.name === ADMIN_NAME) { state.user = u; enterDashboard(); }
+            })
+            .catch(function () {});
+        }
+        $("loginBtn").addEventListener("click", function () {
+          showErr("loginErr", "");
+          var name = $("loginName").value.trim();
+          var pw = $("loginPw").value;
+          if (!name || !pw) return showErr("loginErr", "نام کاربری و رمز را وارد کن");
+          $("loginBtn").disabled = true;
+          api("/api/v1/auth/login", { method: "POST", body: JSON.stringify({ identifier: name, password: pw }) })
+            .then(function (j) {
+              var u = j.data && j.data.user;
+              if (!u || u.name !== ADMIN_NAME) {
+                showErr("loginErr", "این صفحه فقط برای حساب «Team ChessHub» است.");
+                return;
+              }
+              try { if (j.token) localStorage.setItem("chesshub_session_token", j.token); } catch (e) {}
+              state.user = u;
+              enterDashboard();
+            })
+            .catch(function (e) { showErr("loginErr", e.message); })
+            .finally(function () { $("loginBtn").disabled = false; });
+        });
+        $("loginPw").addEventListener("keydown", function (e) { if (e.key === "Enter") $("loginBtn").click(); });
+
+        $("apLogout").addEventListener("click", function () {
+          api("/api/v1/auth/logout", { method: "POST", body: "{}" }).catch(function () {});
+          try { localStorage.removeItem("chesshub_session_token"); localStorage.removeItem("chesshub_session"); } catch (e) {}
+          state.user = null;
+          $("dashView").hidden = true;
+          $("loginView").hidden = false;
+          $("loginPw").value = "";
+          toast("از پنل خارج شدی");
+        });
+
+        /* ---------------- داشبورد ---------------- */
+        function enterDashboard() {
+          $("loginView").hidden = true;
+          $("dashView").hidden = false;
+          loadUsers();
+          loadContent();
+        }
+        document.querySelectorAll(".ap-tab").forEach(function (b) {
+          b.addEventListener("click", function () {
+            document.querySelectorAll(".ap-tab").forEach(function (x) { x.classList.remove("active"); });
+            b.classList.add("active");
+            document.querySelectorAll(".ap-panel").forEach(function (p) { p.classList.remove("active"); });
+            $("panel-" + b.dataset.tab).classList.add("active");
+          });
+        });
+
+        /* ---------------- کاربران ---------------- */
+        function loadUsers() {
+          api("/api/v1/admin/users")
+            .then(function (j) {
+              var users = j.data.users;
+              $("usersCount").textContent = "مجموع: " + users.length + " حساب";
+              var tb = $("usersBody");
+              tb.innerHTML = "";
+              users.forEach(function (u) {
+                var tr = document.createElement("tr");
+                var status = u.isAdmin
+                  ? '<span class="ap-pill adm">مدیریت</span>'
+                  : u.banned
+                    ? '<span class="ap-pill ban">مسدود</span>'
+                    : '<span class="ap-pill ok">عادی</span>';
+                var ops = "";
+                if (!u.isAdmin) {
+                  ops =
+                    '<button class="ap-btn sm ' + (u.banned ? "warn" : "danger") + '" data-op="ban" data-name="' + esc(u.name) + '">' +
+                    (u.banned ? '<i class="fas fa-unlock"></i> رفع مسدودی' : '<i class="fas fa-ban"></i> مسدودی') + "</button>" +
+                    '<button class="ap-btn sm danger" data-op="delete" data-name="' + esc(u.name) + '"><i class="fas fa-trash-alt"></i> حذف</button>' +
+                    '<button class="ap-btn sm" data-op="pw" data-name="' + esc(u.name) + '"><i class="fas fa-key"></i> تغییر رمز</button>';
+                }
+                /* v5.4 — ستون پسورد: متنِ واقعی پسورد هر کاربر نمایش داده
+                   می‌شود (با کلیک روی چشم مخفی/آشکار می‌شود). حساب‌های
+                   قدیمی تا اولین تغییر رمز «—» دارند. */
+                var pwVal = u.password || "";
+                var pwCell = pwVal
+                  ? '<span class="ap-pw" data-pw="' + esc(pwVal) + '">' + "•".repeat(Math.min(pwVal.length, 10)) +
+                    '<button type="button" class="ap-pw-eye" title="نمایش پسورد"><i class="fas fa-eye"></i></button></span>'
+                  : '<span class="ap-pill ban" title="این حساب هنوز پسورد رمزنگاری‌شده ندارد — با اولین تغییر رمز پر می‌شود">—</span>';
+                tr.innerHTML =
+                  "<td><span class=\"u-name\">" + esc(u.name) + "</span></td>" +
+                  "<td><span class=\"u-email\">" + esc(u.email || "—") + "</span></td>" +
+                  "<td>" + pwCell + "</td>" +
+                  "<td>" + faDate(u.createdAt) + "</td>" +
+                  "<td>" + faDate(u.lastLoginAt) + "</td>" +
+                  "<td>" + status + "</td>" +
+                  '<td><div class="ap-actions">' + (ops || "—") + "</div></td>";
+                tb.appendChild(tr);
+              });
+              tb.querySelectorAll("button[data-op]").forEach(function (b) {
+                b.addEventListener("click", function () { userOp(b.dataset.op, b.dataset.name); });
+              });
+              /* چشم پسورد — نمایش/مخفی‌کردن متن واقعی */
+              tb.querySelectorAll(".ap-pw-eye").forEach(function (e) {
+                e.addEventListener("click", function () {
+                  var wrap = e.closest(".ap-pw");
+                  var shown = wrap.dataset.shown === "1";
+                  wrap.dataset.shown = shown ? "" : "1";
+                  e.innerHTML = shown ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+                  wrap.firstChild.textContent = shown
+                    ? "•".repeat(Math.min((wrap.dataset.pw || "").length, 10))
+                    : wrap.dataset.pw || "";
+                });
+              });
+            })
+            .catch(function (e) { toast(e.message); });
+        }
+        function userOp(op, name) {
+          if (op === "delete" && !confirm('حساب «' + name + '» برای همیشه حذف شود؟ کاربر فوراً از حسابش بیرون می‌افتد.')) return;
+          if (op === "ban" && !confirm('حساب «' + name + '» مسدود شود؟ کاربر فوراً بیرون می‌افتد و دیگر وارد نمی‌شود.')) return;
+          var body = { op: op, name: name };
+          if (op === "pw") {
+            var np = prompt("رمز عبور جدید برای «" + name + "» (حداقل ۶ نویسه):");
+            if (!np) return;
+            body.password = np;
+          }
+          api("/api/v1/admin/users/op", { method: "POST", body: JSON.stringify(body) })
+            .then(function (j) {
+              toast(op === "ban" ? "کاربر مسدود شد" : op === "unban" ? "مسدودی برداشته شد" : op === "delete" ? "حساب حذف شد" : "رمز عوض شد");
+              loadUsers();
+            })
+            .catch(function (e) { toast(e.message); });
+        }
+
+        /* ---------------- محتوا ---------------- */
+        var TYPE_META = {
+          lessons: { ico: "fa-book-open", titleKey: "title", name: "درس" },
+          openings: { ico: "fa-chess-knight", titleKey: "name", name: "گشایش" },
+          articles: { ico: "fa-newspaper", titleKey: "title", name: "مقاله" },
+        };
+        function loadContent() {
+          api("/api/v1/admin/content")
+            .then(function (j) {
+              state.content = j.data;
+              ["lessons", "openings", "articles"].forEach(function (t) { renderList(t); });
+            })
+            .catch(function (e) { toast(e.message); });
+        }
+        function renderList(type) {
+          var meta = TYPE_META[type];
+          var items = (state.content && state.content[type]) || [];
+          $(type + "Count").textContent = "مجموع: " + items.length + " " + meta.name;
+          var box = $(type + "List");
+          box.innerHTML = "";
+          if (!items.length) {
+            box.innerHTML = '<div style="font-size:0.76rem;color:#64748b;font-weight:700">چیزی منتشر نشده است.</div>';
+            return;
+          }
+          items.forEach(function (it) {
+            var div = document.createElement("div");
+            div.className = "ap-item";
+            div.innerHTML =
+              '<span class="it-ico"><i class="fas ' + meta.ico + '"></i></span>' +
+              '<div class="it-main">' +
+                '<div class="it-title">' + esc(it[meta.titleKey] || "بی‌نام") + "</div>" +
+                '<div class="it-sub">نویسنده: <b>' + esc(it.author || "؟") + "</b> · " +
+                  (it.visibility === "private" ? "خصوصی" : "عمومی") + " · " + faDate(it.createdAt) + "</div>" +
+              "</div>" +
+              '<div class="it-actions">' +
+                '<button class="ap-btn sm primary" data-edit="' + esc(it.id) + '"><i class="fas fa-pen"></i> ویرایش کامل</button>' +
+                '<button class="ap-btn sm ' + (it.visibility === 'private' ? 'warn' : '') + '" data-vis="' + esc(it.id) + '"><i class="fas fa-eye"></i> ' + (it.visibility === 'private' ? 'خصوصی — عمومی کن' : 'عمومی — خصوصی کن') + '</button>' +
+                '<button class="ap-btn sm danger" data-del="' + esc(it.id) + '"><i class="fas fa-trash-alt"></i> حذف</button>' +
+              "</div>";
+            box.appendChild(div);
+          });
+          box.querySelectorAll("button[data-edit]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              /* ویرایش با «همان فرم اصلی» همکاری — فیلدها کامل و پر */
+              var dest = type === "lessons" ? "/lesson-coop?edit="
+                : type === "openings" ? "/opening-coop?edit="
+                : "/articles?edit=";
+              location.href = dest + encodeURIComponent(b.dataset.edit);
+            });
+          });
+          box.querySelectorAll("button[data-vis]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var it = findItem(type, b.dataset.vis);
+              if (!it) return;
+              var nv = it.visibility === "private" ? "public" : "private";
+              api("/api/v1/admin/content/op", { method: "POST", body: JSON.stringify({ op: "update", type: type, id: it.id, item: { visibility: nv } }) })
+                .then(function () { toast(nv === "public" ? "عمومی شد" : "خصوصی شد"); loadContent(); })
+                .catch(function (e) { toast(e.message); });
+            });
+          });
+          box.querySelectorAll("button[data-del]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              if (!confirm("این " + meta.name + " برای همیشه حذف شود؟")) return;
+              api("/api/v1/admin/content/op", { method: "POST", body: JSON.stringify({ op: "delete", type: type, id: b.dataset.del }) })
+                .then(function () { toast("حذف شد"); loadContent(); })
+                .catch(function (e) { toast(e.message); });
+            });
+          });
+        }
+
+        /* ویرایش */
+        function findItem(type, id) {
+          var items = (state.content[type] || []);
+          for (var i = 0; i < items.length; i++) if (String(items[i].id) === String(id)) return items[i];
+          return null;
+        }
+        var editType = null;
+        function openEdit(type, id) {
+          editType = type;
+          var items = (state.content[type] || []);
+          var it = null;
+          for (var i = 0; i < items.length; i++) if (items[i].id === id) { it = items[i]; break; }
+          if (!it) return;
+          state.editing = it;
+          showErr("editErr", "");
+          var isOpening = type === "openings";
+          $("editSub").textContent = "نویسنده فعلی: " + (it.author || "؟") + " — تغییرات فوراً روی سایت اعمال می‌شود";
+          $("editMovesField").hidden = !isOpening;
+          $("editContentField").hidden = isOpening;
+          $("editTitle").value = isOpening ? it.name : it.title || "";
+          $("editMoves").value = isOpening ? (it.moves || []).join(" ") : "";
+          $("editDesc").value = it.description || "";
+          $("editContent").value = it.content || "";
+          $("editVis").value = it.visibility || "public";
+          $("editOverlay").classList.add("show");
+        }
+        $("editCancel").addEventListener("click", function () { $("editOverlay").classList.remove("show"); });
+        $("editSave").addEventListener("click", function () {
+          var it = state.editing;
+          if (!it || !editType) return;
+          var isOpening = editType === "openings";
+          var patch = { visibility: $("editVis").value, description: $("editDesc").value };
+          if (isOpening) {
+            patch.name = $("editTitle").value;
+            patch.moves = $("editMoves").value.trim().split(/\s+/).filter(Boolean);
+          } else {
+            patch.title = $("editTitle").value;
+            patch.content = $("editContent").value;
+          }
+          api("/api/v1/admin/content/op", { method: "POST", body: JSON.stringify({ op: "update", type: editType, id: it.id, item: patch }) })
+            .then(function () {
+              $("editOverlay").classList.remove("show");
+              toast("ذخیره شد");
+              loadContent();
+            })
+            .catch(function (e) { showErr("editErr", e.message); });
+        });
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>

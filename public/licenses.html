@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="مجوزها و اعتبارنامه‌های ChessHub — Stockfish، chess.js، chessground، فونت وزیر، Inter و Font Awesome" />
+    <title>ChessHub | مجوزها و اعتبارنامه‌ها</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | مجوزها و اعتبارنامه‌ها" />
+    <meta property="og:description" content="مجوزها و اعتبارنامه‌های ChessHub — Stockfish، chess.js، chessground، فونت وزیر، Inter و Font Awesome" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=16" />
+    <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+    <style>
+      .lic-main { max-width: 46rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 2.6rem) 1rem 2rem; }
+      .lic-main h1 { margin: 0 0 0.4rem; font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 900; color: var(--primary-dark); }
+      .lic-intro { margin: 0 0 1.4rem; color: var(--text-light); font-size: 0.88rem; line-height: 1.9; }
+      .lic-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.1rem; margin-bottom: 0.8rem; }
+      .lic-item h2 { margin: 0 0 0.45rem; font-size: 0.95rem; font-weight: 900; color: var(--primary-dark); display: flex; align-items: center; gap: 0.45rem; }
+      .lic-item h2 i { color: var(--accent); font-size: 0.85rem; }
+      .lic-item h2 .lic-tag { margin-inline-start: auto; font-size: 0.66rem; font-weight: 800; color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--accent-light); padding: 0.1rem 0.6rem; border-radius: 99px; white-space: nowrap; }
+      .lic-item p { margin: 0; font-size: 0.78rem; color: var(--text-light); line-height: 1.9; }
+      .lic-item a { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+      .lic-item a:hover { text-decoration: underline; }
+      .lic-note { font-size: 0.72rem; color: var(--text-light); background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.7rem 0.9rem; line-height: 1.9; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div id="header-placeholder"></div>
+
+      <main class="lic-main">
+        <h1>مجوزها و اعتبارنامه‌ها</h1>
+        <p class="lic-intro">
+          ChessHub از چند دارایی متن‌باز و رایگان استفاده می‌کند؛ همه به‌صورت محلی روی سایت میزبانی می‌شوند و هیچ‌چیز از CDN بارگذاری نمی‌شود. فهرست دقیق هر دارایی و مجوز آن در ادامه آمده است.
+        </p>
+
+        <section class="lic-item">
+          <h2><i class="fas fa-microchip"></i> Stockfish <span class="lic-tag">GPLv3</span></h2>
+          <p>
+            موتور تحلیل و بازی، کپی‌رایت T. Romstad، M. Costalba، J. Kiiski، G. Linscott و سایر مشارکت‌کنندگان؛ پشتیبانی چند‌variant توسط Daniel Dugovic. نسخهٔ جاوااسکریپت/WASM با Emscripten توسط Niklas Fiekas (stockfish.js). منتشرشده تحت
+            <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="license">GNU General Public License v3</a>.
+            سرآیند مجوز کامل در فایل <code dir="ltr">public/js/stockfish.js</code> همراه کد محفوظ است.
+          </p>
+        </section>
+
+        <section class="lic-item">
+          <h2><i class="fas fa-chess"></i> chess.js و chessground <span class="lic-tag">BSD / GPL‑3</span></h2>
+          <p>
+            منطق قوانین شطرنج (chess.js) و تختهٔ تعاملی (chessground) به‌صورت بسته‌بندی‌شده در <code dir="ltr">public/lib/</code>؛ مجوزها مطابق سند نگهداری مخزن: chess.js — BSD و chessground — GPL‑3.
+          </p>
+        </section>
+
+        <section class="lic-item">
+          <h2><i class="fas fa-font"></i> فونت وزیر (Vazir) <span class="lic-tag">SIL OFL 1.1</span></h2>
+          <p>
+            فونت فارسی وزیر، طراحی صابر راست‌کردار، تحت مجوز
+            <a href="https://openfontlicense.org" rel="license">SIL Open Font License 1.1</a>
+            به‌صورت WOFF2 محلی در <code dir="ltr">public/assets/fonts/</code>.
+          </p>
+        </section>
+
+        <section class="lic-item">
+          <h2><i class="fas fa-language"></i> فونت Inter <span class="lic-tag">SIL OFL 1.1</span></h2>
+          <p>
+            فونت لاتین Inter برای حروف انگلیسی، تحت مجوز
+            <a href="https://openfontlicense.org" rel="license">SIL Open Font License 1.1</a>
+            به‌صورت WOFF2 محلی (unicode-range فقط برای حروف لاتین).
+          </p>
+        </section>
+
+        <section class="lic-item">
+          <h2><i class="fas fa-icons"></i> Font Awesome Free 6.5.1 <span class="lic-tag">CC BY 4.0 / OFL / MIT</span></h2>
+          <p>
+            آیکن‌ها تحت <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>، فونت‌ها تحت SIL OFL 1.1 و کدها تحت MIT — مطابق فایل <code dir="ltr">LICENSE.txt</code> همراه بسته در <code dir="ltr">public/assets/fontawesome/</code>.
+          </p>
+        </section>
+
+        <section class="lic-item">
+          <h2><i class="fas fa-chess-pawn"></i> مهره‌ها، تم‌های تخته و لوگو <span class="lic-tag">دارایی‌های پروژه</span></h2>
+          <p>
+            مجموعه مهره‌ها (9 ست)، تم‌های تخته (12)، تصاویر ربات‌ها و لوگوی رخ از دارایی‌های پروژه ChessHub هستند و در مخزن همین سایت نگهداری می‌شوند.
+          </p>
+        </section>
+
+        <p class="lic-note">
+          یادآوری: مجوزهای ارائه‌شده در همین صفحه فقط برای شفافیت بازدیدکنندگان است؛ متن‌های کامل و رسمی مجوزها همراه نسخه‌های اصلی دارایی‌ها در مخزن پروژه در دسترس‌اند و روایت این صفحه جانشین آن‌ها نیست.
+        </p>
+      </main>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <script src="js/script.js?v=18.6"></script>
+    <script src="/js/auth.js?v=15.0"></script>
+    <script src="/js/site.js?v=26"></script>
+  </body>
+</html>

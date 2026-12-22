@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="ChessHub — امنیت حساب: افزودن ایمیل و تغییر پسورد" />
+    <title>ChessHub | امنیت حساب</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | امنیت حساب" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%E2%99%9B%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <div class="container">
+      <div id="header-placeholder"></div>
+
+      <!-- سربرگ مینیمال — هم‌قالب تنظیمات -->
+      <div class="settings-head">
+        <div class="head-icon"><i class="fas fa-shield-halved"></i></div>
+        <div>
+          <h1>امنیت حساب</h1>
+          <p class="head-sub">نام کاربری نمایش داده می‌شود؛ با ثبت ایمیل از این به بعد با ایمیل هم می‌توانی وارد شوی</p>
+        </div>
+      </div>
+
+      <!-- نام کاربری — فقط نمایش (تغییرش ممکن است اختلال ایجاد کند) -->
+      <div class="settings-card">
+        <div class="card-head">
+          <div class="card-icon"><i class="fas fa-user"></i></div>
+          <div>
+            <h2 class="card-title">نام کاربری</h2>
+            <p class="card-sub">قابل تغییر نیست — شناسهٔ ثابت حساب تو در همهٔ محتواهاست</p>
+          </div>
+        </div>
+        <div class="sec-field">
+          <input type="text" id="secName" readonly />
+          <small class="sec-hint"><i class="fas fa-lock"></i> ورود با نام کاربری + پسورد همیشه کار می‌کند</small>
+        </div>
+      </div>
+
+      <!-- ایمیل — افزودن/به‌روزرسانی -->
+      <div class="settings-card">
+        <div class="card-head">
+          <div class="card-icon"><i class="fas fa-envelope"></i></div>
+          <div>
+            <h2 class="card-title">ایمیل</h2>
+            <p class="card-sub" id="secEmailSub">حساب‌های قدیمی ایمیل ندارند — با ثبت ایمیل ورود با آن هم فعال می‌شود</p>
+          </div>
+        </div>
+        <form id="secEmailForm" novalidate>
+          <div class="sec-field">
+            <label for="secEmail">ایمیل</label>
+            <input type="email" id="secEmail" placeholder="مثلاً: name@gmail.com" autocomplete="email" />
+          </div>
+          <div class="sec-field">
+            <label for="secEmailPw">پسورد فعلی (برای تأیید)</label>
+            <input type="password" id="secEmailPw" placeholder="پسورد فعلی‌ات" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="sec-btn" id="secEmailBtn"><i class="fas fa-floppy-disk"></i> ذخیرهٔ ایمیل</button>
+          <small class="sec-hint">بعد از ذخیره، ورود با «ایمیل یا نام کاربری + پسورد» هر دو کار می‌کند و فایل حساب‌ها بروز می‌شود</small>
+        </form>
+      </div>
+
+      <!-- تغییر پسورد -->
+      <div class="settings-card">
+        <div class="card-head">
+          <div class="card-icon"><i class="fas fa-key"></i></div>
+          <div>
+            <h2 class="card-title">تغییر پسورد</h2>
+            <p class="card-sub">پسورد جدید در فایل حساب‌ها بروز می‌شود و از این به بعد با آن وارد می‌شوی</p>
+          </div>
+        </div>
+        <form id="secPwForm" novalidate>
+          <div class="sec-field">
+            <label for="secPwCur">پسورد فعلی</label>
+            <input type="password" id="secPwCur" placeholder="پسورد فعلی‌ات" autocomplete="current-password" />
+          </div>
+          <div class="sec-field">
+            <label for="secPwNew">پسورد جدید</label>
+            <input type="password" id="secPwNew" placeholder="پسورد جدید (حداقل ۶ نویسه)" autocomplete="new-password" />
+          </div>
+          <div class="sec-field">
+            <label for="secPwNew2">تکرار پسورد جدید</label>
+            <input type="password" id="secPwNew2" placeholder="همان پسورد جدید" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="sec-btn" id="secPwBtn"><i class="fas fa-key"></i> تغییر پسورد</button>
+          <small class="sec-hint">پسورد جدید جایگزین می‌شود — از این به بعد ورود با نام کاربری یا ایمیل + پسوردِ جدید</small>
+        </form>
+      </div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <div class="settings-toast" id="settingsToast"></div>
+
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/security.js?v=1.0"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="/js/site.js?v=26"></script>
+  </body>
+</html>

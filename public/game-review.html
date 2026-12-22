@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="مرور حرفه‌ای بازی شطرنج با انجین Stockfish — تحلیل حرکت به حرکت" />
+    <title>ChessHub | مرور بازی</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | مرور بازی" />
+    <meta property="og:description" content="مرور حرفه‌ای بازی شطرنج با انجین Stockfish — تحلیل حرکت به حرکت" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="lib/chessground/chessground.base.css?v=11.33" />
+    <link rel="stylesheet" href="css/gamereview.css?v=17.1" />
+    <link rel="stylesheet" href="css/pgn-viewer.css?v=1.0" />
+    <script src="lib/chess.min.js"></script>
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <!-- ============================================================
+       2.16 — صفحهٔ مرور بازی، بازسازی کامل از صفر
+       • کارت پروفایل دو بازیکن با آواتار واقعی (عکس بات + آواتار کاربر)
+       • نوار ارزیابی نو — پر gradient با چیپ شناور عدد
+       • بدون متن راهنمای کیبورد
+       • اشتراک رمزدار ۲۴ساعته (POST به سرور + دیتابیس دائمی PGN)
+       ============================================================ -->
+  <body dir="rtl" class="grev-body">
+    <h1 class="sr-only">مرور بازی — ChessHub</h1>
+    <style>
+      :root {
+        --grv-card: #ffffff;
+        --grv-border: #e2e8f0;
+        --grv-ink: #16233b;
+        --grv-sub: #64748b;
+        --grv-accent: #3182ce;
+        --grv-radius: 18px;
+      }
+      .grev-body { background: var(--bg, #f6f8fb); min-height: 100vh; }
+
+      /* ---------- نوار بالا — سربرگ یکدست سایت (مثل بانک بازی‌ها/مقالات) ---------- */
+      .grev-topbar {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: clamp(1.3rem, 3vw, 2rem) 1.2rem 1rem;
+        border-bottom: 1px solid var(--grv-border);
+        margin-bottom: 1rem;
+      }
+      .grev-title { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+      .grev-title b {
+        display: block;
+        font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+        font-weight: 900;
+        color: var(--grv-ink);
+        line-height: 1.4;
+      }
+      .grev-title span { display: block; font-size: 0.9rem; color: var(--grv-sub); font-weight: 600; }
+      .gr-close {
+        border: 1px solid var(--grv-border);
+        background: #fff; color: var(--grv-ink);
+        padding: 0.5rem 0.95rem; border-radius: 12px;
+        font: inherit; font-weight: 800; font-size: 0.82rem;
+        cursor: pointer; flex-shrink: 0;
+        transition: 0.15s;
+      }
+      .gr-close:hover { border-color: var(--grv-accent); color: var(--grv-accent); }
+
+      /* ---------- بدنه ---------- */
+      .grev-page { max-width: 1180px; margin: 0 auto; padding: 0.7rem 1.2rem 2.5rem; }
+
+      .grev-analyze {
+        display: flex; align-items: center; gap: 0.8rem;
+        background: var(--grv-card);
+        border: 1px solid var(--grv-border);
+        border-radius: 14px;
+        padding: 0.7rem 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.35);
+        transition: opacity 0.4s;
+      }
+      .grev-analyze.done { opacity: 0; pointer-events: none; height: 0; margin: 0; padding: 0 1rem; border: none; overflow: hidden; }
+      .gr-spin { color: var(--grv-accent); font-size: 0.95rem; opacity: 0; transition: 0.2s; }
+      .gr-spin.show { opacity: 1; }
+      .gr-prog-pct { font-weight: 800; font-size: 0.85rem; color: var(--grv-ink); min-width: 2.6rem; }
+      .gr-prog-track { flex: 1; height: 7px; border-radius: 999px; background: #eef2f7; overflow: hidden; }
+      .gr-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--grv-accent), #6cb2f0); transition: width 0.4s; }
+      .grev-engine-hint { display: none; font-size: 0.72rem; color: var(--grv-sub); font-weight: 600; }
+      .grev-engine-hint.show { display: block; }
+      .grev-engine-hint a { color: var(--grv-accent); }
+
+      .grev-empty {
+        display: none;
+        flex-direction: column; align-items: center; gap: 0.8rem;
+        background: var(--grv-card);
+        border: 1px dashed var(--grv-border);
+        border-radius: var(--grv-radius);
+        padding: 3rem 1.5rem;
+        color: var(--grv-sub); font-weight: 700;
+      }
+      .grev-empty i { font-size: 2rem; color: #cbd5e0; }
+
+      .gr-body { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1.2rem; align-items: start; }
+      @media (max-width: 980px) { .gr-body { grid-template-columns: 1fr; } }
+
+      /* ---------- ستون تخته ---------- */
+      .gr-board-side { min-width: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+
+      .gr-players { display: flex; align-items: stretch; justify-content: center; gap: 0.6rem; }
+      .gr-players .gr-player-card {
+        flex: 1; min-width: 0; max-width: 260px;
+        display: flex; align-items: center; gap: 0.65rem;
+        background: var(--grv-card);
+        border: 1px solid var(--grv-border);
+        border-radius: 15px;
+        padding: 0.55rem 0.75rem;
+        box-shadow: 0 12px 26px -20px rgba(15, 23, 42, 0.45);
+        text-align: right;
+      }
+      .gr-player-card .gr-pav {
+        width: 46px; height: 46px;
+        border-radius: 13px; object-fit: cover;
+        background: #cbd5e1; flex-shrink: 0;
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+      }
+      .gr-player-card .gr-pinfo { min-width: 0; display: flex; flex-direction: column; gap: 0.14rem; align-items: flex-start; }
+      .gr-player-card .gr-pname {
+        font-size: 0.86rem; font-weight: 800; color: var(--grv-ink);
+        max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .gr-player-card .gr-you { color: var(--grv-accent); font-weight: 800; }
+      .gr-player-card .gr-prating { font-size: 0.68rem; color: var(--grv-sub); font-weight: 700; }
+      .gr-player-card .gr-acc {
+        font-family: "Inter", "Vazir", sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.7rem; font-weight: 800;
+        color: var(--grv-sub); background: #f1f5f9;
+        border-radius: 999px; padding: 0.1rem 0.6rem;
+        transition: 0.3s;
+      }
+      .gr-player-card .gr-acc.lead { color: #256029; background: #e6f4ea; }
+      .gr-vs { align-self: center; font-size: 0.68rem; color: var(--grv-sub); font-weight: 700; }
+      @media (max-width: 560px) {
+        .gr-players { flex-direction: column; }
+        .gr-players .gr-player-card { max-width: 100%; }
+        .gr-vs { align-self: center; }
+      }
+
+      .gr-board-wrap { position: relative; max-width: 560px; width: 100%; margin: 0 auto; }
+      .gr-board { width: 100%; aspect-ratio: 1/1; border-radius: 10px; overflow: hidden; }
+
+      /* ---------- نوار ارزیابی نو ---------- */
+      .gr-evalbar {
+        position: relative;
+        max-width: 560px; width: 100%;
+        margin: 0 auto;
+        height: 30px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #101828, #1d2939);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 22px -16px rgba(15, 23, 42, 0.8);
+        overflow: visible;
+      }
+      .gr-eval-track {
+        position: absolute; inset: 5px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #101828, #1d2939);
+      }
+      .gr-eval-fill {
+        position: absolute; top: 0; bottom: 0; left: 0;
+        width: 50%;
+        background: linear-gradient(180deg, #ffffff, #dbe4ee);
+        transition: width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+        border-radius: 999px 0 0 999px;
+      }
+      .gr-eval-notch {
+        position: absolute; top: 3px; bottom: 3px; left: 50%;
+        width: 1.5px; margin-left: -0.75px;
+        background: rgba(148, 163, 184, 0.55);
+        border-radius: 2px;
+      }
+      .gr-eval-chip {
+        position: absolute; top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        min-width: 3.1rem;
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid var(--grv-border);
+        box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.55);
+        font-family: "Inter", "Vazir", sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.78rem; font-weight: 800; color: var(--grv-ink);
+        text-align: center;
+        transition: left 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+        direction: ltr;
+      }
+
+      /* ---------- کنترل‌ها ---------- */
+      .gr-controls {
+        display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+        max-width: 560px; width: 100%; margin: 0 auto;
+      }
+      .gr-btn {
+        width: 42px; height: 42px;
+        display: grid; place-items: center;
+        border: 1px solid var(--grv-border);
+        border-radius: 12px;
+        background: #fff; color: var(--grv-ink);
+        font-size: 0.9rem; cursor: pointer;
+        transition: 0.15s;
+      }
+      .gr-btn:hover { border-color: var(--grv-accent); color: var(--grv-accent); transform: translateY(-1px); }
+      .gr-btn.primary {
+        background: linear-gradient(135deg, var(--grv-accent), #1e5a9e);
+        border-color: transparent; color: #fff;
+        width: 50px; height: 42px;
+        box-shadow: 0 10px 20px -10px rgba(49, 130, 206, 0.7);
+      }
+      /* دکمهٔ پهن با متن (حالت خالی) — برخلاف دکمهٔ مربعی آیکنی */
+      .grev-empty .gr-btn.primary {
+        display: inline-flex; flex-direction: row; align-items: center; justify-content: center;
+        gap: 0.45rem; width: auto; height: auto; padding: 0.55rem 1.2rem;
+        font-size: 0.85rem; font-weight: 800; white-space: nowrap;
+      }
+      .gr-counter {
+        font-family: "Inter", "Vazir", sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.78rem; font-weight: 800; color: var(--grv-sub);
+        margin-inline-start: 0.4rem;
+        min-width: 3.2rem; text-align: center;
+      }
+
+      /* ---------- پنل ---------- */
+      .gr-panel {
+        display: flex; flex-direction: column; gap: 1rem;
+        min-width: 0;
+      }
+      .gr-panel > * {
+        background: var(--grv-card);
+        border: 1px solid var(--grv-border);
+        border-radius: var(--grv-radius);
+        box-shadow: 0 12px 26px -20px rgba(15, 23, 42, 0.45);
+      }
+      .gr-summary { padding: 1rem; }
+      .gr-loading { color: var(--grv-sub); font-weight: 700; font-size: 0.85rem; padding: 1.2rem 0; text-align: center; }
+      .gr-graph-wrap { padding: 0.7rem 0.8rem 0.4rem; }
+      .gr-graph-wrap canvas { width: 100%; height: 96px; display: block; }
+      .gr-moves { padding: 0.8rem; overflow-y: auto; } /* ارتفاع در gamereview.css */
+      .gr-actions {
+        display: flex; flex-wrap: wrap; gap: 0.5rem;
+        padding: 0.8rem;
+      }
+      .gr-actions .btn-pgn { flex: 1 1 auto; justify-content: center; }
+
+      /* کد اشتراک بعد از موفقیت */
+      .gr-share-code {
+        display: none;
+        align-items: center; gap: 0.5rem;
+        margin: 0 0.8rem 0.8rem;
+        padding: 0.5rem 0.8rem;
+        background: #eef6ee;
+        border: 1px dashed #8fce8f;
+        border-radius: 12px;
+        font-size: 0.78rem; font-weight: 700; color: #256029;
+      }
+      .gr-share-code.show { display: flex; }
+      .gr-share-code b {
+        font-family: "Inter", "Vazir", sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.08em;
+        direction: ltr;
+      }
+    </style>
+    <div id="header-placeholder"></div>
+
+    <!-- سربرگ یکدست سایت -->
+    <header class="grev-topbar">
+      <div class="grev-title">
+        <div>
+          <b>مرور بازی</b>
+          <span id="grSub"></span>
+        </div>
+      </div>
+      <button class="gr-close" id="grBackBtn" title="بازگشت به صفحهٔ قبل">
+        <i class="fas fa-arrow-right"></i> بازگشت
+      </button>
+    </header>
+
+    <main class="grev-page">
+      <!-- کادر تحلیل انجین -->
+      <section class="grev-analyze" id="grProgWrap">
+        <span class="gr-spin" id="grSpin"><i class="fas fa-spinner fa-pulse"></i></span>
+        <div class="gr-prog-pct" id="grProgText">5٪</div>
+        <div class="gr-prog-track"><div class="gr-prog-fill" id="grProgFill" style="width:5%"></div></div>
+        <div class="grev-engine-hint" id="engineHint">
+          <i class="fas fa-circle-info"></i>
+          <span>برای دقت بیشتر، انجین را از <a href="settings.html#engine-section">تنظیمات</a> دانلود کنید</span>
+        </div>
+      </section>
+
+      <div id="enginePromptMount"></div>
+
+      <!-- پیام خالی -->
+      <div class="grev-empty" id="grevEmpty" style="display:none">
+        <i class="fas fa-chess-board"></i>
+        <p>هیچ بازی‌ای برای مرور انتخاب نشده است.</p>
+        <a class="gr-btn primary" href="games-database.html" style="width:auto;padding:0 1.2rem"><i class="fas fa-database"></i> رفتن به پایگاه بازی‌ها</a>
+      </div>
+
+      <!-- بدنهٔ مرور -->
+      <div class="gr-body" id="grevMain">
+        <div class="gr-board-side">
+          <div class="gr-players">
+            <span id="grPw"></span>
+            <span class="gr-vs">برابر</span>
+            <span id="grPb"></span>
+          </div>
+          <div class="gr-board-wrap">
+            <div id="grBoard" class="chessboard gr-board"></div>
+            <svg class="board-arrows" id="grArrows" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            <div class="gr-badges" id="grBadges"></div>
+          </div>
+          <!-- نوار ارزیابی نو -->
+          <div class="gr-evalbar">
+            <div class="gr-eval-track">
+              <div class="gr-eval-fill" id="grEvalFill"></div>
+              <i class="gr-eval-notch"></i>
+            </div>
+            <span class="gr-eval-chip" id="grEvalNum">0.0</span>
+          </div>
+          <div class="gr-controls">
+            <button class="gr-btn" id="grFirst" title="اول"><i class="fas fa-fast-backward"></i></button>
+            <button class="gr-btn" id="grPrev" title="قبلی"><i class="fas fa-step-backward"></i></button>
+            <button class="gr-btn primary" id="grPlay" title="پخش خودکار"><i class="fas fa-play"></i></button>
+            <button class="gr-btn" id="grNext" title="بعدی"><i class="fas fa-step-forward"></i></button>
+            <button class="gr-btn" id="grLast" title="آخر"><i class="fas fa-fast-forward"></i></button>
+            <span class="gr-counter" id="grCounter">0/0</span>
+          </div>
+        </div>
+
+        <div class="gr-panel">
+          <div class="gr-summary" id="grSummary">
+            <div class="gr-loading"><i class="fas fa-spinner fa-pulse"></i> انجین دارد بازی را تحلیل می‌کند…</div>
+          </div>
+          <div class="gr-graph-wrap"><canvas id="grGraph" height="96"></canvas></div>
+          <div class="gr-moves" id="grMoves"></div>
+          <div class="gr-actions">
+            <button class="btn-pgn share" id="grShareBtn"><i class="fas fa-share-nodes"></i> اشتراک PGN</button>
+            <button class="btn-pgn soft" id="grLinkBtn"><i class="fas fa-link"></i> لینک مرور ۲۴ساعته</button>
+            <button class="btn-pgn analyze" id="grAnalyzeBtn"><i class="fas fa-chess-knight"></i> تحلیل در آنالیز</button>
+            <button class="btn-pgn" id="grCopyPgn"><i class="fas fa-copy"></i> کپی PGN</button>
+            <button class="btn-pgn soft" id="grDlPgn"><i class="fas fa-download"></i> دانلود PGN</button>
+          </div>
+          <div class="gr-share-code" id="grShareCode">
+            <i class="fas fa-circle-check"></i>
+            <span>رمز مرور: <b id="grShareCodeVal"></b> — لینک تا ۲۴ ساعت معتبر است</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/profile.js?v=14.1"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="js/engine-core.js?v=14.2"></script>
+    <script type="module" src="lib/chessground/loader.js?v=11.33"></script>
+    <script src="js/board-ui-legacy.js?v=15.5"></script>
+    <script src="js/pgn-viewer.js?v=1.1"></script>
+    <script src="js/gamereview.js?v=17.0"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        (function applySavedTheme() {
+          try {
+            const settings = JSON.parse(localStorage.getItem("chesshub_settings"));
+            if (settings && settings.theme) {
+              document.body.classList.add("theme-" + settings.theme);
+            }
+          } catch (e) {}
+        })();
+
+        // 🆕 2.16 — آواتار واقعی کاربر از پروفایل محلی (اگر عکس انتخاب کرده باشد)
+        function resolveUserAvatar() {
+          try {
+            const p = JSON.parse(localStorage.getItem("chesshub_profile") || "null");
+            if (p && p.avatar && /^(\/|https?:|data:)/.test(String(p.avatar)) && String(p.avatar).length < 300) {
+              return p.avatar;
+            }
+          } catch (e) {}
+          return null;
+        }
+
+        // 🆕 2.16 — مرور اشتراکی با رمز از سرور (۲۴ ساعت) + فالبک لینک‌های قدیمی
+        async function fetchSharedReview() {
+          const hm = (location.hash || "").match(/share=([A-Za-z0-9\-]+)/);
+          if (!hm) return { payload: null, expired: false };
+          const code = hm[1];
+          // رمز نو: GR-XXXXXX → سرور؛ فرمت قدیمی b64 → همان بازگشایی محلی
+          if (/^GR-/.test(code)) {
+            try {
+              const r = await fetch("/api/v1/reviews/" + encodeURIComponent(code), { cache: "no-store" });
+              if (r.ok) {
+                const j = await r.json();
+                const p = j && j.data && j.data.payload;
+                if (p && p.pgn) return { payload: p, expired: false };
+              }
+              return { payload: null, expired: true };
+            } catch (e) {
+              return { payload: null, expired: true };
+            }
+          }
+          // لینک‌های قدیمی (b64 داخل hash) — سازگاری موقت
+          try {
+            let raw = code.replace(/-/g, "+").replace(/_/g, "/");
+            while (raw.length % 4) raw += "=";
+            const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            const ex = (location.hash || "").match(/exp=(\d+)/);
+            if (data && data.p && (!ex || Date.now() <= parseInt(ex[1], 10))) {
+              return { payload: { pgn: data.p }, expired: false };
+            }
+          } catch (e) {}
+          return { payload: null, expired: true };
+        }
+
+        async function boot() {
+          const backBtn = document.getElementById("grBackBtn");
+          if (backBtn) {
+            backBtn.addEventListener("click", function () {
+              if (window.history && window.history.length > 1) window.history.back();
+              else window.location.href = "games-database.html";
+            });
+          }
+
+          const empty = document.getElementById("grevEmpty");
+          const main = document.getElementById("grevMain");
+
+          const shared = await fetchSharedReview();
+          let payload = shared.payload;
+          let shareExpired = shared.expired;
+
+          if (!payload && !shareExpired) {
+            try {
+              payload = JSON.parse(sessionStorage.getItem("chesshub_review_game") || "null");
+            } catch (e) {}
+          }
+
+          if (!payload || !payload.pgn) {
+            if (empty) {
+              if (shareExpired) {
+                const p = empty.querySelector("p");
+                if (p) p.textContent = "این مرور منقضی شده است — لینک اشتراک تا ۲۴ ساعت معتبر بود.";
+              }
+              empty.style.display = "flex";
+            }
+            if (main) main.style.display = "none";
+            return;
+          }
+
+          // حرکات UCI از PGN
+          let uciMoves = [];
+          try {
+            const g = new Chess();
+            g.load_pgn(payload.pgn);
+            uciMoves = g.history({ verbose: true }).map(function (m) {
+              return m.from + m.to + (m.promotion || "");
+            });
+          } catch (e) {
+            uciMoves = [];
+          }
+
+          const opening = payload.opening || payload.eco || "";
+          const cfg = payload.cfg || {};
+          window.GameReview.openPage({
+            moves: uciMoves,
+            startFen: cfg.startFen || null,
+            white: cfg.white || payload.white || "سفید",
+            black: cfg.black || payload.black || "سیاه",
+            title: payload.playerName || "مرور بازی",
+            subtitle:
+              (payload.playerName ? payload.playerName + " — " : "") +
+              (cfg.white || payload.white || "سفید") + " در برابر " + (cfg.black || payload.black || "سیاه") +
+              (opening ? " — " + opening : "") +
+              (payload.date ? " (" + payload.date + ")" : ""),
+            result: cfg.result || payload.result || "*",
+            userColor: cfg.userColor || payload.userColor || null,
+            userAvatar: cfg.userAvatar || payload.userAvatar || resolveUserAvatar(),
+            userRating: cfg.userRating || payload.userRating || null,
+            bot: cfg.bot || payload.bot || null,
+            playerName: payload.playerName || null,
+            date: payload.date || null,
+            // 🆕 مرور اشتراکی: تحلیل از قبل ضبط شده — بدون اجرای انجین
+            preload: payload.judged && payload.reps ? { judged: payload.judged, reps: payload.reps } : null,
+          });
+
+          const hint = document.getElementById("engineHint");
+          function refreshHint() {
+            if (!hint) return;
+            const kind = window.ChessEngine ? ChessEngine.kind() : "none";
+            hint.classList.toggle("show", kind === "local");
+          }
+          if (window.ChessEngine) ChessEngine.onReady(refreshHint);
+          document.addEventListener("engineStoreChanged", function () {
+            setTimeout(refreshHint, 1500);
+          });
+          refreshHint();
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", boot);
+        } else {
+          boot();
+        }
+      })();
+    </script>
+    <script src="/js/site.js?v=26"></script>
+    <div id="footer-placeholder"></div>
+</body>
+</html>

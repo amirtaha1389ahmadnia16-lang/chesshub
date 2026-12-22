@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="description" content="همکاری در ساخت دروس آموزشی ChessHub" />
+    <title>ChessHub | همکاری در دروس</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | همکاری در دروس" />
+    <meta property="og:description" content="همکاری در ساخت دروس آموزشی ChessHub" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="css/lesson-coop.css?v=16.2" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <!-- هدر هم‌جای خودش مثل بقیهٔ صفحات -->
+    <div id="header-placeholder"></div>
+
+    <div class="container coop-page">
+      <!-- سربرگ یکدست با بقیهٔ صفحات -->
+      <section class="lsuite-head">
+        <div class="lsuite-head-text">
+          <h1><i class="fas fa-handshake"></i> همکاری در دروس آموزشی</h1>
+          <p>درس خود را بدون نیاز به کدنویسی بسازید و در سایت منتشر کنید — عمومی یا خصوصی، انتخاب با شماست</p>
+        </div>
+        <div class="lsuite-head-actions">
+          <button type="button" class="coop-guide-btn" onclick="ContribGuide.open('lessons')">
+            <i class="fas fa-circle-question"></i> راهنما
+          </button>
+          <a class="coop-head-link" href="/lessons"><i class="fas fa-graduation-cap"></i> صفحهٔ دروس</a>
+        </div>
+      </section>
+
+      <!-- مراحل کار — نوار باریک -->
+      <div class="coop-steps">
+        <div class="coop-step">
+          <span class="step-num">1</span>
+          <span>درس را با ویرایشگر بنویسید</span>
+        </div>
+        <span class="coop-step-arrow"><i class="fas fa-angle-left"></i></span>
+        <div class="coop-step">
+          <span class="step-num">2</span>
+          <span>«انتشار در سایت» را بزنید</span>
+        </div>
+        <span class="coop-step-arrow"><i class="fas fa-angle-left"></i></span>
+        <div class="coop-step">
+          <span class="step-num">3</span>
+          <span>درس با نام شما در صفحهٔ دروس می‌آید</span>
+        </div>
+      </div>
+
+      <!-- گیت ورود — مهمان اجازهٔ ساختن درس ندارد -->
+      <div class="coop-gate" id="coopGate" hidden>
+        <div class="coop-gate-card">
+          <i class="fas fa-lock"></i>
+          <h3>برای ساختن درس، وارد حساب خود شو</h3>
+          <p>ساختن درس فقط برای حساب‌های ثبت‌نام‌شده است؛ نام نویسنده همان نام حساب شماست و درس خصوصی فقط خودت می‌بینی.</p>
+          <div class="coop-gate-actions">
+            <button type="button" class="coop-gate-btn primary" id="coopGateLogin"><i class="fas fa-right-to-bracket"></i> ورود / ثبت‌نام</button>
+            <a class="coop-gate-btn ghost" href="/lessons"><i class="fas fa-arrow-right"></i> بازگشت به دروس</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- کادر خطاهای فایل آپلودشده -->
+      <div class="import-error-box" id="importErrorBox" style="display: none">
+        <div class="import-error-title">
+          <i class="fas fa-triangle-exclamation"></i>
+          خطاهای فایل آپلودشده — این بخش‌ها را اصلاح کن
+        </div>
+        <ul id="importErrorList"></ul>
+        <div class="import-error-note">
+          بقیهٔ فایل سالم بارگذاری شد؛ فقط موارد بالا را درست کن و «انتشار در سایت» را بزن. روی «نمایش در فرم» بزنی، همان‌جا می‌روی.
+        </div>
+      </div>
+
+      <!-- نوار حالت ویرایش -->
+      <div class="edit-mode-banner" id="editModeBanner" style="display: none">
+        <i class="fas fa-pen"></i>
+        <span>در حال ویرایش درس: <strong id="editModeTitle"></strong></span>
+        <button id="cancelEditBtn" type="button">انصراف از ویرایش</button>
+      </div>
+
+      <!-- ===== فرم ساخت درس ===== -->
+      <div class="coop-form" id="coopForm">
+        <!-- وضعیت نویسنده -->
+        <div class="author-chip" id="authorChip" style="display: none">
+          <i class="fas fa-user-check"></i>
+          <span>نویسنده: <strong id="authorChipName"></strong></span>
+          <span class="author-hint">این نام زیر تمام درس‌های شما نمایش داده می‌شود</span>
+        </div>
+
+        <!-- ① اطلاعات پایه -->
+        <section class="coop-card">
+          <header class="coop-card-head">
+            <span class="coop-card-ico"><i class="fas fa-circle-info"></i></span>
+            <div>
+              <h3>اطلاعات پایه</h3>
+              <p>عنوان، دسته‌بندی، سطح و مدت مطالعهٔ درس</p>
+            </div>
+          </header>
+          <div class="coop-card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>عنوان درس <span class="required">*</span></label>
+                <input type="text" id="lessonTitle" placeholder="مثلاً: اصول طلایی گشایش" />
+              </div>
+              <div class="form-group">
+                <label>دسته‌بندی <span class="required">*</span></label>
+                <select id="lessonCategory">
+                  <option value="شروع بازی">شروع بازی</option>
+                  <option value="وسط بازی">وسط بازی</option>
+                  <option value="آخر بازی">آخر بازی</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>سطح <span class="required">*</span></label>
+                <select id="lessonLevel">
+                  <option value="مبتدی">مبتدی</option>
+                  <option value="متوسط">متوسط</option>
+                  <option value="پیشرفته">پیشرفته</option>
+                  <option value="حرفه‌ای">حرفه‌ای</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>مدت زمان <span class="required">*</span></label>
+                <input type="text" id="lessonDuration" placeholder="مثلاً: 15 دقیقه" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>توضیحات کوتاه <span class="required">*</span></label>
+              <input type="text" id="lessonDescription" placeholder="یک توضیح کوتاه و جذاب برای درس" />
+            </div>
+          </div>
+        </section>
+
+        <!-- ② دید درس -->
+        <section class="coop-card">
+          <header class="coop-card-head">
+            <span class="coop-card-ico"><i class="fas fa-eye"></i></span>
+            <div>
+              <h3>دید درس</h3>
+              <p>خصوصی فقط خودت می‌بینی، ولی ذخیره می‌ماند تا هر وقت عمومی‌اش کردی</p>
+            </div>
+          </header>
+          <div class="coop-card-body">
+            <div class="coop-visibility" id="lessonVisibility" role="radiogroup" aria-label="دید درس">
+              <label class="vis-option">
+                <input type="radio" name="lessonVisibility" value="public" checked />
+                <span><i class="fas fa-globe"></i> <b>عمومی</b> — برای همهٔ کاربران نمایش داده می‌شود</span>
+              </label>
+              <label class="vis-option">
+                <input type="radio" name="lessonVisibility" value="private" />
+                <span><i class="fas fa-eye-slash"></i> <b>خصوصی</b> — فقط خودت می‌بینی؛ انگار منتشر نشده</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ③ ظاهر کارت -->
+        <section class="coop-card">
+          <header class="coop-card-head">
+            <span class="coop-card-ico"><i class="fas fa-palette"></i></span>
+            <div>
+              <h3>ظاهر کارت درس</h3>
+              <p>آیکون و رنگی که با موضوع درس بخواند انتخاب کن</p>
+            </div>
+          </header>
+          <div class="coop-card-body">
+            <div class="form-group">
+              <label>آیکون درس <span class="hint">– روی آیکون مورد نظر کلیک کنید</span></label>
+              <div class="icon-grid" id="iconGrid"></div>
+              <input type="hidden" id="selectedIcon" value="fas fa-book-open" />
+            </div>
+            <div class="form-group">
+              <label>رنگ درس <span class="hint">– روی رنگ مورد نظر کلیک کنید</span></label>
+              <div class="color-grid" id="colorGrid"></div>
+              <input type="hidden" id="selectedColor" value="#2c7da0" />
+            </div>
+          </div>
+        </section>
+
+        <!-- ④ محتوای درس -->
+        <section class="coop-card">
+          <header class="coop-card-head">
+            <span class="coop-card-ico"><i class="fas fa-pen-nib"></i></span>
+            <div>
+              <h3>محتوای درس <span class="required">*</span></h3>
+              <p>با ویرایشگر زیر بنویس — حرکت‌های شطرنج را با حروف انگلیسی (مثل Nf3)</p>
+            </div>
+          </header>
+          <div class="coop-card-body">
+            <div class="editor-wrapper">
+              <div class="editor-toolbar" id="editorToolbar">
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="h3" type="button"><i class="fas fa-heading"></i> تیتر</button>
+                  <button class="tool-btn" data-tag="h4" type="button"><i class="fas fa-heading"></i> زیرتیتر</button>
+                  <button class="tool-btn" data-tag="p" type="button"><i class="fas fa-paragraph"></i> متن</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="ul" type="button"><i class="fas fa-list-ul"></i> لیست</button>
+                  <button class="tool-btn" data-tag="ol" type="button"><i class="fas fa-list-ol"></i> شماره‌دار</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="blockquote" type="button"><i class="fas fa-quote-right"></i> نقل قول</button>
+                  <button class="tool-btn" data-tag="code" type="button"><i class="fas fa-code"></i> کد</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="hr" type="button"><i class="fas fa-minus"></i> خط</button>
+                  <button class="tool-btn" id="imageBtn" type="button"><i class="fas fa-image"></i> تصویر (لینک)</button>
+                </div>
+                <div class="tool-group color-tool-group">
+                  <span>رنگ متن:</span>
+                  <input type="color" id="textColorPicker" value="#1e2f3e" title="رنگ متن" />
+                  <span>پس‌زمینه:</span>
+                  <input type="color" id="bgColorPicker" value="#ffffff" title="رنگ پس‌زمینه" />
+                  <button class="apply-color-btn" id="applyColorBtn" type="button">اعمال رنگ</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" id="toggleTablePanelBtn" type="button"><i class="fas fa-table"></i> جدول</button>
+                </div>
+              </div>
+
+              <!-- پنل جدول -->
+              <div class="table-panel" id="tablePanel">
+                <div class="panel-title"><i class="fas fa-table"></i> ساخت و ویرایش جدول</div>
+                <div class="ctrl-row">
+                  <div class="ctrl-item">
+                    <span>ردیف‌ها:</span>
+                    <button class="btn-circle" id="decRowsBtn" type="button" title="کاهش ردیف">−</button>
+                    <span class="num" id="rowCountDisplay">3</span>
+                    <button class="btn-circle" id="incRowsBtn" type="button" title="افزایش ردیف">+</button>
+                  </div>
+                  <div class="ctrl-item">
+                    <span>ستون‌ها:</span>
+                    <button class="btn-circle" id="decColsBtn" type="button" title="کاهش ستون">−</button>
+                    <span class="num" id="colCountDisplay">2</span>
+                    <button class="btn-circle" id="incColsBtn" type="button" title="افزایش ستون">+</button>
+                  </div>
+                </div>
+                <div class="cell-color-label">
+                  <i class="fas fa-paint-brush"></i> رنگ سلول:
+                  <span class="cell-color-hint">(روی یک سلول کلیک کنید، سپس رنگ را انتخاب کنید)</span>
+                </div>
+                <div class="cell-colors" id="cellColorPalette"></div>
+                <div class="table-preview-wrap" id="tablePreviewWrap">
+                  <table id="previewTable">
+                    <thead>
+                      <tr>
+                        <th>حرکت سفید</th>
+                        <th>حرکت سیاه</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>e4</td>
+                        <td>e5</td>
+                      </tr>
+                      <tr>
+                        <td>Nf3</td>
+                        <td>Nc6</td>
+                      </tr>
+                      <tr>
+                        <td>Bb5</td>
+                        <td>a6</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="panel-actions">
+                  <button class="btn-sm btn-sm-primary" id="insertTableToEditorBtn" type="button"><i class="fas fa-check"></i> درج جدول در محتوا</button>
+                  <button class="btn-sm btn-sm-secondary" id="closeTablePanelBtn" type="button"><i class="fas fa-times"></i> بستن</button>
+                  <button class="btn-sm btn-sm-warning" id="resetTableBtn" type="button"><i class="fas fa-undo"></i> بازنشانی جدول</button>
+                </div>
+              </div>
+
+              <!-- منطقه ویرایش -->
+              <div class="editor-area" id="editorArea" contenteditable="true" spellcheck="false"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ⑤ پیش‌نمایش -->
+        <section class="coop-card preview-card">
+          <header class="coop-card-head">
+            <span class="coop-card-ico"><i class="fas fa-eye"></i></span>
+            <div>
+              <h3>پیش‌نمایش محتوا</h3>
+              <p>درس قبل از انتشار، همین‌طوری دیده می‌شود</p>
+            </div>
+          </header>
+          <div class="coop-card-body">
+            <div class="preview-content" id="previewContent"></div>
+          </div>
+        </section>
+
+        <!-- ⑥ انتشار -->
+        <section class="coop-card publish-card">
+          <header class="coop-card-head">
+            <span class="coop-card-ico"><i class="fas fa-paper-plane"></i></span>
+            <div>
+              <h3>انتشار</h3>
+              <p>درس با نام حساب شما منتشر می‌شود — فقط خودت می‌توانی ویرایشش کنی</p>
+            </div>
+          </header>
+          <div class="coop-card-body">
+            <div class="btn-group">
+              <button class="btn btn-publish" id="publishBtn" type="button">
+                <i class="fas fa-paper-plane"></i> انتشار در سایت
+              </button>
+              <button class="btn btn-secondary" id="exportJSONBtn" type="button">
+                <i class="fas fa-download"></i> خروجی JSON
+              </button>
+              <button class="btn btn-secondary" id="importBtn" type="button">
+                <i class="fas fa-upload"></i> آپلود فایل JSON
+              </button>
+              <input type="file" id="importFile" accept=".json,application/json" style="display: none" />
+              <button class="btn btn-secondary" id="resetFormBtn" type="button">
+                <i class="fas fa-undo"></i> پاک کردن
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <!-- مودال انتخاب نام نویسنده (فقط یک بار) -->
+    <div class="modal-overlay" id="authorModal">
+      <div class="modal-card">
+        <button class="modal-x" id="closeAuthorModal" type="button">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-icon"><i class="fas fa-user-edit"></i></div>
+        <h3>نام نویسنده‌ات را انتخاب کن</h3>
+        <p>این نام به‌عنوان نویسندهٔ <strong>تمام درس‌هایی که می‌سازی</strong> در سایت نمایش داده می‌شود و فقط همین یک بار از تو پرسیده می‌شود.</p>
+        <input type="text" id="authorNameInput" maxlength="40" placeholder="مثلاً: استاد کاریا" autocomplete="off" />
+        <div class="modal-error" id="authorError"></div>
+        <button class="btn btn-primary" id="saveAuthorBtn" type="button">
+          <i class="fas fa-check"></i> ذخیره و ادامه
+        </button>
+      </div>
+    </div>
+
+    <!-- مودال انتشار موفق -->
+    <div class="modal-overlay" id="successModal">
+      <div class="modal-card">
+        <div class="modal-icon success"><i class="fas fa-check-circle"></i></div>
+        <h3 id="successTitle">درس شما منتشر شد!</h3>
+        <p id="successText"></p>
+        <div class="modal-actions">
+          <a class="btn btn-primary" href="/lessons">
+            <i class="fas fa-graduation-cap"></i> مشاهده دروس
+          </a>
+          <button class="btn btn-secondary" id="createAnotherBtn" type="button">
+            <i class="fas fa-plus"></i> ساخت درس جدید
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer">
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="/js/site.js?v=26"></script>
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/author.js"></script>
+    <script src="js/profile.js?v=14.1"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="js/contrib-guide.js?v=14.2"></script>
+    <script src="js/lesson-coop.js?v=21.0"></script>
+  </body>
+</html>

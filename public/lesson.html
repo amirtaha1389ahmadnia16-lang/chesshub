@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="مشاهدهٔ درس آموزشی شطرنج در ChessHub" />
+    <title>درس | ChessHub</title>
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="/css/theme.css?v=16" />
+    <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="/css/style.css?v=16.0" />
+    <link rel="stylesheet" href="/css/lessons.css?v=24.0" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <div id="header-placeholder"></div>
+
+    <main class="container lesson-page">
+      <!-- وضعیت لود — اسکلت تا رسیدن داده -->
+      <div class="lesson-load" id="lessonLoad">
+        <div class="lesson-load-box">
+          <span class="lesson-spinner"><i class="fas fa-circle-notch fa-spin"></i></span>
+          <p>در حال باز کردن درس…</p>
+        </div>
+      </div>
+
+      <!-- بدنهٔ درس — بعد از لود پر می‌شود -->
+      <article class="lesson-viewer lesson-viewer-page" id="lessonViewer" hidden>
+        <span class="tag" id="lvTag">—</span>
+        <h1 id="lvTitle">—</h1>
+        <div class="viewer-meta">
+          <span class="vm-author"><i class="fas fa-user-edit"></i> نویسنده: <b id="lvAuthor">—</b></span>
+          <span><i class="fas fa-signal"></i> سطح: <span id="lvLevel">—</span></span>
+          <span><i class="far fa-clock"></i> <span id="lvDuration">—</span></span>
+          <span id="lvVisibility" hidden><i class="fas fa-eye-slash"></i> خصوصی</span>
+        </div>
+        <div class="lesson-body" id="lvBody"></div>
+        <div class="lv-page-actions">
+          <a class="dp-btn" href="/lessons"><i class="fas fa-arrow-right"></i> بازگشت به دروس</a>
+        </div>
+      </article>
+
+      <!-- درس پیدا نشد / اجازهٔ نداری -->
+      <div class="lesson-load" id="lessonNotFound" hidden>
+        <div class="lesson-load-box">
+          <i class="fas fa-book-dead lv-miss-ico"></i>
+          <h2>این درس پیدا نشد</h2>
+          <p id="lessonNotFoundText">ممکن است حذف شده باشد یا نشانی اشتباه باشد.</p>
+          <a class="dp-btn" href="/lessons"><i class="fas fa-arrow-right"></i> بازگشت به دروس</a>
+        </div>
+      </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="/js/lessons-data.js?v=16.1"></script>
+    <script src="/js/auth.js?v=15.0"></script>
+    <script src="/js/site.js?v=26"></script>
+    <script src="/js/lesson-view.js?v=1.0"></script>
+  </body>
+</html>

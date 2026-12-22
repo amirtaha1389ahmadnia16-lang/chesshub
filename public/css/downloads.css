@@ -1,0 +1,255 @@
+/* ════════════════════════════════════════════════════════════
+   ChessHub — دانلود فایل‌های PGN · طراحی نو از صفر (2.20)
+   ════════════════════════════════════════════════════════════ */
+
+/* ---------- سربرگ ---------- */
+.lsuite-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: clamp(1.3rem, 3vw, 2rem) 0.2rem 1rem;
+  border-bottom: 1px solid var(--gray-border, #e2e8f0);
+  margin-bottom: 0.9rem;
+}
+.lsuite-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-dark, #2c5282);
+  background: var(--accent-soft, #ebf4ff);
+  padding: 0.22rem 0.7rem;
+  border-radius: 99px;
+  margin-bottom: 0.5rem;
+}
+.lsuite-head h1 {
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+  font-weight: 900;
+  color: var(--primary-dark, #1a202c);
+}
+.lsuite-head p {
+  margin: 0;
+  color: var(--text-light, #64748b);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- نوار ابزار چسبان ---------- */
+.search-container {
+  position: sticky;
+  top: 52px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.2rem;
+  margin-bottom: 1.1rem;
+  background: rgba(246, 248, 251, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 210px;
+}
+.search-field i {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0.85rem;
+  transform: translateY(-50%);
+  color: var(--text-light, #94a3b8);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.search-field input {
+  width: 100%;
+  border: 1.5px solid var(--gray-border, #e2e8f0);
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.55rem 2.3rem 0.55rem 0.9rem;
+  font-family: "Vazir", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--primary-dark, #1a202c);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.search-field input:focus {
+  outline: none;
+  border-color: var(--accent, #3182ce);
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+}
+.download-count {
+  font-family: "Inter", "Vazir", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--accent-dark, #2c5282);
+  background: var(--accent-soft, #ebf4ff);
+  padding: 0.38rem 0.95rem;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.btn-dl-all {
+  border: 1.5px solid transparent;
+  background: linear-gradient(135deg, var(--accent, #3182ce), #1e5a9e);
+  color: #fff;
+  font-family: "Vazir", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 0.5rem 1.1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -6px rgba(49, 130, 206, 0.6);
+  transition: 0.15s;
+}
+.btn-dl-all:hover { filter: brightness(1.08); }
+.btn-dl-all:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- کارت استاد ---------- */
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+}
+.player-card {
+  position: relative;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 46%);
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 1.15rem 0.85rem 0.9rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+/* هالهٔ ملایم پشت آواتار — هماهنگ با کارت‌های بانک بازی‌ها */
+.player-card::before {
+  content: "";
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: 88px;
+  background: radial-gradient(closest-side, rgba(59, 130, 246, 0.13), transparent 72%);
+  pointer-events: none;
+}
+.player-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent, #3b82f6);
+  box-shadow: 0 16px 30px -18px rgba(14, 42, 85, 0.4);
+}
+/* حلقهٔ گرادیانی دور پرتره */
+.player-avatar {
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--primary-dark, #0e2a55));
+  box-shadow: 0 4px 12px -4px rgba(14, 42, 85, 0.35);
+  margin-bottom: 0.35rem;
+}
+.player-avatar img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  background: #f1f5f9;
+}
+.player-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--primary-dark, #1a202c);
+  line-height: 1.4;
+}
+/* عنوان استاد به شکل پیل رنگی */
+.player-title {
+  display: inline-block;
+  font-size: 0.63rem;
+  font-weight: 800;
+  color: var(--accent-dark, #2c5282);
+  background: var(--accent-soft, #ebf4ff);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-radius: 999px;
+  padding: 0.12rem 0.6rem;
+  margin-bottom: 0.5rem;
+  white-space: nowrap;
+}
+.btn-download {
+  border: 1.5px solid var(--gray-border, #e2e8f0);
+  background: #fff;
+  color: var(--accent-dark, #2c5282);
+  font-family: "Vazir", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.42rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  justify-content: center;
+  transition: 0.15s;
+}
+.btn-download:hover {
+  background: linear-gradient(135deg, var(--accent, #3182ce), #1e5a9e);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 14px -6px rgba(49, 130, 206, 0.6);
+}
+.no-result {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-light, #64748b);
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: #fff;
+  border: 1.5px dashed var(--gray-border, #e2e8f0);
+  border-radius: 14px;
+  padding: 2.2rem 1rem;
+}
+
+/* ---------- ریسپانسیو ---------- */
+@media (max-width: 768px) {
+  .lsuite-head { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+  .search-container { top: 48px; }
+  .players-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
+}
+@media (max-width: 480px) {
+  .players-grid { grid-template-columns: 1fr 1fr; }
+  .player-avatar img { width: 62px; height: 62px; }
+}
+
+/* ---------- چیپ‌های آمار سربرگ (lsuite-stat) — قبلاً بدون استایل بودند ---------- */
+.lsuite-head-stats { display: flex; gap: 0.55rem; flex-shrink: 0; }
+.lsuite-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 12px;
+  padding: 0.55rem 1.1rem;
+  box-shadow: 0 2px 8px -5px rgba(15, 23, 42, 0.15);
+}
+.lsuite-stat b { font-size: 1.05rem; color: var(--accent, #3182ce); }
+.lsuite-stat small { font-size: 0.62rem; font-weight: 700; color: var(--text-light, #64748b); }
+@media (max-width: 640px) {
+  .lsuite-head-stats { width: 100%; justify-content: space-between; }
+  .lsuite-stat { flex: 1; padding: 0.45rem 0.5rem; }
+}

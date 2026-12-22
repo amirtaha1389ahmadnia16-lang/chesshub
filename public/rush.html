@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پازل عجله‌ای | ChessHub — تمرین شطرنج</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="پازل عجله‌ای | ChessHub — تمرین شطرنج" />
+    <meta property="og:description" content="پازل عجله‌ای ChessHub — سه حالت 3 دقیقه، 5 دقیقه و بی‌نهایت؛ رکورد هر حالت جداگانه ثبت می‌شود." />
+    <meta name="twitter:card" content="summary" />
+  <meta name="description" content="پازل عجله‌ای ChessHub — سه حالت 3 دقیقه، 5 دقیقه و بی‌نهایت؛ رکورد هر حالت جداگانه ثبت می‌شود." />
+  <link rel="icon" href="/assets/img/favicon.ico" />
+  <link rel="stylesheet" href="css/theme.css?v=16" />
+  <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+  <link rel="stylesheet" href="/css/site.css?v=26.3" />
+  <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  <link rel="stylesheet" href="/css/puzzle-board.css?v=21.3" />
+</head>
+<body>
+  <div class="shell">
+    <div id="header-placeholder"></div>
+
+    <main>
+      <section class="page-hero">
+        <h2 role="heading" aria-level="1">پازل عجله‌ای — پازل‌ها پشت‌سرهم می‌آیند؛ ببین تا کجا پیش می‌روی</h2>
+        <p>سه حالت مستقل: 3 دقیقه، 5 دقیقه (پیش‌فرض) و بی‌نهایت — رکورد هر حالت جداگانه ثبت می‌شود</p>
+      </section>
+
+      <section class="puzzle-layout">
+        <!-- تخته -->
+        <div>
+          <div class="puzzle-stats" id="rushStatsBar" hidden>
+            <span class="daily-chip rush-big-count" id="rushSolved"><i class="fas fa-check-circle"></i> 0</span>
+            <span class="daily-chip" id="rushTimer"><i class="far fa-clock"></i> —</span>
+            <span class="daily-chip" id="rushMistakes"><i class="fas fa-times-circle"></i> خطا: 0</span>
+            <span class="daily-chip" id="rushLives" hidden></span>
+          </div>
+          <div class="puzzle-board-wrap">
+            <div class="puzzle-board-shell">
+              <svg id="rushArrows" class="board-arrows" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+              <div id="rushBoard" class="puzzle-board" aria-label="تخته پازل عجله‌ای"></div>
+              <!-- پرده شروع: انتخاب حالت — شروع فقط با دکمهٔ «شروع بازی» -->
+              <div id="rushStart" class="rush-start">
+                <div class="rush-start-card">
+                  <i class="fas fa-bolt"></i>
+                  <h3>پازل عجله‌ای — حالت را انتخاب کن</h3>
+                  <div class="rush-modes" id="rushModes" role="radiogroup" aria-label="حالت بازی">
+                    <button type="button" class="mode-btn" data-mode="3min" role="radio" aria-checked="false">
+                      <span class="mode-head"><i class="far fa-clock"></i> <b>3 دقیقه</b></span>
+                    </button>
+                    <button type="button" class="mode-btn active" data-mode="5min" role="radio" aria-checked="true">
+                      <span class="mode-head"><i class="far fa-clock"></i> <b>5 دقیقه</b> <span class="mode-default">پیش‌فرض</span></span>
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="survival" role="radio" aria-checked="false">
+                      <span class="mode-head"><i class="fas fa-infinity"></i> <b>بی‌نهایت</b></span>
+                    </button>
+                  </div>
+                  <button type="button" class="rush-start-btn" id="rushStartBtn"><i class="fas fa-play"></i> شروع بازی</button>
+                </div>
+              </div>
+              <!-- پرده پایان: صفحهٔ نتیجه -->
+              <div id="rushEnd" class="rush-start" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- اطلاعات و کنترل — در یک کادر مثل پازل روز -->
+        <aside class="puzzle-panel rush-panel">
+          <div class="daily-meta">
+            <span class="daily-chip" id="rushBestTop"><i class="fas fa-trophy"></i> بهترین رکورد این بخش: —</span>
+            <span class="daily-chip" id="rushRating"><i class="fas fa-gauge-high"></i> امتیاز —</span>
+            <span class="daily-chip" id="rushThemes"><i class="fas fa-tags"></i> —</span>
+          </div>
+          <div class="rush-history-wrap">
+            <span class="rush-history-title"><i class="fas fa-list-check"></i> نتایج این دور</span>
+            <div class="rush-history" id="rushHistory" aria-live="polite">
+              <span class="rh-empty">هنوز نتیجه‌ای ثبت نشده — با اولین پازل، نشان‌ها اینجا می‌آیند.</span>
+            </div>
+            <span class="rh-note-under">زیر هر نشان، ریتینگ همان پازل نمایش داده می‌شود.</span>
+          </div>
+          <div id="rushMessage" class="dp-message info">حالت را انتخاب کن و «شروع بازی» را بزن</div>
+          <div class="daily-actions">
+            <span class="rh-hint-wrap" hidden>
+              <span class="rh-hint-count" id="rushHintCount" title="راهنمایی‌های باقی‌مانده این دور">3</span>
+              <button id="rushHintBtn" class="dp-btn" type="button" hidden><i class="fas fa-lightbulb"></i> راهنمایی</button>
+            </span>
+            <button id="rushAbortBtn" class="dp-btn rh-abort" type="button" hidden><i class="fas fa-xmark"></i> انصراف</button>
+            <button id="rushOpenBtn" class="dp-btn" type="button"><i class="fas fa-list"></i> انتخاب حالت</button>
+            <a href="/puzzle" id="rushDailyLink" class="dp-btn"><i class="fas fa-calendar-day"></i> پازل روز</a>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+  </div>
+  <script src="/js/boards-config.js?v=15"></script>
+  <script src="/js/pieces-config.js?v=15"></script>
+  <script src="/js/script.js?v=18.6"></script>
+  <script src="/assets/vendor-chess.min.js"></script>
+  <script src="/js/board-ui.js?v=1.9"></script>
+  <script src="/js/rush-core.js?v=1.4"></script>
+  <script src="/js/rush.js?v=3.4"></script>
+  <script src="/js/auth.js?v=15.0"></script>
+  <script src="/js/site.js?v=26"></script>
+</body>
+</html>

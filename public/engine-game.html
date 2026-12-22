@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="بازی شطرنج با 35 بات از مبتنی تا قهرمان جهان" />
+    <title>ChessHub | بازی با بات</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | بازی با بات" />
+    <meta property="og:description" content="بازی شطرنج با 35 بات از مبتنی تا قهرمان جهان" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="lib/chessground/chessground.base.css?v=11.36" />
+    <link rel="stylesheet" href="css/gamereview.css?v=14.1" />
+    <link rel="stylesheet" href="css/pgn-viewer.css?v=1.0" />
+    <script src="lib/chess.min.js"></script>
+    <style>
+      /* ---------- چیدمان اصلی: تخته (راست) + پنل انتخاب (چپ) ----------
+         در RTL ستون اول «راست» است؛ جایگاه‌ها صریح‌اند تا direction
+         جابه‌جایی ناخواسته ایجاد نکند: تخته ستون اول (راست، پهن)،
+         پنل ستون دوم (چپ، باریک) */
+      /* 🔒 قفل جهت صفحه — بعضی افزونه‌ها/تنظیمات مرورگر صفحه را LTR می‌کنند و
+         چیدمان و لوگو آینه می‌شود؛ این قوانین جهت را برمی‌گردانند به راست‌به‌چپ */
+      html, body { direction: rtl !important; }
+      .site-header, .header-inner, .site-header * { direction: rtl !important; }
+      .engine-wrapper, .side-card, .game-main { direction: rtl !important; }
+
+      .engine-wrapper {
+        display: grid;
+        /* ستون تخته هم‌قدِ تختهٔ استاندارد سایت (500px + قاب) — بدون فضای مرده */
+        grid-template-columns: minmax(300px, 420px) minmax(0, 32.7rem);
+        grid-template-areas: "panel board";
+        justify-content: center;
+        gap: 1.2rem;
+        /* پنل هم‌قد با محیط تخته کشیده می‌شود؛ اسکرول داخلی دارد */
+        align-items: stretch;
+        margin-bottom: 2rem;
+      }
+      .side-card {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        padding: 0.9rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid #e2e8f0;
+        grid-area: panel;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        max-height: calc(100vh - 7rem);
+      }
+      .setup-box {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        gap: 0.7rem;
+      }
+      /* بخش حین بازی — فهرست PGN هم‌قدِ همان کادر ربات‌ها کشیده می‌شود
+         (.live-panel تا با کامپوننت هم‌نام site.css تصادم نکند) */
+      .live-panel {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        gap: 0.55rem;
+      }
+      /* فقط ناحیهٔ دسته‌ها اسکرول می‌شود — دکمهٔ شروع همیشه بیرون و در دسترس */
+      /* اسکرول‌بار اختصاصی پنل — باریک، گرد، هماهنگ با تم */
+      .setup-scroll, .bot-cat-inner { scrollbar-width: thin; scrollbar-color: #b9c5d2 transparent; }
+      .setup-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+      .setup-scroll::-webkit-scrollbar-track { background: transparent; margin: 4px 0; }
+      .setup-scroll::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #c9d4df, #a8b8c8);
+        border-radius: 99px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+      }
+      .setup-scroll::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #a8b8c8, #8fa3b6);
+        background-clip: padding-box;
+      }
+      .setup-scroll::-webkit-scrollbar-corner { background: transparent; }
+      .setup-scroll { padding-bottom: 0.9rem;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+      .setup-scroll::-webkit-scrollbar { width: 6px; }
+      .setup-scroll::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 99px; }
+      .side-card h3 {
+        font-size: 0.95rem;
+        color: var(--primary-dark);
+        border-right: 4px solid var(--accent);
+        padding-right: 10px;
+        margin-bottom: 0.2rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .side-card h3 i { color: var(--accent); }
+
+      /* فاصلهٔ واضح بین دسته‌ها — هیچ کادری به دیگری نمی‌چسبد */
+      #botGroups { display: flex; flex-direction: column; gap: 0.7rem; }
+
+      /* ---------- دسته‌های بات — آکاردئونی ----------
+         فقط یک دسته در هر لحظه باز است؛ انیمیشن با grid-template-rows
+         بدون پرش چیدمان */
+      .bot-cat {
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        background: #f8fafc;
+      }
+      .bot-cat-head {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-family: "Vazir";
+        padding: 0.6rem 0.7rem;
+      }
+      .bot-cat-head b { font-size: 0.84rem; color: var(--primary-dark); }
+      .bot-cat-head .count {
+        font-size: 0.66rem; font-weight: 800; color: var(--text-light);
+        background: #eef2f7; border: 1px solid #e2e8f0;
+        border-radius: 99px; padding: 0.1rem 0.55rem;
+      }
+      .bot-cat-head .chev {
+        margin-inline-start: auto;
+        color: var(--border-strong);
+        font-size: 0.62rem;
+        transition: transform 0.22s ease;
+      }
+      .bot-cat.open .bot-cat-head .chev { transform: rotate(180deg); }
+      .bot-cat-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.25s ease;
+      }
+      .bot-cat.open .bot-cat-body { grid-template-rows: 1fr; }
+      .bot-cat-inner { overflow: hidden; padding: 0 0.7rem; }
+      .bot-cat-inner .bot-grid { padding-top: 0.55rem; padding-bottom: 0.75rem; }
+      /* دسکتاپ: پروفایل‌ها نفس بیشتری از سرِ دسته بگیرند */
+      @media (min-width: 481px) {
+        .bot-cat-inner .bot-grid { padding-top: 0.95rem; }
+      }
+      .bot-cat.open .bot-cat-inner { padding-bottom: 0.55rem; }
+      /* ---------- کارت‌های بات — گرید 4 ستونه، کارت مربع ---------- */
+      .bot-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+      }
+      .bot-chip { scroll-margin: 14px 8px;
+        aspect-ratio: 1 / 1;
+        font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.1rem;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        padding: 0.35rem 0.2rem 0.4rem;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+      }
+      .bot-chip:hover { border-color: #cbd5e0; transform: translateY(-1px); }
+      .bot-chip.active {
+        border-color: var(--accent);
+        background: #ebf8ff;
+        box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.12);
+      }
+      /* آواتار بدون قاب دایره و بدون پس‌زمینه — خود عکس ربات، بزرگ و تمیز */
+      .bot-chip .mini-avatar {
+        height: 56%;
+        width: auto;
+        aspect-ratio: 1 / 1;
+        max-width: 94%;
+        margin-top: 0.5rem; /* نه به لبهٔ بالا بچسبد — نفس بکشد */
+        margin-bottom: auto;
+        border-radius: 12px;
+        background: transparent;
+        overflow: hidden;
+        border: none;
+        flex-shrink: 0;
+      }
+      .bot-chip .mini-avatar img { width: 100%; height: 100%; object-fit: contain; padding: 5px; box-sizing: border-box; }
+      .bot-chip .cname {
+        font-size: 0.72rem; font-weight: 800; color: var(--text-dark);
+        max-width: 100%;
+        line-height: 1.35;
+        white-space: normal; word-break: break-word;
+        text-align: center;
+      }
+      .bot-chip .cmeta {
+        font-size: 0.64rem; color: var(--text-light); font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- «تنظیمات بازی» — کادر مستقل + پنل بازشونده به بالا ----------
+         پنل با JS به body منتقل می‌شود (Portal) و position:fixed می‌گیرد:
+         هیچ والدی با overflow آن را برش نمی‌دهد، همیشه متصل به دکمه، بالای آن */
+      .settings-card {
+        /* فقط فاصله — بدون قاب دوم؛ دستهٔ تنظیمات خودش کادر است */
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin-top: 0.85rem;
+      }
+      .panel-actions { flex-shrink: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+      /* آکاردئون درون‌ریز — مثل دسته‌های بات، به پایین باز می‌شود؛ نه شناور */
+      /* بدنهٔ دستهٔ تنظیمات — همان آناتومی دسته‌های بات */
+      .settings-cat .bot-cat-inner .opt-body { padding: 0.15rem 0.15rem 0.35rem; }
+      .settings-cat .control-group { margin-bottom: 0.7rem; }
+      .settings-cat .control-group:last-child { margin-bottom: 0; }
+      .color-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem;
+      }
+      .color-btn {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem 0.3rem;
+        border-radius: 10px;
+        font-family: "Vazir";
+        font-size: 0.76rem;
+        font-weight: 800;
+        cursor: pointer;
+        color: var(--text-dark);
+        transition: background 0.15s ease, border-color 0.15s ease;
+        text-align: center;
+      }
+      .color-btn:hover { background: #f1f5f9; }
+      .color-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+      /* چیپ‌های زمان: در هر ردیف دقیقاً ۳ تا — ۶تایی‌ها ۳ بالا ۳ زیر */
+      .chips-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem 0.45rem;
+      }
+      .chips-group .chip-btn {
+        text-align: center;
+        padding: 0.48rem 0.25rem;
+        font-size: 0.76rem;
+        border-radius: 10px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .chips-group .chip-btn:hover { background: #f1f5f9; }
+      .chips-group .chip-btn:active { transform: scale(0.96); }
+      .chips-group .chip-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .chips-group .tc-anytime { grid-column: 1 / -1; background: #f1f5f9; }
+      .chips-group .tc-anytime.active { background: var(--accent); }
+      .tc-group-label {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.7rem;
+        color: var(--text-light);
+        font-weight: 800;
+        margin-top: 0.1rem;
+      }
+
+      .color-btn {
+        flex: 1;
+        display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+        background: #f8fafc; border: 2px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        padding: 0.5rem 0.3rem;
+        cursor: pointer; font-family: "Vazir";
+        font-size: 0.64rem; font-weight: 700; color: var(--text-light);
+        transition: var(--transition-smooth);
+      }
+      .color-btn i { font-size: 1.1rem; color: var(--text-dark); }
+      .color-btn:hover { border-color: #cbd5e0; }
+      .color-btn.active { border-color: var(--accent); background: #ebf8ff; color: var(--accent-dark); }
+      .color-btn.active i { color: var(--accent-dark); }
+
+      /* ---------- کنترل‌ها ---------- */
+      .control-group { margin-bottom: 1rem; }
+      .control-group:last-child { margin-bottom: 0; }
+      .control-label {
+        font-size: 0.76rem;
+        font-weight: 800;
+        color: var(--text-light);
+        margin-bottom: 0.45rem;
+        display: block;
+      }
+      .tc-group-label {
+        display: inline-flex; align-items: center; gap: 0.3rem;
+        font-size: 0.66rem; font-weight: 800; color: var(--text-light);
+        margin-top: 0.3rem; letter-spacing: 0.2px;
+      }
+      .tc-group-label i { font-size: 0.6rem; color: var(--accent); }
+      .chip-btn {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        padding: 0.38rem 0.75rem;
+        border-radius: var(--radius-sm);
+        font-family: "Vazir";
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        color: var(--text-light);
+      }
+      .chip-btn.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent-dark);
+        box-shadow: 0 2px 4px rgba(49, 130, 206, 0.3);
+      }
+      .chip-btn:hover:not(.active) { background: #e2e8f0; color: var(--primary-dark); }
+      .custom-time {
+        display: none;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      .custom-time.show { display: flex; }
+      .custom-time input {
+        flex: 1;
+        width: 100%;
+        border: 1.5px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+        padding: 0.4rem 0.5rem;
+        font-family: "Vazir";
+        font-size: 0.78rem;
+        outline: none;
+        background: #f8fafc;
+        color: var(--text-dark);
+      }
+      .custom-time input:focus { border-color: var(--accent); background: #fff; }
+      .custom-time label {
+        font-size: 0.66rem;
+        color: var(--text-light);
+        display: block;
+        margin-bottom: 2px;
+        font-weight: 700;
+      }
+
+      /* ---------- ستون بازی (راست) — بزرگ‌ترین عنصر صفحه ----------
+         تختهٔ استاندارد سایت 500×500 است؛ سقف ستون = قاب تخته + سقف
+         ارتفاع پنجره: تخته مربع 1:1 می‌ماند، از صفحه بیرون نمی‌زند و
+         در پنجره‌های کوتاه هم‌قد با ارتفاع قابل استفاده کوچک می‌شود */
+      .game-main {
+        grid-area: board;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+        max-width: min(100%, calc(100vh - 11rem), 32.7rem);
+        margin-inline: auto;
+        width: 100%;
+      }
+      /* نوار هویت بازیکنان — بدون کارت/قاب، نزدیک تخته ولی با فاصلهٔ ظریف */
+      .player-bar {
+        padding: 0.22rem 0.25rem;
+        margin: 0.1rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .player-info { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+      .player-avatar-sm {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        background: transparent;
+        overflow: hidden;
+        border: none;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-light);
+      }
+      .player-avatar-sm img { width: 100%; height: 100%; object-fit: contain; padding: 5px; box-sizing: border-box; }
+      .player-name {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .player-rating { font-size: 0.68rem; color: var(--text-light); font-weight: 700; }
+      /* ساعت — قشنگ، بزرگ، انگلیسی، بدون پرش ارقام */
+      .timer-box {
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        color: #fff;
+        padding: 0.4rem 1rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 3px 10px -4px rgba(15, 23, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        font-family: "Segoe UI", "Inter", monospace;
+        font-weight: 800;
+        font-size: 1.08rem;
+        letter-spacing: 0.5px;
+        direction: ltr;
+        min-width: 84px;
+        text-align: center;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+        transition: background 0.25s ease, box-shadow 0.25s ease;
+      }
+      .timer-box.active-timer {
+        background: linear-gradient(145deg, #38a169, #2f855a);
+        border-color: rgba(255, 255, 255, 0.22);
+        box-shadow: 0 4px 14px -4px rgba(56, 161, 105, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+      .timer-box.low { background: linear-gradient(145deg, #e53e3e, #c53030); animation: pulseUrgent 1s infinite; }
+      @keyframes pulseUrgent {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.06); }
+      }
+
+      /* چت بات حذف شد — شخصیت بات فقط در پنجرهٔ نتیجه و صدای حرکات زنده است */
+
+      /* فقط خط نازک تیرهٔ خود تخته — بدون هیچ کادر/پس‌زمینهٔ سفید اضافی */
+      .board-wrapper-engine {
+        background: transparent;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        touch-action: none;
+        position: relative;
+      }
+      .board-rel { position: relative; }
+      .board-arrows-layer { overflow: hidden; }
+      .board-arrows-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .board-arrows-layer .arrow-line { stroke-linecap: round; stroke-linejoin: round; }
+      /* دو دکمهٔ PGN — دانلود برجسته، کپی ظریف */
+      .pgn-actions {
+        margin-top: 0.7rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+      }
+      .pgn-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.62rem 0.8rem;
+        border-radius: 12px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+      }
+      .pgn-btn-primary {
+        background: linear-gradient(145deg, var(--accent), var(--accent-dark, #2b6cb0));
+        color: #fff;
+        border: none;
+        box-shadow: 0 6px 14px -6px rgba(49, 130, 206, 0.55);
+      }
+      .pgn-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 18px -6px rgba(49, 130, 206, 0.6); }
+      .pgn-btn-ghost {
+        background: #fff;
+        color: var(--text-dark);
+        border: 1.5px solid #dbe2ea;
+      }
+      .pgn-btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark, #2b6cb0); transform: translateY(-2px); }
+      .pgn-btn:active { transform: scale(0.97); }
+      .pgn-btn i { font-size: 0.9rem; }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+      .btn:disabled:hover { transform: none; }
+
+      /* قاب تخته — دقیقاً مثل پازل روزانه و عجله‌ای: خط تیرهٔ نازک دور تخته */
+      #chessboard {
+        width: 100%;
+        max-width: 100%;
+        aspect-ratio: 1/1;
+        border-radius: 5px;
+        overflow: hidden;
+        border: 2px solid var(--primary-dark);
+        box-shadow: var(--shadow-board);
+        touch-action: none;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .square {
+        aspect-ratio: 1/1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        touch-action: none;
+        position: relative;
+      }
+      .square.light { background-color: var(--board-light, #f0d9b5); }
+      .square.dark { background-color: var(--board-dark, #b58863); }
+      .square.selected { box-shadow: inset 0 0 0 3px rgba(49, 130, 206, 0.85); }
+      .square.last-move::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(246, 173, 85, 0.38);
+        z-index: 1;
+        pointer-events: none;
+      }
+      .square.check::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle, rgba(229, 62, 62, 0.6) 18%, rgba(229, 62, 62, 0.12) 62%, transparent 75%);
+        z-index: 1;
+        pointer-events: none;
+      }
+      .square.dot::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 26%;
+        height: 26%;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.28);
+        z-index: 2;
+        pointer-events: none;
+      }
+      .square.dot-capture::after {
+        content: "";
+        position: absolute;
+        inset: 5%;
+        border-radius: 50%;
+        border: 4px solid rgba(15, 23, 42, 0.3);
+        background: transparent;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .square.dragging .piece-img { opacity: 0.3; }
+      .square.drag-over { box-shadow: inset 0 0 0 3px rgba(49, 130, 206, 0.7); }
+      .piece-img {
+        width: 92%;
+        height: 92%;
+        pointer-events: none;
+        user-select: none;
+        z-index: 2;
+      }
+      .piece-glyph { font-size: var(--glyph-size, 34px); line-height: 1; pointer-events: none; z-index: 2; }
+      .piece-glyph.w { color: #3d4a5c; -webkit-text-stroke: 1.2px #f7fafc; }
+      .piece-glyph.b { color: #1a202c; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3); }
+
+      .game-controls { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+      .game-controls .btn { flex: 1; justify-content: center; }
+      .btn {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem 1.2rem;
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: "Vazir";
+        color: var(--text-dark);
+      }
+      .btn:hover { background: #e2e8f0; border-color: #cbd5e0; transform: translateY(-1px); }
+      .btn:active { transform: scale(0.98); }
+      .btn-primary {
+        background: var(--accent);
+        color: white;
+        border: 1px solid var(--accent-dark);
+        box-shadow: 0 4px 12px -6px rgba(37, 99, 235, 0.5);
+      }
+      .btn-primary:hover { background: #4299e1; }
+      .btn-danger { background: #fff5f5; border-color: #feb2b2; color: var(--danger); }
+      .btn-danger:hover { background: #fed7d7; border-color: var(--danger); }
+
+      /* ---------- ستون حرکات — کامپوننت مشترک PGN ----------
+         هم‌قدِ کادر ربات‌ها کشیده می‌شود؛ فونت در اندازهٔ درست؛ اسکرول نرم */
+      .history-list {
+        flex: 1;
+        min-height: 160px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        background: #fff;
+        padding: 0.4rem 0.45rem;
+        font-size: 0.86rem;
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 #f1f5f9;
+      }
+      .history-list::-webkit-scrollbar { width: 8px; }
+      .history-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
+      .history-list::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #94a3b8, #64748b);
+        border-radius: 99px;
+        border: 2px solid #f1f5f9;
+      }
+      .history-list::-webkit-scrollbar-thumb:hover { background: #64748b; }
+      .move-num { color: var(--text-light); font-weight: 700; }
+      .engine-status {
+        margin-top: 0.8rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+        padding: 0.5rem 0.7rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .engine-status i { color: var(--success); }
+      .engine-status.busy i { color: var(--warning); }
+
+      /* ---------- اورلی نتیجه — حرفه‌ای و آرام ---------- */
+      .result-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 2000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+      }
+      .result-overlay.open { display: flex; }
+      .result-card {
+        background: #ffffff;
+        border-radius: var(--radius-xl);
+        padding: 0;
+        max-width: 400px;
+        width: 100%;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        animation: fadeIn 0.3s ease;
+      }
+      .result-hero {
+        background: linear-gradient(165deg, #eff6ff, #f8fafc 65%);
+        padding: 1.7rem 1.4rem 1.25rem;
+        text-align: center;
+        border-bottom: 1px solid #e8edf3;
+      }
+      .result-icon {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 0.75rem;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.4), inset 0 0 0 2px #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        line-height: 1;
+      }
+      .result-title { font-size: 1.45rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 0.35rem; }
+      .result-sub { font-size: 0.85rem; color: var(--text-light); line-height: 1.9; max-width: 32ch; margin: 0 auto; }
+      .result-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        margin: 0.7rem auto 0;
+        padding: 0.22rem 0.85rem;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid #dbe4ee;
+        font-family: "Inter", "Vazir", sans-serif;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.06em;
+        direction: ltr;
+        box-shadow: 0 2px 8px -6px rgba(15, 23, 42, 0.35);
+      }
+      .result-stats {
+        display: flex;
+        justify-content: center;
+        gap: 0.9rem;
+        margin: 1.1rem 1.4rem 0;
+        padding: 0.85rem;
+        background: #f8fafc;
+        border-radius: var(--radius-md);
+        border: 1px solid #eef2f7;
+      }
+      .stat-box { display: flex; flex-direction: column; gap: 0.15rem; }
+      .stat-label { font-size: 0.66rem; color: var(--text-light); font-weight: 700; }
+      .stat-value {
+          font-size: 1.12rem;
+          font-weight: 800;
+          color: var(--primary-dark);
+          font-family: "Inter", "Vazir", sans-serif;
+          font-variant-numeric: tabular-nums;
+          direction: ltr;
+        }
+      .result-actions { padding: 1.15rem 1.4rem 1.4rem; display: flex; flex-direction: column; gap: 0.55rem; }
+      .result-main-btn {
+        justify-content: center;
+        padding: 0.85rem 1rem;
+        font-size: 0.95rem;
+        font-weight: 800;
+      }
+      .result-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+      .result-actions-row .btn { justify-content: center; font-size: 0.8rem; padding: 0.62rem 0.5rem; }
+      .result-close-btn {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        font-size: 0.76rem;
+        justify-content: center;
+        padding: 0.35rem;
+      }
+      .result-close-btn:hover { background: none; color: var(--text-dark); transform: none; }
+
+      /* نشانهٔ «در حال فکر کردن» روی نوار بات */
+      .thinking-badge {
+        display: none;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.66rem;
+        font-weight: 800;
+        color: var(--warning);
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 99px;
+        padding: 0.14rem 0.55rem;
+        margin-inline-end: 0.4rem;
+      }
+      .thinking-badge.show { display: inline-flex; }
+
+      /* ---------- دیالوگ تأیید انصراف ---------- */
+      .confirm-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 2100;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+      }
+      .confirm-overlay.open { display: flex; }
+      .confirm-card {
+        background: #fff;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        padding: 1.4rem 1.2rem;
+        max-width: 330px;
+        width: 100%;
+        text-align: center;
+      }
+      .confirm-card p { margin: 0 0 1rem; font-size: 0.9rem; font-weight: 700; color: var(--text-dark); }
+      .confirm-card .confirm-actions { display: flex; gap: 0.5rem; }
+      .confirm-card .btn { flex: 1; justify-content: center; }
+
+      /* ---------- سربرگ یکدست سایت (lsuite-head) — هم‌سبک تحلیل/بازی آنلاین ---------- */
+      .lsuite-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding: clamp(1.3rem, 3vw, 2rem) 0.2rem 1rem;
+        border-bottom: 1px solid var(--gray-border, #e2e8f0);
+        margin-bottom: 1.4rem;
+      }
+      .lsuite-head h1 {
+        margin: 0 0 0.3rem;
+        font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+        font-weight: 900;
+        color: var(--primary-dark, #1a202c);
+      }
+      .lsuite-head p {
+        margin: 0;
+        color: var(--text-light, #64748b);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      @media (max-width: 640px) {
+        .lsuite-head { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+      }
+      /* ---------- ریسپانسیو ---------- */
+      @media (max-width: 980px) {
+        /* تبلت: اگر جا نبود تک‌ستونه — تخته اول، پنل بعد */
+        .engine-wrapper {
+          grid-template-columns: 1fr;
+          grid-template-areas: "board" "panel";
+        }
+        .game-main { max-width: min(100%, 34rem); margin-inline: auto; }
+        .side-card { max-height: none; }
+        .history-list { max-height: 200px; }
+        /* موبایل/تبلت: تنظیمات به‌شکل شیت تمام‌عرض پایین صفحه —
+           محدود و قابل اسکرول، هیچ گزینه‌ای زیر دکمهٔ شروع پنهان نمی‌شود */
+      }
+      @media (max-width: 480px) {
+        .player-name { font-size: 0.78rem; }
+        .timer-box { font-size: 0.85rem; min-width: 60px; }
+        .bot-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0.45rem; }
+        .game-controls { flex-wrap: wrap; }
+        .game-controls .btn { min-width: 45%; }
+        .side-card { padding: 0.8rem; }
+        /* تنظیمات در گوشی: جمع‌وجورتر — نه بزرگ و پرهیاهو */
+          .options-pop.open { max-height: 60rem; padding: 0.4rem 0.5rem 0.5rem; }
+        .control-group { margin-bottom: 0.55rem; }
+        .control-label { font-size: 0.72rem; }
+        .chips-group .chip-btn { font-size: 0.7rem; padding: 0.4rem 0.2rem; }
+        .color-btn { font-size: 0.72rem; padding: 0.45rem 0.2rem; }
+      }
+    </style>
+      <link rel="stylesheet" href="/css/site.css?v=26.3" />
+      <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <h1 class="sr-only">بازی با ربات — ChessHub</h1>
+    <!-- هدر بیرون از container — بدون padding، دقیقا هم‌تراز صفحهٔ خانه/پازل/عجله‌ای -->
+    <div id="header-placeholder"></div>
+    <div class="container">
+
+      <!-- ═══ سربرگ — متن معرفی صفحه مثل بقیهٔ بخش‌ها ═══ -->
+      <section class="lsuite-head">
+        <div class="lsuite-head-text">
+          <h1>بازی با ربات</h1>
+          <p>حریف مناسب خودت را از میان بات‌های مبتدی تا قهرمان انتخاب کن — با کنترل کامل زمان و تنظیمات بازی</p>
+        </div>
+      </section>
+
+      <div class="engine-wrapper">
+        <!-- پنل انتخاب (چپ) — هم‌قد تخته؛ فقط دسته‌ها اسکرول می‌شوند -->
+        <div class="side-card">
+          <div class="setup-box" id="setupBox">
+            <div class="setup-scroll">
+              <div id="botGroups"></div>
+
+              <!-- تنظیمات بازی: یک دستهٔ واقعی — دقیقاً مثل دسته‌های بات -->
+              <div class="settings-card">
+                <div class="bot-cat settings-cat" id="optionsAnchor">
+                  <button type="button" class="bot-cat-head" id="optionsToggle" aria-expanded="false">
+                    <b><i class="fas fa-sliders" style="margin-left:0.3rem;"></i>تنظیمات بازی</b>
+                    <span class="count" id="optSummary">—</span>
+                    <i class="fas fa-chevron-down chev"></i>
+                  </button>
+                  <div class="bot-cat-body">
+                    <div class="bot-cat-inner">
+                      <div class="opt-body">
+                        <div class="control-group">
+                          <span class="control-label">رنگ مهرهٔ شما:</span>
+                          <div class="color-group" id="colorGroup">
+                            <button type="button" class="color-btn active" data-color="white" title="بازی با سفید">
+                              <i class="fas fa-chess-king"></i> سفید
+                            </button>
+                            <button type="button" class="color-btn" data-color="random" title="رنگ تصادفی">
+                              <i class="fas fa-shuffle"></i> تصادفی
+                            </button>
+                            <button type="button" class="color-btn" data-color="black" title="بازی با سیاه">
+                              <i class="fas fa-chess-king" style="color:#1a202c"></i> سیاه
+                            </button>
+                          </div>
+                        </div>
+                        <div class="control-group">
+                          <span class="control-label">زمان:</span>
+                          <div class="chips-group" id="timeGroup">
+                            <button class="chip-btn tc-anytime" data-time="0">بدون زمان</button>
+                            <span class="tc-group-label"><i class="fas fa-bolt"></i> بولت</span>
+                            <button class="chip-btn" data-time="1+0">۱ دقیقه</button>
+                            <button class="chip-btn" data-time="1+1">۱+۱</button>
+                            <button class="chip-btn" data-time="2+1">۲+۱</button>
+                            <span class="tc-group-label"><i class="fas fa-fire"></i> برق‌آسا</span>
+                            <button class="chip-btn" data-time="3+2">۳+۲</button>
+                            <button class="chip-btn" data-time="5+0">۵ دقیقه</button>
+                            <button class="chip-btn" data-time="5+5">۵+۵</button>
+                            <span class="tc-group-label"><i class="fas fa-gauge-high"></i> سریع</span>
+                            <button class="chip-btn" data-time="10+0">۱۰ دقیقه</button>
+                            <button class="chip-btn" data-time="10+5">۱۰+۵</button>
+                            <button class="chip-btn" data-time="15+10">۱۵+۱۰</button>
+                            <button class="chip-btn" data-time="20+0">۲۰ دقیقه</button>
+                            <button class="chip-btn" data-time="30+0">۳۰ دقیقه</button>
+                            <button class="chip-btn" data-time="60+0">۶۰ دقیقه</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </div>
+
+            <!-- دکمهٔ شروع: بیرون از ناحیهٔ اسکرول — همیشه قابل دسترس -->
+            <div class="panel-actions">
+              <button type="button" class="btn btn-primary" id="playBtn" style="justify-content:center; padding: 0.75rem 1rem; font-size: 0.95rem;">
+                <i class="fas fa-play"></i> شروع بازی
+              </button>
+            </div>
+          </div>
+
+          <!-- بخش حین بازی -->
+          <div class="live-panel" id="liveBox" hidden>
+            <h3><i class="fas fa-chess"></i> بازی در جریان</h3>
+            <div class="history-list" id="historyList">
+              <div class="empty-history">هنوز حرکتی ثبت نشده</div>
+            </div>
+            <div class="game-controls" style="margin-top:0.6rem;">
+              <button class="btn" id="hintBtn"><i class="fas fa-lightbulb"></i> راهنمایی</button>
+              <button class="btn" id="undoBtn"><i class="fas fa-rotate-left"></i> برگشت</button>
+              <button class="btn btn-danger" id="resignBtn"><i class="fas fa-flag"></i> انصراف</button>
+            </div>
+            <div class="pgn-actions">
+              <button type="button" class="pgn-btn pgn-btn-primary" id="reviewBtn">
+                <i class="fas fa-chess-knight"></i><span>مرور و تحلیل بازی</span>
+              </button>
+              <button type="button" class="pgn-btn pgn-btn-ghost" id="reviewShareBtn">
+                <i class="fas fa-share-nodes"></i><span>اشتراک PGN</span>
+              </button>
+              <button type="button" class="pgn-btn pgn-btn-ghost" id="downloadPgnBtn">
+                <i class="fas fa-download"></i><span>دانلود PGN</span>
+              </button>
+              <button type="button" class="pgn-btn pgn-btn-ghost" id="copyPgnBtn">
+                <i class="fas fa-copy"></i><span>کپی PGN</span>
+              </button>
+            </div>
+            <button type="button" class="btn" id="backToSetupBtn" style="justify-content:center; margin-top:0.5rem; width:100%;">
+              <i class="fas fa-list"></i> بازگشت به انتخاب ربات
+            </button>
+          </div>
+        </div>
+
+        <!-- تخته (راست) -->
+        <div class="game-main">
+          <div class="player-bar">
+            <div class="player-info">
+              <div class="player-avatar-sm">
+                <img src="/assets/bots/bot1-1.png" alt="بات" id="botAvatarImg" />
+              </div>
+              <div>
+                <div class="player-name" id="botName">نیکو</div>
+                <div class="player-rating" id="botRating">ریتینگ 250</div>
+              </div>
+              <span class="thinking-badge" id="thinkingBadge"><i class="fas fa-spinner fa-pulse"></i> در حال فکر کردن…</span>
+            </div>
+            <div class="timer-box" id="botTimerBox">∞</div>
+          </div>
+
+          <div class="board-wrapper-engine">
+            <div class="board-rel">
+              <svg id="engineArrows" class="board-arrows-layer" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+              <div id="chessboard"></div>
+            </div>
+          </div>
+
+          <div class="player-bar">
+            <div class="player-info">
+              <div class="player-avatar-sm">
+                <i class="fas fa-user"></i>
+              </div>
+              <div>
+                <div class="player-name" id="userName">مهمان</div>
+                <div class="player-rating" id="userColorLabel">مهره‌های سفید</div>
+              </div>
+            </div>
+            <div class="timer-box" id="userTimerBox">∞</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+      <div class="result-overlay" id="resultOverlay">
+        <div class="result-card">
+          <div class="result-hero">
+            <div class="result-icon" id="resultIcon">🏆</div>
+            <div class="result-title" id="resultTitle">برد!</div>
+            <div class="result-sub" id="resultSub"></div>
+            <div class="result-badge" id="resultBadge">1–0</div>
+          </div>
+          <div class="result-stats">
+            <div class="stat-box">
+              <span class="stat-label">حرکات</span><span class="stat-value" id="resultMoves">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">زمان شما</span><span class="stat-value" id="resultUserTime">0:00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">زمان ربات</span><span class="stat-value" id="resultBotTime">0:00</span>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="btn result-main-btn" id="resultRematch">
+              <i class="fas fa-redo"></i> بازی دوباره
+            </button>
+            <div class="result-actions-row">
+              <button class="btn btn-primary" id="resultAnalyze">
+                <i class="fas fa-chess-knight"></i> مرور و تحلیل
+              </button>
+              <button class="btn" id="resultShare"><i class="fas fa-share-nodes"></i> اشتراک PGN</button>
+            </div>
+            <button class="btn result-close-btn" id="resultClose"><i class="fas fa-xmark"></i> بستن پنجره</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- تأیید انصراف -->
+      <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-card">
+          <p>آیا می‌خواهی از بازی انصراف بدهی؟</p>
+          <div class="confirm-actions">
+            <button class="btn" id="confirmNo">انصراف</button>
+            <button class="btn btn-danger" id="confirmYes"><i class="fas fa-flag"></i> بله، انصراف</button>
+          </div>
+        </div>
+      </div>
+
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/profile.js?v=14.1"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="js/engine-core.js?v=14.2"></script>
+    <script type="module" src="lib/chessground/loader.js?v=11.36"></script>
+    <script src="js/board-ui-legacy.js?v=15.6"></script>
+    <script src="js/gamereview.js?v=15.1"></script>
+    <script src="js/pgn-viewer.js?v=1.1"></script>
+    <script src="js/bots.js?v=2.3"></script>
+    <script src="js/engine-game.js?v=3.21"></script>
+      <script src="/js/site.js?v=26"></script>
+  </body>
+</html>

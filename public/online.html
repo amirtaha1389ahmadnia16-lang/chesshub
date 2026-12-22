@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="بازی آنلاین شطرنج — بازی جدید، بازی‌ها، بازیکنان" />
+    <title>ChessHub | بازی آنلاین</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | بازی آنلاین" />
+    <meta property="og:description" content="بازی آنلاین شطرنج — بازی جدید، بازی‌ها، بازیکنان" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%E2%99%9B%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="lib/chessground/chessground.base.css?v=11.36" />
+    <link rel="stylesheet" href="css/gamereview.css?v=14.1" />
+    <link rel="stylesheet" href="css/pgn-viewer.css?v=1.0" />
+    <link rel="stylesheet" href="css/online.css?v=22.0" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+    <script src="lib/chess.min.js"></script>
+  </head>
+  <body class="arena-page">
+    <div id="header-placeholder"></div>
+
+    <div class="container">
+      <!-- ═══ سربرگ ═══ -->
+      <section class="lsuite-head">
+        <div class="lsuite-head-text">
+          <h1>بازی آنلاین</h1>
+          <p>شروع رقابت، مرور بازی‌ها و پیدا کردن حریف — همه در یک میدان</p>
+        </div>
+        <div class="lsuite-head-stats">
+          <span class="lsuite-stat"><b id="olStatUsers">—</b><small>حاضرین</small></span>
+          <span class="lsuite-stat"><b id="olStatLive">—</b><small>بازی زنده</small></span>
+        </div>
+      </section>
+
+      <div class="online-wrap">
+        <!-- نوار بالای آره‌نا: کارت بازیکن + وضعیت اتصال -->
+        <div class="ol-topbar">
+          <div class="ol-profile-card" id="olProfileCard">
+            <div class="ol-avatar" id="myAvatar"><i class="fas fa-user"></i></div>
+            <div class="ol-p-info">
+              <div class="ol-p-name" id="myName">…</div>
+              <div class="ol-p-stats" id="myStats"></div>
+            </div>
+            <div class="ol-rating-box">
+              <small>ریتینگ</small>
+              <div class="ol-rating" id="myRating">—</div>
+            </div>
+          </div>
+          <div class="ol-status" id="olStatus">در حال اتصال…</div>
+        </div>
+
+        <!-- ═══ چیدمان اصلی: تخته چپ + پنل راست (Grid Areas — مستقل از RTL) ═══ -->
+        <div class="ol-layout">
+          <!-- ─── ناحیهٔ تخته ─── -->
+          <div class="ol-board-zone" id="olBoardZone">
+            <div class="ol-spect-hud" id="olSpectHud">
+              <i class="fas fa-tv"></i> حالت تماشا — زنده
+              <span class="spect-n"><i class="fas fa-eye"></i> <span id="olSpectCount">0</span></span>
+            </div>
+            <div class="ol-player-bar" id="olTopBar">
+              <div class="player-info">
+                <div class="ol-avatar sm" id="oppAvatar"><i class="fas fa-user"></i></div>
+                <div class="player-meta">
+                  <div class="player-name" id="oppName">حریف</div>
+                  <div class="ol-u-sub" id="oppRating"></div>
+                </div>
+              </div>
+              <div class="ol-clock" id="oppClock">--:--</div>
+            </div>
+            <div class="ol-board-frame">
+              <div id="olBoard"></div>
+            </div>
+            <div class="ol-player-bar">
+              <div class="player-info">
+                <div class="ol-avatar sm" id="meAvatar2"><i class="fas fa-user"></i></div>
+                <div class="player-meta">
+                  <div class="player-name" id="meName2">شما</div>
+                  <div class="ol-u-sub" id="meColorLabel"></div>
+                </div>
+              </div>
+              <div class="ol-clock" id="meClock">--:--</div>
+            </div>
+          </div>
+
+          <!-- ─── پنل کناری ─── -->
+          <aside class="ol-panel" id="olPanel">
+            <!-- تب‌های اصلی -->
+            <div class="ol-ptabs" id="olPTabs">
+              <button class="ol-ptab active" data-ptab="new"><i class="fas fa-bolt"></i><span>بازی جدید</span></button>
+              <button class="ol-ptab" data-ptab="games"><i class="fas fa-list-ol"></i><span>بازی‌ها</span></button>
+              <button class="ol-ptab" data-ptab="players"><i class="fas fa-users"></i><span>بازیکنان</span></button>
+            </div>
+
+            <!-- ════════ تب: بازی جدید ════════ -->
+            <div class="ol-ptab-page" id="ptabNew">
+              <div class="ol-tc-display" id="olTcDisplay">3+0</div>
+              <div class="ol-tc-display-sub">کنترل زمان انتخاب‌شده</div>
+              <div id="tcChips"></div>
+              <div class="ol-custom-tc" id="olCustomTc">
+                <div><label>دقیقه (1 تا 120)</label><input type="number" id="olCustomMin" min="1" max="120" value="7" /></div>
+                <div><label>افزوده (ثانیه)</label><input type="number" id="olCustomInc" min="0" max="60" value="5" /></div>
+              </div>
+              <button class="btn-quick" id="quickBtn"><i class="fas fa-play"></i> شروع بازی</button>
+
+              <!-- وضعیت جست‌وجو -->
+              <div class="ol-seeking" id="olSeeking" style="display:none">
+                <span class="ol-seeking-dot"></span>
+                <span id="olSeekingText" style="flex:1">در حال جست‌وجوی حریف…</span>
+                <button class="ol-btn danger sm" id="olCancelSeekBtn"><i class="fas fa-xmark"></i> لغو</button>
+              </div>
+
+              <!-- چالش اختصاصی -->
+              <div class="ol-section">
+                <button class="ol-section-head" id="olChallengeToggle" type="button">
+                  <i class="fas fa-gift"></i> چالش اختصاصی
+                  <i class="fas fa-chevron-down chev"></i>
+                </button>
+                <div class="ol-section-body" id="olChallengeBody">
+                  <div class="ol-form-row">
+                    <label>رنگ تو</label>
+                    <div class="ol-color-pick" id="olInviteColor">
+                      <button data-color="any" class="active"><i class="fas fa-shuffle"></i> تصادفی</button>
+                      <button data-color="w"><i class="fas fa-chess-king" style="color:#8a94a6"></i> سفید</button>
+                      <button data-color="b"><i class="fas fa-chess-king" style="color:#0e2a55"></i> سیاه</button>
+                    </div>
+                  </div>
+                  <div class="ol-form-row">
+                    <label>کنترل زمان</label>
+                    <div id="olInviteTcMini" class="ol-tc-mini">همان کنترل زمان بالای پنل</div>
+                  </div>
+                  <button class="ol-btn primary wide" id="olMakeInviteBtn"><i class="fas fa-link"></i> ساخت لینک دعوت</button>
+                  <div class="ol-invite-box" id="olInviteBox" style="display:none">
+                    <div class="ol-invite-link" id="olInviteLink" dir="ltr"></div>
+                    <div class="ol-invite-actions">
+                      <button class="ol-btn sm" id="olCopyInviteBtn"><i class="fas fa-copy"></i> کپی</button>
+                      <button class="ol-btn sm" id="olShareInviteBtn"><i class="fas fa-share-nodes"></i> اشتراک</button>
+                      <button class="ol-btn sm danger" id="olCancelInviteBtn"><i class="fas fa-ban"></i> لغو دعوت</button>
+                    </div>
+                    <div class="ol-invite-status" id="olInviteStatus"><i class="fas fa-hourglass-half"></i> در انتظار حریف — لینک را برای دوستت بفرست</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- بازی با دوست -->
+              <div class="ol-section">
+                <button class="ol-section-head" id="olFriendToggle" type="button">
+                  <i class="fas fa-user-plus"></i> بازی با دوست
+                  <i class="fas fa-chevron-down chev"></i>
+                </button>
+                <div class="ol-section-body" id="olFriendBody">
+                  <div class="ol-friend-note">دوستت باید همین حالا آنلاین باشد — از فهرست زیر دعوتش کن:</div>
+                  <div class="ol-friend-list" id="olFriendList"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ════════ تب: بازی‌ها ════════ -->
+            <div class="ol-ptab-page" id="ptabGames" style="display:none">
+              <div class="ol-subtabs">
+                <button class="ol-subtab active" data-subtab="daily">روزانه</button>
+                <button class="ol-subtab" data-subtab="hist">تاریخچه</button>
+                <button class="ol-subtab" data-subtab="watch">تماشا</button>
+              </div>
+
+              <!-- روزانه -->
+              <div class="ol-sub-page" id="subDaily">
+                <div class="ol-empty"><i class="fas fa-calendar-day"></i> بازی روزانه هنوز در ChessHub پیاده‌سازی نشده است — این بخش برای آینده نگه داشته شده.</div>
+              </div>
+
+              <!-- تاریخچه -->
+              <div class="ol-sub-page" id="subHist" style="display:none">
+                <div class="ol-search">
+                  <i class="fas fa-magnifying-glass"></i>
+                  <input type="text" id="olHistSearch" placeholder="جست‌وجوی نام کاربری…" maxlength="16" />
+                </div>
+                <div class="ol-gamelist" id="olGameList"></div>
+                <button class="ol-btn wide" id="olHistMore" style="display:none"><i class="fas fa-angles-down"></i> نمایش بیشتر</button>
+              </div>
+
+              <!-- تماشا -->
+              <div class="ol-sub-page" id="subWatch" style="display:none">
+                <div class="ol-gamelist" id="olWatchList"></div>
+              </div>
+            </div>
+
+            <!-- ════════ تب: بازیکنان ════════ -->
+            <div class="ol-ptab-page" id="ptabPlayers" style="display:none">
+              <div class="ol-search">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" id="olPlayerSearch" placeholder="جست‌وجوی نام کاربری…" maxlength="16" />
+              </div>
+              <div class="ol-req-head" id="olReqHead" style="display:none">
+                <i class="fas fa-inbox"></i> درخواست‌های بازی دریافتی
+              </div>
+              <div class="ol-gamelist" id="olReqList"></div>
+              <div class="ol-gamelist" id="olPlayersList"></div>
+            </div>
+
+            <!-- ════════ پنل بازی فعال (جایگزین تب‌ها می‌شود) ════════ -->
+            <div class="ol-livepanel" id="olLivePanel" style="display:none">
+              <div class="ol-moves-head">
+                <i class="fas fa-list-ol"></i> حرکات بازی
+                <span class="ol-moves-tc" id="olMovesTc" dir="ltr"></span>
+              </div>
+              <div class="ol-moves" id="olMoves"></div>
+              <div class="ol-actions" id="olGameActions">
+                <button class="ol-btn danger" id="olAbortBtn"><i class="fas fa-ban"></i> لغو بازی</button>
+                <button class="ol-btn danger" id="olResignBtn" style="display:none"><i class="fas fa-flag"></i> تسلیم</button>
+                <button class="ol-btn" id="olDrawBtn" style="display:none"><i class="fas fa-handshake"></i> مساوی</button>
+                <button class="ol-btn" id="olShareGameBtn"><i class="fas fa-share-nodes"></i> اشتراک</button>
+                <button class="ol-btn" id="olFlipBtn"><i class="fas fa-repeat"></i> چرخش تخته</button>
+              </div>
+              <div class="ol-chat" id="olChat">
+                <div class="ol-chat-head">
+                  <span class="ol-chat-ic"><i class="fas fa-comments"></i></span>
+                  <div class="ol-chat-head-txt">
+                    <b>گفتگو</b>
+                    <small>فقط بازیکن‌های همین بازی</small>
+                  </div>
+                </div>
+                <div class="ol-chat-log" id="olChatLog"></div>
+                <div class="ol-chat-readonly" id="olChatReadonly" style="display:none"><i class="fas fa-eye"></i> در حالت تماشا فقط می‌توانی گفتگو را ببینی</div>
+                <div class="ol-chat-form" id="olChatForm">
+                  <input type="text" id="olChatInput" maxlength="200" placeholder="پیامت را بنویس…" />
+                  <button id="olChatSend"><i class="fas fa-paper-plane"></i></button>
+                </div>
+              </div>
+              <div class="ol-livepanel-foot">
+                <button class="ol-btn" id="olExitSpectate" style="display:none"><i class="fas fa-arrow-right"></i> خروج از تماشا</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <!-- ═══ مودال ساخت پروفایل (فالبک) ═══ -->
+    <div class="ol-modal" id="profileModal">
+      <div class="ol-modal-card">
+        <div class="result-icon"><i class="fas fa-user-plus"></i></div>
+        <h3>پروفایل خود را بساز</h3>
+        <p>این نام در همه‌ی بازی‌های آنلاین کنار ریتینگت نمایش داده می‌شود.</p>
+        <input type="text" id="newName" maxlength="16" placeholder="نام کاربری (2 تا 16 حرف)" />
+        <div class="avatar-pick" id="avatarPick"></div>
+        <input type="url" id="customAvatarUrl" placeholder="یا لینک عکس از اینترنت…" style="direction:ltr" />
+        <div class="ol-modal-actions">
+          <button class="btn btn-primary" id="saveProfileBtn"><i class="fas fa-check"></i> ورود به میدان</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ مودال دعوت به بازی ═══ -->
+    <div class="ol-modal" id="inviteModal">
+      <div class="ol-modal-card">
+        <div class="result-icon"><i class="fas fa-chess"></i></div>
+        <h3>درخواست بازی</h3>
+        <p id="inviteText"></p>
+        <div class="ol-modal-actions">
+          <button class="btn btn-primary" id="acceptInviteBtn"><i class="fas fa-check"></i> پذیرش</button>
+          <button class="btn" id="declineInviteBtn">رد</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ مودال پیشنهاد مساوی ═══ -->
+    <div class="ol-modal" id="drawModal">
+      <div class="ol-modal-card">
+        <div class="result-icon"><i class="fas fa-handshake"></i></div>
+        <h3>پیشنهاد مساوی</h3>
+        <p>حریف پیشنهاد مساوی داده — می‌پذیری؟</p>
+        <div class="ol-modal-actions">
+          <button class="btn btn-primary" id="acceptDrawBtn"><i class="fas fa-check"></i> پذیرش مساوی</button>
+          <button class="btn" id="declineDrawBtn">ادامه بازی</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ تأیید تسلیم (به‌جای confirm() مرورگر) ═══ -->
+    <div class="ol-modal" id="resignModal" role="dialog" aria-modal="true" aria-labelledby="resignTitle">
+      <div class="ol-modal-card">
+        <div class="result-icon"><i class="fas fa-flag"></i></div>
+        <h3 id="resignTitle">تسلیم می‌شوی؟</h3>
+        <p>با تسلیم، بازی را می‌بازی و ریتینگ‌ات کم می‌شود.</p>
+        <div class="ol-modal-actions">
+          <button class="btn btn-primary" id="confirmResignBtn"><i class="fas fa-flag"></i> بله، تسلیم</button>
+          <button class="btn" id="cancelResignBtn">ادامه بازی</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ اورلی نتیجه ═══ -->
+    <div class="ol-result-overlay" id="olResultOverlay">
+      <div class="ol-result-card">
+        <div class="ol-result-icon" id="olResultIcon">🏆</div>
+        <div class="ol-result-title" id="olResultTitle">برد!</div>
+        <div class="ol-result-sub" id="olResultSub"></div>
+        <div class="ol-result-delta" id="olResultDelta"></div>
+        <div class="ol-result-actions">
+          <button class="btn btn-primary" id="olNewGameBtn"><i class="fas fa-redo"></i> بازی جدید (همین زمان)</button>
+          <button class="btn btn-primary" id="olReviewBtn"><i class="fas fa-magnifying-glass-chart"></i> مرور بازی</button>
+          <button class="btn" id="olCopyPgnBtn"><i class="fas fa-copy"></i> کپی PGN</button>
+          <button class="btn" id="olDlPgnBtn"><i class="fas fa-download"></i> دانلود PGN</button>
+          <button class="btn" id="olBackMenuBtn"><i class="fas fa-arrow-right"></i> بازگشت به بازی جدید</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ol-toast" id="olToast"></div>
+
+    <script src="/js/site.js?v=26"></script>
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/profile.js?v=14.1"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="js/engine-core.js?v=14.2"></script>
+    <script type="module" src="lib/chessground/loader.js?v=11.36"></script>
+    <script src="js/board-ui-legacy.js?v=15.6"></script>
+    <script src="js/pgn-viewer.js?v=1.1"></script>
+    <script src="js/gamereview.js?v=15.1"></script>
+    <script src="js/online.js?v=19.1"></script>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="ChessHub — پلتفرم شطرنج فارسی: بازی با بات، درس‌ها، گشایش‌ها، آخر بازی‌ها، پازل روز، پازل عجله‌ای، تحلیل و مرور بازی و بانک بازی‌های استادان."
+    />
+    <title>ChessHub | شطرنج — یادگیری، تمرین و بازی</title>
+    <meta name="description" content="ChessHub — پازل، تحلیل با Stockfish، درس‌ها، گشایش‌ها و بازی آنلاین شطرنج به فارسی." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | شطرنج — یادگیری، تمرین و بازی" />
+    <meta property="og:description" content="ChessHub — پازل، تحلیل با Stockfish، درس‌ها، گشایش‌ها و بازی آنلاین شطرنج به فارسی." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=16" />
+    <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <div class="shell">
+      <div id="header-placeholder"></div>
+
+      <main>
+        <!-- عنوان کوتاه -->
+        <section class="home-head">
+          <h1>شطرنج را بازی کن، تمرین کن و <em>پیشرفت کن</em></h1>
+          <p>ابزارهای بازی، تمرین و یادگیری شطرنج؛ همه در یک فضای ساده و یکپارچه.</p>
+        </section>
+
+        <!-- دو ردیف × سه ستون (1:2:1) — جایگاه فیزیکی با Grid Areas -->
+        <section class="home-grid">
+          <!-- ردیف 1 / چپ: شروع بازی -->
+          <div class="area-play panel">
+            <h2 class="home-sec-title"><i class="fas fa-chess-rook"></i> شروع بازی</h2>
+            <div class="play-list">
+              <a class="play-item" href="/online">
+                <span class="pl-ico"><i class="fas fa-earth-asia"></i></span>
+                <span><b>بازی آنلاین</b><small>رقابت زنده با حریف‌های واقعی — ریتینگ، چت و تماشای زنده</small></span>
+                <span class="pl-go" aria-hidden="true"><i class="fas fa-arrow-left"></i></span>
+              </a>
+              <a class="play-item soon" aria-disabled="true" title="نیازمند سرور بازی زنده — به‌زودی">
+                <span class="pl-ico"><i class="fas fa-paper-plane"></i></span>
+                <span><b>دعوت به بازی</b><small>ارسال لینک دعوت برای دوستان</small></span>
+                <span class="soon-badge">به‌زودی</span>
+              </a>
+              <a class="play-item" href="/engine-game">
+                <span class="pl-ico"><i class="fas fa-robot"></i></span>
+                <span><b>بازی با بات</b><small>10 بات از 250 تا 2000 امتیاز</small></span>
+                <span class="pl-go" aria-hidden="true"><i class="fas fa-arrow-left"></i></span>
+              </a>
+            </div>
+          </div>
+
+          <!-- ردیف 1 / وسط: بلوک‌های مربعی امکانات -->
+          <div class="area-feat panel">
+            <h2 class="home-sec-title"><i class="fas fa-table-cells-large"></i> امکانات اصلی</h2>
+            <div class="feat-blocks">
+              <a class="feat-block" href="/puzzle"><i class="fas fa-calendar-day"></i><b>پازل روز</b><small>هر روز یک پازل</small></a>
+              <a class="feat-block" href="/rush"><i class="fas fa-bolt"></i><b>پازل عجله‌ای</b><small>3 یا 5 دقیقه</small></a>
+              <a class="feat-block" href="/analysis"><i class="fas fa-chart-line"></i><b>تحلیل بازی</b><small>Stockfish + فلش</small></a>
+              <a class="feat-block" href="/game-review"><i class="fas fa-magnifying-glass-chart"></i><b>مرور بازی</b><small>اشتباه‌ها را ببین</small></a>
+              <a class="feat-block" href="/lessons"><i class="fas fa-book-open"></i><b>درس‌ها</b><small>آموزش مرحله‌به‌مرحله</small></a>
+              <a class="feat-block" href="/openings"><i class="fas fa-chess-pawn"></i><b>گشایش‌ها</b><small>مسیر و ایده‌ها</small></a>
+              <a class="feat-block" href="/endgames"><i class="fas fa-chess-king"></i><b>آخر بازی‌ها</b><small>چالش تایمدار</small></a>
+              <a class="feat-block" href="/games-database"><i class="fas fa-database"></i><b>بانک بازی‌ها</b><small>30 استاد بزرگ</small></a>
+            </div>
+          </div>
+
+          <!-- ردیف 1 / راست: مسابقات — بدون اطلاعات ساختگی -->
+          <div class="area-tour panel">
+            <h2 class="home-sec-title"><i class="fas fa-trophy"></i> مسابقات</h2>
+            <div class="tour-box">
+              <span class="tr-ico"><i class="fas fa-trophy"></i></span>
+              <b>مسابقات ChessHub</b>
+              <p>مسابقه‌های دوره‌ای سایت — به محض آماده‌شدن، برنامه و زمان‌ها همین‌جا اعلام می‌شود.</p>
+              <span class="soon-badge">به‌زودی</span>
+            </div>
+          </div>
+
+          <!-- ردیف 2 / چپ: پازل روز — کوچک و کلیک‌شدنی -->
+          <div class="area-puzzle">
+            <a class="puzzle-mini panel" href="/puzzle" aria-label="پازل روز — رفتن به صفحه پازل">
+              <span class="pm-head"><i class="fas fa-calendar-day"></i> پازل روز <span class="chip-side" id="pmRating">—</span></span>
+              <div id="pmBoard" class="hp-board" dir="ltr" aria-hidden="true"></div>
+              <span class="pm-foot"><span id="pmThemes">—</span><span class="pm-cta">حل کن <span class="pm-go" aria-hidden="true"><i class="fas fa-arrow-left"></i></span></span></span>
+            </a>
+          </div>
+
+          <!-- ردیف 2 / وسط: به‌روزرسانی‌ها + درس‌ها -->
+          <div class="area-edu">
+            <div class="edu-stack">
+              <div class="panel updates-panel">
+                <h2 class="home-sec-title"><i class="fas fa-rotate"></i> آخرین به‌روزرسانی‌ها</h2>
+                <div class="updates-list" id="updatesList"></div>
+              </div>
+              <div class="panel lessons-panel">
+                <h2 class="home-sec-title"><i class="fas fa-book-open"></i> آخرین درس‌ها</h2>
+                <div class="lessons-carousel" id="lessonsCarousel" tabindex="0" aria-label="کاروسل آخرین درس‌ها">
+                  <button type="button" class="lc-nav prev" id="lcPrev" aria-label="درس‌های قبلی"><i class="fas fa-chevron-right"></i></button>
+                  <div class="lc-viewport">
+                    <div class="lc-track" id="lcTrack"></div>
+                  </div>
+                  <button type="button" class="lc-nav next" id="lcNext" aria-label="درس‌های بعدی"><i class="fas fa-chevron-left"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ردیف 2 / راست: بازی زنده — فقط اگر بازی واقعی در جریان باشد -->
+          <div class="area-live panel">
+            <h2 class="home-sec-title"><i class="fas fa-tower-broadcast"></i> بازی‌های زنده</h2>
+            <div class="live-box" id="liveBox">
+              <span class="lv-ico"><i class="fas fa-tower-broadcast"></i></span>
+              <p class="lv-empty">در حال حاضر بازی زنده‌ای وجود ندارد</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <!-- داده‌های واقعی خانه + منطق رندر -->
+    <script src="js/updates-data.js?v=19.0"></script>
+    <script src="js/lessons-data.js?v=16.1"></script>
+    <script src="data/puzzles-daily.js?v=2.0"></script>
+    <script src="js/jalali.js?v=16"></script>
+    <script src="js/boards-config.js?v=16"></script>
+    <script src="js/pieces-config.js?v=16"></script>
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/admin-overrides.js?v=1.1"></script>
+    <script src="js/home.js?v=20.3"></script>
+    <script src="/js/auth.js?v=15.0"></script>
+    <script src="/js/site.js?v=26"></script>
+  </body>
+</html>

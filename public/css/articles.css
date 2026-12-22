@@ -1,0 +1,622 @@
+/* ════════════════════════════════════════════════════════════
+   ChessHub — مقالات · طراحی نو از صفر (2.20)
+   ════════════════════════════════════════════════════════════ */
+
+/* ---------- سربرگ ---------- */
+.lsuite-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: clamp(1.3rem, 3vw, 2rem) 0.2rem 1rem;
+  border-bottom: 1px solid var(--gray-border, #e2e8f0);
+  margin-bottom: 1rem;
+}
+.lsuite-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-dark, #2c5282);
+  background: var(--accent-soft, #ebf4ff);
+  padding: 0.22rem 0.7rem;
+  border-radius: 99px;
+  margin-bottom: 0.5rem;
+}
+.lsuite-head h1 {
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+  font-weight: 900;
+  color: var(--primary-dark, #1a202c);
+}
+.lsuite-head p {
+  margin: 0;
+  color: var(--text-light, #64748b);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.lsuite-head-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+/* ---------- کارت مقاله ---------- */
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 2rem;
+}
+.art-card {
+  background: #fff;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 14px;
+  padding: 0.95rem 1.05rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.art-card:hover {
+  transform: translateY(-3px);
+  border-color: #cbd5e0;
+  box-shadow: 0 16px 30px -18px rgba(15, 23, 42, 0.35);
+}
+.art-card .a-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent, #3182ce), #1e5a9e);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 14px -8px rgba(49, 130, 206, 0.75);
+}
+.art-card.community .a-icon { background: linear-gradient(135deg, #2f9e6e, #1f7a52); box-shadow: 0 6px 14px -8px rgba(47, 158, 110, 0.75); }
+.art-card .a-tag {
+  position: absolute;
+  top: 0.8rem;
+  inset-inline-end: 0.8rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--accent-dark, #2c5282);
+  background: var(--accent-soft, #ebf4ff);
+  padding: 0.14rem 0.6rem;
+  border-radius: 99px;
+}
+.art-card.community .a-tag { color: #1f7a52; background: #e6f4ea; }
+.art-card h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--primary-dark, #1a202c);
+  line-height: 1.55;
+}
+.art-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-light, #64748b);
+  line-height: 1.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+.art-card .a-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-light, #64748b);
+  border-top: 1px solid var(--gray-border, #eef2f7);
+  padding-top: 0.55rem;
+}
+.art-card .a-meta .a-read {
+  color: var(--accent-dark, #2c5282);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+.art-card .a-meta .a-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.art-empty {
+  text-align: center;
+  color: var(--text-light, #64748b);
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: #fff;
+  border: 1.5px dashed var(--gray-border, #e2e8f0);
+  border-radius: 14px;
+  padding: 2.2rem 1rem;
+  grid-column: 1 / -1;
+}
+.art-empty i { font-size: 1.6rem; color: #cbd5e0; display: block; margin-bottom: 0.6rem; }
+
+/* ---------- خواندن مقاله ---------- */
+.art-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: #f4f6fa;
+  display: none;
+  flex-direction: column;
+}
+.art-reader.open { display: flex; }
+.art-reader-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem clamp(1rem, 3vw, 1.8rem);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--gray-border, #e2e8f0);
+}
+.art-reader-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--primary-dark, #1a202c);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+.reader-actions button {
+  border: 1px solid var(--gray-border, #e2e8f0);
+  background: #fff;
+  color: var(--primary-dark, #1a202c);
+  font-family: "Vazir", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.4rem 0.95rem;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: 0.15s;
+}
+.reader-actions button:hover { border-color: var(--accent, #3182ce); color: var(--accent-dark, #2c5282); }
+.reader-actions #readerDelete:hover { border-color: #e05252; color: #e05252; }
+.reader-actions #readerClose:hover { border-color: #e05252; color: #e05252; }
+.art-reader-body {
+  overflow-y: auto;
+  flex: 1;
+  padding: clamp(1rem, 3vw, 1.8rem);
+}
+.art-reader-body > div, .art-reader-body > article {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 16px;
+  padding: clamp(1.1rem, 3vw, 1.9rem);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-dark, #334155);
+  line-height: 2.05;
+}
+.art-reader-body h1, .art-reader-body h2, .art-reader-body h3 {
+  color: var(--primary-dark, #1a202c);
+  font-weight: 900;
+  line-height: 1.6;
+}
+.art-reader-body h2 { font-size: 1.15rem; margin: 1.2rem 0 0.5rem; }
+.art-reader-body h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+.art-reader-body ul { padding-inline-start: 1.4rem; margin: 0.5rem 0; }
+.art-reader-body li { margin-bottom: 0.3rem; }
+.art-reader-body img { max-width: 100%; border-radius: 10px; }
+/* ---------- تایپوگرافی متن مقاله (.a-prose) — کارت سفید + قالب خوانا ---------- */
+.art-reader-body .a-prose {
+  max-width: 760px;
+  margin: 0 auto 1.2rem;
+  background: #fff;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 16px;
+  padding: clamp(1.1rem, 3vw, 1.9rem);
+  font-size: 0.92rem;
+  color: var(--text-dark, #334155);
+  line-height: 2.1;
+}
+.art-reader-body .a-prose p { margin: 0.6rem 0 1rem; text-align: start; }
+.art-reader-body .a-prose h2,
+.art-reader-body .a-prose h3 {
+  margin: 1.5rem 0 0.6rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 3px solid var(--accent, #3182ce);
+  line-height: 1.7;
+}
+.art-reader-body .a-prose h2 { font-size: 1.18rem; }
+.art-reader-body .a-prose h3 { font-size: 1.02rem; }
+.art-reader-body .a-prose strong { color: var(--primary-dark, #1a202c); font-weight: 800; }
+.art-reader-body .a-prose ul,
+.art-reader-body .a-prose ol { margin: 0.5rem 0 1rem; }
+.art-reader-body .a-prose blockquote {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--accent-soft, #ebf4ff);
+  border-inline-start: 4px solid var(--accent, #3182ce);
+  border-radius: 10px;
+  color: var(--primary-dark, #1a202c);
+  font-weight: 600;
+}
+.art-reader-body .a-prose hr { border: none; border-top: 1px dashed var(--gray-border, #cbd5e0); margin: 1.4rem 0; }
+.art-reader-body .a-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+.art-reader-body .a-prose th,
+.art-reader-body .a-prose td {
+  border: 1px solid var(--gray-border, #e2e8f0);
+  padding: 0.5rem 0.7rem;
+  text-align: start;
+}
+.art-reader-body .a-prose th { background: #f8fafc; font-weight: 800; }
+.art-reader-body .a-prose code {
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.85em;
+}
+.art-reader-body .a-prose > :first-child { margin-top: 0; }
+.art-reader-body .a-prose > :last-child { margin-bottom: 0; }
+.art-reader-body .a-credit {
+  margin-top: 1.4rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--gray-border, #eef2f7);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-light, #64748b);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ---------- دفترچهٔ نوشتن ---------- */
+.writer {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: #f4f6fa;
+  display: none;
+  flex-direction: column;
+}
+.writer.open { display: flex; }
+.writer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem clamp(1rem, 3vw, 1.8rem);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--gray-border, #e2e8f0);
+}
+.writer-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--primary-dark, #1a202c);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.writer-head h2 i { color: var(--accent, #3182ce); }
+.writer-head button {
+  border: 1px solid var(--gray-border, #e2e8f0);
+  background: #fff;
+  color: var(--primary-dark, #1a202c);
+  font-family: "Vazir", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.4rem 0.95rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.writer-head button:hover { border-color: #e05252; color: #e05252; }
+.writer-body {
+  overflow-y: auto;
+  flex: 1;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.w-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+.w-field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--primary-dark, #1a202c);
+  margin-bottom: 0.3rem;
+}
+.w-field .req { color: #e05252; }
+.w-field input, .w-field select, .w-field textarea {
+  width: 100%;
+  border: 1.5px solid var(--gray-border, #e2e8f0);
+  border-radius: 12px;
+  background: #fff;
+  font-family: "Vazir", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.55rem 0.8rem;
+  color: var(--primary-dark, #1a202c);
+  min-height: 42px;
+}
+.w-field textarea { min-height: 200px; line-height: 2; resize: vertical; }
+.w-field input:focus, .w-field select:focus, .w-field textarea:focus {
+  outline: none;
+  border-color: var(--accent, #3182ce);
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.14);
+}
+.w-hint {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-light, #64748b);
+  margin-top: 0.3rem;
+  line-height: 1.8;
+}
+.w-hint b { color: var(--accent-dark, #2c5282); }
+.w-icon-row { display: flex; align-items: center; gap: 0.6rem; }
+.w-icon-row select { flex: 1; }
+.w-icon-preview {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent, #3182ce), #1e5a9e);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.w-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.w-actions button {
+  border: 1px solid var(--gray-border, #e2e8f0);
+  background: #fff;
+  color: var(--text-dark, #334155);
+  font-family: "Vazir", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.5rem 1.4rem;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: 0.15s;
+}
+.w-actions button.primary {
+  background: linear-gradient(135deg, var(--accent, #3182ce), #1e5a9e);
+  border-color: transparent;
+  color: #fff;
+}
+.w-actions button.primary:hover { filter: brightness(1.08); }
+.w-actions button:not(.primary):hover { border-color: #e05252; color: #e05252; }
+.w-note {
+  background: var(--accent-soft, #ebf4ff);
+  border: 1px solid #cfe1f5;
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent-dark, #2c5282);
+  line-height: 1.9;
+}
+
+/* ---------- ریسپانسیو ---------- */
+@media (max-width: 768px) {
+  .lsuite-head { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+  .art-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.7rem; }
+  .w-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .art-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- چیپ‌های آمار سربرگ (lsuite-stat) ---------- */
+.lsuite-head-stats { display: flex; gap: 0.55rem; flex-shrink: 0; }
+.lsuite-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 12px;
+  padding: 0.55rem 1.1rem;
+  box-shadow: 0 2px 8px -5px rgba(15, 23, 42, 0.15);
+}
+.lsuite-stat b { font-size: 1.05rem; color: var(--accent, #3182ce); }
+.lsuite-stat small { font-size: 0.62rem; font-weight: 700; color: var(--text-light, #64748b); }
+@media (max-width: 640px) {
+  .lsuite-head-stats { width: 100%; justify-content: space-between; }
+  .lsuite-stat { flex: 1; padding: 0.45rem 0.5rem; }
+}
+
+/* ---------- نوار اطلاعات بالای مقاله (.a-hero) — چیپ‌های مرتب، نه یک کادر خالی ---------- */
+.art-reader-body .a-hero {
+  max-width: 760px;
+  margin: 0 auto 1.2rem; /* فاصلهٔ مشخص بین کادر اطلاعات و کادر متن مقاله */
+  background: #fff;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 0.8rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.art-reader-body .a-hero .a-cat {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-dark, #2c5282);
+  background: var(--accent-soft, #ebf4ff);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 999px;
+  padding: 0.22rem 0.75rem;
+}
+.art-reader-body .a-hero span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-light, #64748b);
+}
+.art-reader-body .a-hero .a-byuser {
+  color: var(--accent-dark, #2c5282);
+  background: var(--accent-soft, #ebf4ff);
+  border-radius: 999px;
+  padding: 0.22rem 0.75rem;
+}
+
+/* ============================================
+   دفترچهٔ نوشتن مقاله — بازطراحی به سبک «همکاری در دروس»
+   کارت‌های سفید با سربرگ آیکن‌دار (w-card مثل coop-card)
+   ============================================ */
+.writer { background: var(--bg, #f6f8fb); }
+.writer-head {
+  background: #fff;
+  border-bottom: 1px solid var(--gray-border, #e2e8f0);
+  box-shadow: 0 6px 18px -14px rgba(15, 23, 42, 0.35);
+  padding: 0.8rem clamp(0.9rem, 3vw, 1.6rem);
+}
+.writer-head h2 { font-size: 1.05rem; }
+.writer-body {
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.2rem clamp(0.9rem, 3vw, 1.6rem) 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+}
+/* کارت‌ها — هم‌سبک coop-card درس‌ها */
+.writer-body .w-card {
+  background: #fff;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 18px;
+  box-shadow: 0 20px 44px -34px rgba(15, 23, 42, 0.4);
+  overflow: hidden;
+  /* داخل کانتینر flex ستونی له نشوند — ارتفاع واقعی محتوا + اسکرول بدنه */
+  flex-shrink: 0;
+}
+.writer-body .w-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1.3rem;
+  border-bottom: 1px solid var(--gray-border, #e2e8f0);
+  background: linear-gradient(180deg, #fbfdff, #fff);
+}
+.writer-body .w-card-head .w-card-ico {
+  width: 2.3rem;
+  height: 2.3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 1rem;
+  color: var(--accent, #3182ce);
+  background: var(--accent-soft, #ebf4ff);
+  flex-shrink: 0;
+}
+.writer-body .w-card-head h3 { margin: 0; font-size: 0.98rem; font-weight: 900; color: var(--primary-dark, #1a202c); }
+.writer-body .w-card-head p { margin: 0.1rem 0 0; font-size: 0.75rem; font-weight: 600; color: var(--text-light, #64748b); }
+.writer-body .w-card-body { padding: 1.1rem 1.3rem 1.3rem; display: flex; flex-direction: column; gap: 0.85rem; }
+/* فیلدها داخل کارت‌ها */
+.writer-body .w-field label { font-size: 0.78rem; font-weight: 800; color: var(--primary-dark, #1a202c); }
+.writer-body .w-field input,
+.writer-body .w-field select,
+.writer-body .w-field textarea {
+  width: 100%;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.writer-body .w-field input:focus,
+.writer-body .w-field select:focus,
+.writer-body .w-field textarea:focus {
+  outline: none;
+  border-color: var(--accent, #3182ce);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+.writer-body .w-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+@media (max-width: 640px) { .writer-body .w-row { grid-template-columns: 1fr; } }
+.writer-body .w-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-light, #64748b);
+  background: #f8fafc;
+  border: 1px dashed var(--gray-border, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+  margin-top: 0.35rem;
+  line-height: 1.8;
+}
+/* دکمه‌های انتشار — هم‌سبک دکمه‌های درس‌ها */
+.writer-body .w-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.writer-body .w-actions button {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  background: #fff;
+  color: var(--primary-dark, #1a202c);
+  border-radius: 12px;
+  padding: 0.6rem 1.3rem;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+.writer-body .w-actions button.primary {
+  border-color: transparent;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent, #3182ce), var(--accent-dark, #2c5282));
+  box-shadow: 0 10px 20px -10px rgba(49, 130, 206, 0.7);
+}
+.writer-body .w-actions button.primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.writer-body .w-actions button:hover { border-color: var(--accent, #3182ce); color: var(--accent, #3182ce); }
+.writer-body .w-actions button.primary:hover { color: #fff; }
+.writer-body .w-note {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-light, #64748b);
+  line-height: 1.9;
+}

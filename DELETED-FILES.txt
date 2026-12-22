@@ -1,0 +1,6 @@
+public/images/boards/icy_sea.png
+public/images/boards/marble.png
+public/images/boards/metal.png
+public/images/boards/newspaper.png
+public/images/boards/stone.png
+public/images/boards/tournament.png

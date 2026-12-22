@@ -1,0 +1,78 @@
+<!--
+  ChessHub — هدر یکپارچه تمام‌عرض با منوی گروهی
+  چیدمان (راست به چپ): برند → ناوبری (با فاصله) → حساب کاربری در انتهای چپ.
+  گروه‌ها فقط وقتی نمایش داده می‌شوند که حداقل یک صفحه واقعی منتقل‌شده داشته باشند.
+-->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="ChessHub — خانه">
+      <img src="/assets/img/logo-rook.png" alt="" width="34" height="34" />
+      <b>ChessHub</b>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="منو" aria-expanded="false" aria-controls="mainNav">
+      <span class="mt-bar"></span><span class="mt-bar"></span><span class="mt-bar"></span>
+    </button>
+
+    <nav class="main-nav" id="mainNav" aria-label="ناوبری اصلی">
+      <ul class="nav-list">
+        <li>
+          <a href="/"><i class="fas fa-house"></i> خانه</a>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="nav-group-btn dropdown-toggle" aria-expanded="false">
+            <i class="fas fa-chess-pawn"></i> پازل <i class="fas fa-chevron-down chev"></i>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a href="/puzzle"><i class="fas fa-calendar-day"></i> پازل روز</a></li>
+            <li><a href="/rush"><i class="fas fa-bolt"></i> پازل عجله‌ای</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="nav-group-btn dropdown-toggle" aria-expanded="false">
+            <i class="fas fa-graduation-cap"></i> یادگیری <i class="fas fa-chevron-down chev"></i>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a href="/lessons"><i class="fas fa-book-open"></i> دروس</a></li>
+            <li><a href="/openings"><i class="fas fa-chess-board"></i> شروع بازی‌ها</a></li>
+            <li><a href="/endgames"><i class="fas fa-chess-king"></i> آخربازی‌ها</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="nav-group-btn dropdown-toggle" aria-expanded="false">
+            <i class="fas fa-chess-rook"></i> بازی <i class="fas fa-chevron-down chev"></i>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a href="/online"><i class="fas fa-users"></i> بازی آنلاین</a></li>
+            <li><a href="/engine-game"><i class="fas fa-robot"></i> بازی با ربات</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="nav-group-btn dropdown-toggle" aria-expanded="false">
+            <i class="fas fa-screwdriver-wrench"></i> ابزارها <i class="fas fa-chevron-down chev"></i>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a href="/analysis"><i class="fas fa-chart-line"></i> تحلیل بازی</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="nav-group-btn dropdown-toggle" aria-expanded="false">
+            <i class="fas fa-book-bookmark"></i> کتابخانه <i class="fas fa-chevron-down chev"></i>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a href="/games-database"><i class="fas fa-database"></i> بانک بازی‌ها</a></li>
+            <li><a href="/articles"><i class="fas fa-newspaper"></i> مقالات</a></li>
+            <li><a href="/downloads"><i class="fas fa-download"></i> دانلودها</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="/settings"><i class="fas fa-gear"></i> تنظیمات</a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="account-area" id="navAuth">
+      <!-- site.js اینجا را پر می‌کند: دکمه‌های ورود/ثبت‌نام یا منوی حساب کاربر -->
+    </div>
+  </div>
+</header>

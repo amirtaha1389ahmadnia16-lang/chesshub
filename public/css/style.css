@@ -1,0 +1,2410 @@
+/* ============================================================
+   ♛ ChessHub — Pro Edition
+   فایل استایل واحد کل سایت (همه‌ی صفحات از این استفاده می‌کنند)
+   ساختار: هدر/فوتر → هیرو/آمار → کارت‌ها → تخته → پازل
+           → مودال ترفیع → تنظیمات → ۲۹ تم → انیمیشن → ریسپانسیو
+   پالت رنگی، فونت و قواعد پایهٔ تمام‌صفحه در «css/theme.css» است
+   (منبع واحد مشترک با صفحهٔ ورود) — اینجا فقط چیدمان صفحات است.
+   ============================================================ */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- تمام‌عرض: استفاده از تمام عرض صفحه ---------- */
+.container {
+  max-width: 100%;
+  margin: 0;
+  width: 100%;
+  /* فاصلهٔ بالای هدر — یکسان در همهٔ صفحات (موبایل هم کمتر ولی دیده می‌شود) */
+  padding-top: clamp(0.7rem, 1.6vw, 1.1rem);
+  padding-inline: clamp(0.6rem, 2vw, 1.6rem);
+}
+
+/* اسکرول‌بار: به مرورگر سپرده شده است (استایل سفارشی نداریم)؛
+   اسکرول داخلی کادرها/منوها هم بدون نوار دیده می‌شود: */
+.scroll-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+.header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.logo h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  background: linear-gradient(120deg, var(--primary-dark) 30%, var(--accent) 75%, var(--gold) 110%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.3px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.logo h1 i {
+  color: var(--accent);
+  filter: drop-shadow(0 2px 5px rgba(59, 130, 246, 0.4));
+  -webkit-text-fill-color: var(--accent);
+}
+
+.tagline {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.22rem 0.6rem;
+  border-radius: 99px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+/* ============================================
+   ۳) فوتر
+   ============================================ */
+/* پیام خطای بارگذاری کامپوننت‌ها (حالت file://) */
+.component-error {
+  background: #fffbeb;
+  border: 1px dashed #fbd38d;
+  color: #744210;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.component-error i { margin-inline-end: 0.35rem; }
+
+/* ============================================
+   ۴) بنر اصلی (app-hero)
+   ============================================ */
+.app-hero {
+  /* همان پس‌زمینهٔ صفحهٔ ورود — از متغیرهای مشترک theme.css */
+  background-color: var(--gray-bg);
+  background-image: var(--checker-pattern);
+  background-size: var(--checker-size);
+  border-radius: var(--radius-xl);
+  padding: 2.2rem 1.5rem;
+  margin-bottom: 1.4rem;
+  text-align: center;
+  color: var(--blue-dark);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--gray-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.app-hero h1 {
+  font-size: clamp(1.25rem, 3.2vw, 2rem);
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.app-hero h1 .highlight {
+  color: var(--blue-light);
+  position: relative;
+}
+
+.app-hero h1 .highlight::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(59, 130, 246, 0.45);
+}
+
+.app-hero p {
+  font-size: clamp(0.85rem, 1.6vw, 1rem);
+  color: var(--gray-text);
+  max-width: 560px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  font-weight: 500;
+}
+
+.app-hero .hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 1.3rem;
+  position: relative;
+  z-index: 1;
+}
+
+.app-hero .btn {
+  padding: 0.78rem 1.6rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-hero .btn-primary {
+  background: linear-gradient(135deg, #4f94fb 0%, var(--accent) 35%, var(--accent-dark) 100%);
+  color: #fff;
+  box-shadow:
+    0 8px 20px -8px rgba(59, 130, 246, 0.55);
+}
+
+.app-hero .btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 20px -8px rgba(59, 130, 246, 0.55);
+}
+
+.app-hero .btn-primary:active {
+  transform: scale(0.98);
+  box-shadow: 0 3px 10px -6px rgba(37, 99, 235, 0.5);
+}
+
+.app-hero .btn-outline {
+  background: var(--white);
+  color: var(--blue-dark);
+  border: 1px solid var(--gray-border);
+}
+
+.app-hero .btn-outline:hover {
+  background: var(--blue-tint);
+  border-color: var(--blue-light);
+  transform: translateY(-1px);
+}
+
+/* ============================================
+   ۵) کارت‌های آمار
+   ============================================ */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 1.4rem 0;
+}
+
+.stat-card {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 1.15rem 0.8rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition-smooth);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e0;
+}
+
+.stat-card:hover::after { opacity: 1; }
+
+.stat-card .icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.5rem;
+  border-radius: 16px;
+  font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 0.74rem;
+  color: var(--text-light);
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.stat-card:nth-child(1) .icon { color: var(--accent); background: var(--accent-soft); }
+.stat-card:nth-child(2) .icon { color: var(--primary); background: #e8edf6; }
+.stat-card:nth-child(3) .icon { color: var(--accent-dark); background: var(--accent-soft); }
+.stat-card:nth-child(4) .icon { color: var(--primary-light); background: #e8edf6; }
+
+/* ============================================
+   ۶) گرید اصلی و کارت‌ها
+   ============================================ */
+.main-card-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 1.4rem;
+  margin: 1.8rem 0;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+/* ---------- دکمه‌های پایه ---------- */
+.btn {
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--text-dark);
+}
+
+.btn:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e0;
+  transform: translateY(-1px);
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: 1px solid var(--accent-dark);
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.28);
+}
+
+/* 🔵 آبی تخت — بدون افکت سه‌بعدی و بدون بنفش؛ هاور فقط کمی تیره‌تر */
+.btn-primary:hover {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.32);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-hint {
+  background: var(--accent-soft);
+  border-color: var(--blue-border-tint);
+  color: var(--primary);
+}
+
+.btn-hint:hover {
+  background: #dbe9fd;
+  border-color: var(--accent-light);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.button-group {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ============================================
+   ۷) تخته شطرنج
+   ============================================ */
+
+#chessboard, .chessboard, #gameBoard, #variantBoard, #trapBoard {
+  direction: ltr !important;
+  unicode-bidi: embed !important;
+  display: grid !important;
+  grid-template-columns: repeat(8, 1fr) !important;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  overflow: hidden;
+  touch-action: manipulation;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+}
+
+.square {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.12s;
+}
+
+/* 🆁 مختصات a-h و 1-8 — از v11.21 روی «لایهٔ ثابت» بالای تخته‌اند، نه داخل
+   خانه‌ها: رندر مهره‌ها برچسب‌ها را پاک نمی‌کند (بدون چشمک). فونت با JS
+   هم‌مقیاس با تخته ولی کوچک ست می‌شود (≈۱۱px روی تختهٔ ۵۰۰px)؛ مقدار زیر
+   فقط fallback است. مکان برچسب‌ها همان سبک لیکرس قبلی است. */
+.coord-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  font-size: 11px;
+  line-height: 1;
+}
+.coord-cell {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+}
+.coord-cell .board-coord {
+  position: absolute;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.95;
+}
+.coord-cell .coord-rank { top: 4%; left: 7%; }
+.coord-cell .coord-file { bottom: 4%; right: 7%; }
+.coord-cell .coord-dark-text { color: #143a6e; text-shadow: none; }
+.coord-cell .coord-light-text { color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+
+/* 📐 گردی تخته‌های اصلی در همهٔ صفحات = دقیقاً ۵ پیکسل */
+#dpBoard, #lessonBoard, #chBoard, #olBoard { border-radius: 5px; }
+
+.square.light { background-color: var(--board-light); }
+.square.dark { background-color: var(--board-dark); }
+
+/* ============================================
+   🖼️ تختهٔ تصویری — body.board-img
+   از این به بعد تخته می‌تواند یک عکس کامل ۸×۸ باشد
+   (images/boards/<id>.png — آدرسش با JS در --board-image می‌آید)
+   و مهره‌ها روی آن می‌نشینند. خانه‌ها شفاف می‌شوند تا عکس دیده شود.
+   ============================================ */
+body.board-img #chessboard,
+body.board-img .chessboard,
+body.board-img #gameBoard,
+body.board-img #variantBoard,
+body.board-img #trapBoard,
+body.board-img #dpBoard,
+body.board-img #lessonBoard,
+body.board-img #chBoard,
+body.board-img :has(> .square) {
+  background-image: var(--board-image, none);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+body.board-img .square.light,
+body.board-img .square.dark {
+  background-color: transparent !important;
+}
+
+/* تخته‌های chessground (آنالیز، مرور بازی، دیتابیس، آنلاین، انجین) —
+   خانه‌ها با گرادیان خود کتابخانه رنگ می‌شوند؛ کل پس‌زمینه را عکس می‌کنیم */
+body.board-img cg-board {
+  background: var(--board-image, none) 0 0 / 100% 100% no-repeat !important;
+}
+
+/* لایه هایلایت (زیر مهره) */
+.square::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.square.last-move::before {
+  opacity: 1;
+  background: rgba(246, 224, 94, 0.38);
+}
+
+.square.selected::before {
+  opacity: 1;
+  background: rgba(246, 224, 94, 0.62);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.14);
+}
+
+.square.hint::before {
+  opacity: 1;
+  background: rgba(56, 161, 105, 0.5);
+  animation: hintPulse 1.1s ease-in-out infinite;
+}
+
+.square.correct::before {
+  opacity: 1;
+  background: rgba(56, 161, 105, 0.55);
+  animation: flashOut 0.7s ease forwards;
+}
+
+.square.wrong::before {
+  opacity: 1;
+  background: rgba(229, 62, 62, 0.5);
+  animation: flashOut 0.7s ease forwards;
+}
+
+.square.check::before {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(229, 62, 62, 0.75) 18%, rgba(229, 62, 62, 0.15) 60%, transparent 72%);
+}
+
+/* نقطه مقصد حرکت مجاز */
+.square.dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 27%;
+  height: 27%;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.28);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* حلقه برای خانه‌های قابل گرفتن */
+.square.dot-capture::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 4px solid rgba(15, 23, 42, 0.3);
+  background: transparent;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.piece-img {
+  position: relative;
+  z-index: 2;
+  width: 94%;
+  height: 94%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
+}
+
+/* فالبک متنی مهره‌ها (وقتی پوشه pieces خالی است) */
+.piece-glyph {
+  position: relative;
+  z-index: 2;
+  font-size: var(--glyph-size, 38px);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.piece-glyph.w {
+  color: #fdfdfd;
+  -webkit-text-stroke: 1.5px rgba(20, 25, 35, 0.85);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+.piece-glyph.b {
+  color: #1a202c;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+  text-shadow: 0 2px 3px rgba(255, 255, 255, 0.25);
+}
+
+.square.correct .piece-img,
+.square.correct .piece-glyph {
+  animation: popIn 0.25s ease;
+}
+
+.board-locked {
+  opacity: 0.62;
+  pointer-events: none;
+  filter: grayscale(45%);
+}
+
+.board-flipped {
+  transform: rotate(180deg);
+  transition: transform 0.3s ease;
+}
+
+.board-flipped .piece,
+.board-flipped .chess-piece,
+.board-flipped .piece-img,
+.board-flipped img {
+  transform: rotate(-180deg);
+}
+
+#chessboard.shake, .chessboard.shake {
+  animation: shake 0.4s ease;
+}
+
+#chessboard.board-solved {
+  box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.75), var(--shadow-board);
+  transition: box-shadow 0.45s ease;
+}
+
+/* ============================================
+   ۸) چیپ‌ها و پیام‌های سیستمی (مشترک بین صفحات)
+   ============================================ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  border-radius: 99px;
+  padding: 0.22rem 0.68rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.chip i { color: var(--accent); font-size: 0.72rem; }
+/* 🎯 چیپ فعال: آیکن باید سفید شود وگرنه روی پس‌زمینه‌ی accent محو می‌شود */
+.chip.active i { color: #ffffff !important; }
+
+.chip.gold { background: var(--accent-soft); border-color: var(--blue-border-tint); }
+.chip.gold i { color: var(--accent); }
+
+/* پیام‌های سیستم */
+.message {
+  margin-top: 0.8rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid transparent;
+  transition: var(--transition-smooth);
+}
+
+.message i { margin-inline-end: 0.35rem; }
+
+.message.success { background: #c6f6d5; color: #22543d; border-color: #9ae6b4; }
+.message.error { background: #fed7d7; color: #742a2a; border-color: #feb2b2; }
+.message.hint { background: var(--accent-soft); color: var(--primary); border-color: var(--blue-border-tint); }
+.message.info { background: #bee3f8; color: #2a4365; border-color: #90cdf4; }
+.message.lock { background: #fed7d7; color: #742a2a; border-color: #feb2b2; }
+.message.empty { background: transparent; border-color: transparent; }
+
+/* ============================================
+   ۹) کارت امکانات
+   ============================================ */
+.features-card h3 {
+  font-size: 1.08rem;
+  color: var(--primary-dark);
+  border-right: 3px solid var(--accent);
+  padding-right: 10px;
+  margin-bottom: 1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.features-card h3 i { color: var(--accent); }
+
+/* کارت امکانات: توزیع یکنواخت ردیف‌ها در ارتفاع کارت (هم‌قد شدن با کارت کناری) */
+.features-card { display: flex; flex-direction: column; }
+.features-card .features-list { flex: 1; align-content: space-evenly; }
+
+.features-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+
+.feature {
+  background: #f8fafc;
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 0.3rem;
+  text-align: center;
+  transition: var(--transition-smooth);
+  border: 1px solid var(--border);
+}
+
+.feature:hover {
+  background: var(--accent-soft);
+  border-color: #90cdf4;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature i {
+  font-size: 1.35rem;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.feature span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-dark);
+}
+
+.feature a {
+  font-size: 0.62rem;
+  color: var(--text-light);
+  font-weight: 700;
+  transition: var(--transition-smooth);
+}
+
+.feature:hover a { color: var(--accent); }
+
+/* ============================================
+   ۱۰) کارت‌های تبلیغاتی
+   ============================================ */
+.promo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition-smooth);
+}
+
+.promo-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e0;
+  transform: translateY(-2px);
+}
+
+.promo-card .promo-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  font-size: 1.7rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+}
+
+.promo-card .promo-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin: 0.2rem 0;
+}
+
+.promo-card .promo-sub {
+  font-size: 0.78rem;
+  color: var(--text-light);
+  margin-bottom: 1.1rem;
+  max-width: 300px;
+}
+
+.btn-promo {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  box-shadow: 0 3px 10px -6px rgba(37, 99, 235, 0.5);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-promo:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+.btn-promo:active {
+  transform: scale(0.98);
+  box-shadow: 0 3px 10px -6px rgba(37, 99, 235, 0.5);
+}
+
+.btn-promo.accent {
+  background: var(--primary);
+  box-shadow: 0 3px 10px -6px rgba(30, 42, 68, 0.5);
+  color: #fff;
+}
+
+.btn-promo.accent:hover { background: var(--primary-light); }
+
+.btn-promo.accent:active { box-shadow: 0 3px 10px -6px rgba(30, 42, 68, 0.5); }
+
+/* ============================================
+   ۱۱) مودال ترفیع پیاده
+   ============================================ */
+#promotionModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 25, 0.66);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+#promotionModal.open { display: flex; }
+
+.promotion-card {
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.3rem 1.6rem 1.4rem;
+  box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  text-align: center;
+  max-width: 94vw;
+  direction: rtl;
+  animation: fadeUp 0.28s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+}
+.promotion-card::before {
+  content: "";
+  display: block;
+  width: 3.2rem;
+  height: 4px;
+  margin: 0 auto 1rem;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--primary-dark));
+}
+
+.promotion-title {
+  font-size: 1rem;
+  color: var(--primary-dark);
+  margin-bottom: 0.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: center;
+}
+
+.promotion-title i { color: var(--accent); }
+
+.promotion-options {
+  display: flex;
+  gap: 0.7rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.promotion-option {
+  cursor: pointer;
+  padding: 0.75rem 0.8rem 0.65rem;
+  background: #fff;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  transition: var(--transition-smooth);
+  min-width: 5rem;
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.15);
+}
+.promotion-option .piece-disc {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8fafc, #e2e8f0);
+  border: 1px solid #cbd5e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-smooth);
+}
+.promotion-option:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px -10px rgba(49, 130, 206, 0.55);
+}
+.promotion-option:hover .piece-disc {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #dbeafe);
+  transform: scale(1.06);
+}
+.promotion-option:active { transform: scale(0.96); }
+
+.promotion-option img,
+.promotion-option .piece-glyph {
+  width: 2.9rem;
+  height: 2.9rem;
+  font-size: 2.6rem;
+  line-height: 2.9rem;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.promotion-option span {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* موبایل — شیت پایین صفحه: کشو که از پایین بالا می‌آید، کارت‌های بزرگ لمسی */
+@media (max-width: 480px) {
+  #promotionModal {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .promotion-card {
+    width: 100%;
+    max-width: 100% !important;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    padding: 1.15rem 1rem calc(1.3rem + env(safe-area-inset-bottom, 0px));
+    animation: promoSheetUp 0.32s cubic-bezier(0.3, 1.2, 0.45, 1) both;
+  }
+  .promotion-card::before { width: 3.6rem; margin-bottom: 0.85rem; }
+  .promotion-options { gap: 0.55rem; }
+  .promotion-option {
+    min-width: 0;
+    flex: 1;
+    padding: 0.8rem 0.3rem 0.7rem;
+    border-radius: 16px;
+  }
+  .promotion-option .piece-disc {
+    width: min(4.3rem, 19vw);
+    height: min(4.3rem, 19vw);
+  }
+  .promotion-option img,
+  .promotion-option .piece-glyph {
+    width: 80%;
+    height: 80%;
+    font-size: 2.8rem;
+    line-height: normal;
+  }
+  .promotion-option span { font-size: 0.85rem; }
+}
+@keyframes promoSheetUp {
+  from { transform: translateY(60%); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ============================================
+   ۱۲) صفحه تنظیمات — طراحی حرفه‌ای
+   ============================================ */
+
+/* سربرگ مینیمال صفحه */
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0.4rem 0 1.5rem;
+  animation: fadeUp 0.45s ease both;
+}
+
+.settings-head .head-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 10px 22px rgba(59, 130, 246, 0.3);
+  flex-shrink: 0;
+}
+
+.settings-head h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+
+.settings-head .head-sub {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+/* کارت بخش‌ها — گردی کم (حدود ۵px به انتخاب مالک سایت) */
+.settings-card {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 1.6rem;
+  box-shadow: 0 1px 2px rgba(15, 42, 85, 0.04), 0 10px 30px -12px rgba(15, 42, 85, 0.12);
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+}
+
+.settings-card .card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.3rem;
+}
+
+.settings-card .card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.settings-card .card-title {
+  font-size: 1.08rem;
+  color: var(--primary-dark);
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.settings-card .card-sub {
+  font-size: 0.76rem;
+  color: var(--text-light);
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+/* --- کارت‌های «صفحهٔ بازی» — فقط تصویر، کوچک و به‌اندازه، تمیز --- */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.6rem;
+}
+
+/* 🧼 کارت «صفحهٔ بازی» فشرده‌تر — فاصلهٔ کمتر بین کادر بخش و کارت‌های انتخاب */
+.settings-card:has(> .theme-grid) {
+  padding: 1.1rem 1.1rem 1.2rem;
+}
+.settings-card:has(> .theme-grid) .card-head {
+  margin-bottom: 0.8rem;
+}
+
+.theme-card {
+  position: relative;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 5px; /* 🔑 گردی کم — حدود ۵ پیکسل */
+  padding: 0; /* بدون فاصلهٔ سفید — کادر انتخاب دقیقاً روی لبهٔ خود تصویر */
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  text-align: center;
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  border-color: #b9c8dd;
+  box-shadow: 0 6px 14px -6px rgba(15, 42, 85, 0.14);
+}
+
+/* ✅ انتخاب‌شده: بدون هیچ کادر اضافه — فقط نشانِ تیکِ گوشهٔ کارت
+   (درخواست مالک سایت: کادر آبی حذف شد چون دقیقاً بر لبهٔ تصویر منطبق نبود) */
+
+/* 🖼️ پیش‌نمایش تخته = برش ۲×۲ بالا-چپِ عکس بزرگ؛ گردی هم‌راستا با کادر (۵−۱٫۵) */
+.theme-card .board-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 3.5px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(15, 42, 85, 0.08);
+}
+
+.theme-card .board-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* تا وقتی بندانگشتیِ کش‌شده در localStorage آماده نیست:
+   همان برش ۲×۲ از خود عکس بزرگ با CSS (بدون پرش بصری) */
+.theme-card .board-thumb img[data-zoom] {
+  width: 400%;
+  height: 400%;
+  max-width: none;
+  object-position: 0 0;
+}
+
+/* 📐 اندازهٔ یکنواخت همهٔ تخته‌های اصلی = ۵۰۰×۵۰۰ پیکسل، وسط‌چین.
+   روی نمایشگرهای کوچک‌تر از ۵۶۰px تا عرض صفحه کوچک می‌شود (وگرنه می‌شکست).
+   تخته‌های کوچکِ پیش‌نمایش (مینی‌بورد آنالیز، کارت‌های تنظیمات) مستثنا هستند */
+#chessboard, .chessboard, #gameBoard, #variantBoard, #trapBoard,
+#dpBoard, #lessonBoard, #chBoard, #olBoard, #anBoard,
+.gr-board.cg-wrap, .gd-board {
+  width: min(500px, 100%) !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  max-width: 500px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+@media (max-width: 560px) {
+  #chessboard, .chessboard, #gameBoard, #variantBoard, #trapBoard,
+  #dpBoard, #lessonBoard, #chBoard, #olBoard, #anBoard,
+  .gr-board.cg-wrap, .gd-board {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+/* 🧲 در آنالیز، پوستهٔ تخته به نوار ارزیابیِ عمودی می‌چسبد (RTL: نوار سمت
+   راست است) تا بین تخته و نوار سفیدی خالی نیفتد */
+.an-board-wrap {
+  width: min(500px, 100%) !important;
+  margin-right: 0 !important;
+  margin-left: auto !important;
+}
+@media (max-width: 560px) {
+  .an-board-wrap { width: 100% !important; }
+}
+
+/* ➕ افزودن تخته از v11.21 فقط با دستکاری کد در js/board-add.js است —
+   کادر و دکمهٔ مرئی حذف شد؛ CSS ردیف قدیمی هم پاک شد. */
+
+/* --- مجموعه‌های مهره — گرد، بدون رنگ اضافه، تمیز --- */
+#pieceSetsContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 0.7rem;
+}
+
+.piece-card {
+  position: relative;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  padding: 0.55rem 0.55rem 0.6rem;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  text-align: center;
+}
+
+.piece-card:hover {
+  transform: translateY(-2px);
+  border-color: #b9c8dd;
+  box-shadow: 0 6px 14px -6px rgba(15, 42, 85, 0.14);
+}
+
+.piece-card.active {
+  border-color: var(--accent);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+.piece-card .piece-box {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* 🔑 پس‌زمینهٔ خنثی و ساده — بدون رنگ‌های اضافه؛ مهره کمی پایین‌تر،
+     مثل ایستاده روی زمین + حلقهٔ داخلی ۱px برای لبهٔ گرد و شارپ */
+  aspect-ratio: 2 / 1;
+  border-radius: 4px;
+  background: #f6f8fb;
+  box-shadow: inset 0 0 0 1px #e8edf3;
+  padding-bottom: 7%;
+  overflow: hidden;
+}
+
+.piece-card .piece-box img {
+  width: 42%;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+  transition: transform 0.18s ease;
+}
+
+.piece-card:hover .piece-box img { transform: translateY(-3px) scale(1.04); }
+
+/* اسم مجموعه — بخش جداگانه نیست؛ چیپِ شناوری روی کارت که فقط با هاور
+   (یا لمس) ظاهر می‌شود. اسم = نام پوشه از pieces-config.js. هیچ فضایی
+   در چیدمان به آن داده نمی‌شود. */
+.piece-card .piece-name {
+  position: absolute;
+  inset-inline: 0.4rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fff;
+  direction: ltr;
+  text-align: center;
+  background: rgba(15, 42, 85, 0.78);
+  border-radius: 99px;
+  padding: 0.2rem 0.55rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.piece-card:hover .piece-name {
+  opacity: 1;
+  transform: none;
+}
+
+/* نشان انتخاب */
+.pick-badge {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.theme-card.active .pick-badge,
+.piece-card.active .pick-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* --- کارت صدا --- */
+.sound-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+}
+
+.sound-toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* کلید روشن/خاموش */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 40px;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.switch .slider::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  right: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.switch input:checked + .slider { background: var(--accent); }
+.switch input:checked + .slider::before { transform: translateX(-24px); }
+.switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
+
+.sound-state {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.sound-state.on { color: var(--accent-dark); }
+
+.sound-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1;
+  min-width: 230px;
+}
+
+.sound-volume > i { color: var(--text-light); font-size: 0.85rem; }
+
+.sound-volume input[type="range"] {
+  flex: 1;
+  height: 6px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.sound-volume .vol-value {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  padding: 0.28rem 0.6rem;
+  border-radius: 8px;
+  min-width: 2.9rem;
+  text-align: center;
+}
+
+.sound-test {
+  border: 2px solid var(--border);
+  background: #fff;
+  color: var(--text-dark);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 0.55rem 1.1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.18s ease;
+}
+
+.sound-test:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+/* --- نوار عملیات --- */
+.settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 0.2rem;
+  padding-top: 0.2rem;
+  border-top: none;
+}
+
+.settings-actions .btn {
+  padding: 0.68rem 1.7rem;
+  font-size: 0.86rem;
+  border-radius: 12px;
+}
+
+.settings-actions .btn-secondary {
+  background: #fff;
+  color: var(--text-dark);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(15, 42, 85, 0.05);
+}
+
+.settings-actions .btn-secondary:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.settings-actions .btn.has-changes {
+  position: relative;
+}
+
+.settings-actions .btn.has-changes::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  inset-inline-start: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f59e0b;
+  animation: pulseDot 1.6s ease infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+}
+
+.unsaved-pill {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #92610a;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  padding: 0.42rem 0.9rem;
+  border-radius: 40px;
+}
+
+.unsaved-pill.show { display: inline-flex; animation: fadeUp 0.3s ease both; }
+
+/* --- دیالوگ زیبای داخلی (Guard و بازنشانی) --- */
+.gh-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 25, 50, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.gh-dialog-overlay.open { opacity: 1; visibility: visible; }
+
+.gh-dialog {
+  width: 100%;
+  max-width: 390px;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 1.7rem 1.5rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 25px 60px -12px rgba(10, 25, 50, 0.35);
+  transform: translateY(14px) scale(0.94);
+  transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.gh-dialog-overlay.open .gh-dialog { transform: translateY(0) scale(1); }
+
+.gh-dialog-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.gh-dialog-overlay[data-tone="danger"] .gh-dialog-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.gh-dialog-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+
+.gh-dialog-desc {
+  margin: 0 0 1.3rem;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.gh-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.gh-btn {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 0.72rem 1rem;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.16s ease;
+}
+
+.gh-btn-save {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #fff;
+  box-shadow: 0 6px 16px -4px rgba(59, 130, 246, 0.5);
+}
+
+.gh-btn-save:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(59, 130, 246, 0.55);
+}
+
+.gh-dialog-overlay[data-tone="danger"] .gh-btn-save {
+  background: linear-gradient(135deg, #f87171, #dc2626);
+  box-shadow: 0 6px 16px -4px rgba(220, 38, 38, 0.45);
+}
+
+.gh-btn-discard {
+  background: #fff;
+  color: #b91c1c;
+  border: 2px solid #fecaca;
+}
+
+.gh-btn-discard:hover { background: #fef2f2; border-color: #fca5a5; }
+
+.gh-btn-cancel {
+  background: transparent;
+  color: var(--text-light);
+  font-weight: 700;
+}
+
+.gh-btn-cancel:hover { background: #f1f5f9; color: var(--text-dark); }
+
+/* دکمهٔ ثانویهٔ خنثی (فعلاً نه) + لینک کوچک زیر دعوت‌نامهٔ انجین */
+.gh-btn-muted {
+  background: #f1f5f9;
+  color: var(--text-light);
+  border: 2px solid #e2e8f0;
+}
+
+.gh-btn-muted:hover { background: #e8eef7; color: var(--text-dark); }
+
+.gh-link {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 0.35rem;
+}
+
+.gh-link:hover { text-decoration: underline; }
+
+/* لحن آبی برای دعوت‌نامهٔ انجین */
+.gh-dialog-overlay[data-tone="engine"] .gh-dialog-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* نوار پیشرفت دانلود انجین (تنظیمات + دعوت‌نامه) */
+.engine-prog {
+  display: none;
+  height: 6px;
+  background: #e8eef7;
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 0.6rem 0 0.25rem;
+}
+
+.engine-prog.show { display: block; }
+
+.engine-prog-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  border-radius: 99px;
+  transition: width 0.2s ease;
+}
+
+/* درصد دانلود — بیرونِ خود نوار، زیر آن */
+.engine-prog-pct {
+  display: none;
+  margin-top: 0.15rem;
+  min-height: 1rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--accent-dark);
+  text-align: left;
+  direction: ltr;
+}
+
+.engine-prog-pct.show { display: block; }
+
+/* ---- کارت‌های بخش «دانلود انجین» در تنظیمات ---- */
+#engineList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* کادر «انجین فعال» — طراحی تمیز: کارت سفید + نوار رنگی + آیکن گرادیانی */
+.engine-active-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -12px rgba(15, 42, 85, 0.25);
+}
+
+/* 🔑 نوار رنگی لطیف در لبه — نشان می‌دهد این کادر «وضعیت» است */
+.engine-active-box::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+}
+
+.engine-active-box .ea-ico {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  box-shadow:
+    0 6px 14px -4px rgba(59, 130, 246, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.engine-active-box .ea-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.engine-active-box .ea-label small {
+  font-size: 0.68rem;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.engine-select {
+  flex: 1;
+  min-width: 200px;
+  border: 1.5px solid var(--border);
+  /* 🔑 فلش سفارشی سمت چپ (RTL) — دروپ‌داون تمیز بدون ظاهر پیش‌فرض مرورگر */
+  background:
+    #f8fafc
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat left 0.8rem center;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 12px;
+  padding: 0.6rem 0.85rem;
+  padding-inline-end: 2.1rem;
+  font-family: "Vazir";
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  outline: none;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.engine-select:focus {
+  border-color: var(--accent);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+/* حالت خالی — «اول یک انجین دانلود کن» */
+.engine-select.engine-empty {
+  display: flex;
+  align-items: center;
+  color: var(--text-light);
+  background: #f8fafc;
+  cursor: default;
+}
+
+.engine-select.engine-empty i {
+  margin-inline-end: 0.45rem;
+  color: var(--accent-dark);
+}
+
+.engine-item {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  background: #ffffff;
+  border: 1.5px solid #e8eef5;
+  border-radius: 16px;
+  padding: 0.85rem 1rem;
+  transition: var(--transition-smooth);
+}
+
+.engine-item:hover {
+  border-color: #cddcee;
+  box-shadow: 0 8px 18px -12px rgba(15, 42, 85, 0.28);
+  transform: translateY(-1px);
+}
+
+.engine-item.active {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #ffffff, #f2f7ff);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.engine-ico {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-soft), #e3edfd);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.engine-item.done .engine-ico {
+  background: linear-gradient(135deg, #e7f7ef, #d9f2e6);
+  color: var(--success-dark);
+}
+
+.engine-info { flex: 1; min-width: 0; }
+
+.engine-name {
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+  direction: ltr;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.engine-ver {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--text-light);
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 99px;
+  padding: 0.05rem 0.5rem;
+}
+
+.engine-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 99px;
+  padding: 0.05rem 0.55rem;
+}
+
+.engine-desc {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  font-weight: 600;
+  margin-top: 0.18rem;
+}
+
+/* وضعیت هر انجین — چیپ کوچک و خوانا */
+.engine-status {
+  margin-top: 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-light);
+  background: #f1f5f9;
+  border: 1px solid #e8eef5;
+  border-radius: 99px;
+  padding: 0.16rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: fit-content;
+}
+
+.engine-status.ok {
+  color: var(--success-dark);
+  background: #e7f7ef;
+  border-color: #d3ecdf;
+}
+
+/* چیپ «فعال» — کنار نام انجین در همان ردیف */
+.engine-active-chip {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  border-radius: 99px;
+  padding: 0.14rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  box-shadow: 0 3px 8px -3px rgba(59, 130, 246, 0.5);
+}
+
+.engine-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 46%;
+}
+
+.engine-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 0.4rem 0.6rem;
+  font-family: "Vazir";
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: var(--transition-smooth);
+  white-space: nowrap;
+}
+
+/* 🔑 آیکن شیک داخل چیپ گرد — در کنار نوشتهٔ فارسی */
+.engine-btn i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.engine-btn.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #fff;
+  box-shadow: 0 3px 10px -4px rgba(59, 130, 246, 0.45);
+}
+
+.engine-btn.primary:hover { transform: translateY(-1px); }
+
+/* روی صفحهٔ باریک — دکمه‌ها زیر اطلاعات می‌آیند */
+@media (max-width: 640px) {
+  .engine-item { flex-wrap: wrap; }
+  .engine-actions { max-width: 100%; width: 100%; justify-content: flex-start; }
+}
+
+.engine-btn.ghost {
+  background: #f1f5f9;
+  color: var(--text-dark);
+  border: 1px solid #e2e8f0;
+}
+
+.engine-btn.ghost i {
+  background: #e2e8f0;
+  color: var(--accent-dark);
+}
+
+.engine-btn.ghost:hover { background: #e8eef7; }
+
+.engine-btn.danger {
+  background: #fff;
+  color: #b91c1c;
+  border: 1.5px solid #fecaca;
+}
+
+.engine-btn.danger i { background: #fee2e2; }
+
+.engine-btn.danger:hover { background: #fef2f2; }
+
+.engine-note {
+  margin-top: 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-light);
+  background: #f8fafc;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+
+.engine-note i { color: var(--accent); margin-top: 0.15rem; }
+
+/* دکمهٔ PGN — مشترک بین مرور بازی و آنالیز */
+.btn-pgn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: none;
+  cursor: pointer;
+  font-family: "Vazir";
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  border-radius: 12px;
+  padding: 0.62rem 1.25rem;
+  box-shadow: 0 5px 14px -4px rgba(59, 130, 246, 0.55), 0 2px 5px rgba(14, 42, 85, 0.12);
+  transition: var(--transition-smooth);
+  white-space: nowrap;
+}
+
+.btn-pgn:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 9px 20px -5px rgba(59, 130, 246, 0.6); }
+.btn-pgn:active { transform: translateY(1px); box-shadow: 0 2px 6px -2px rgba(59, 130, 246, 0.5); }
+
+.btn-pgn.soft {
+  background: #ffffff;
+  color: var(--accent-dark);
+  border: 1.5px solid var(--blue-border-tint);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-pgn.soft:hover { background: var(--accent-soft); }
+
+@media (max-width: 560px) {
+  .engine-item { flex-direction: column; }
+  .engine-actions { flex-direction: row; flex-wrap: wrap; }
+  .engine-btn { flex: 1; justify-content: center; }
+}
+
+/* --- انیمیشن نرم حرکت مهره‌ها (FLIP — ۲۴۰ میلی‌ثانیه) ---
+   board-ui.js هنگام حرکت کلاس piece-anim را می‌گذارد و مهره
+   با transform از خانهٔ قبلی به خانهٔ جدید می‌لغزد.
+   برای همهٔ حرکات: معمولی، کیش، قلعه، آن‌پاسان، ارتقا. */
+.piece-anim {
+  transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-anim { transition: none !important; }
+}
+
+.settings-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary-dark);
+  color: #fff;
+  padding: 0.8rem 1.5rem;
+  border-radius: 40px;
+  font-size: 0.84rem;
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+  direction: rtl;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  max-width: 90vw;
+  text-align: center;
+  font-weight: 700;
+}
+
+.settings-toast.show {
+  opacity: 1;
+  bottom: 2.4rem;
+}
+
+/* ============================================
+   ۱۳) ۴ تم رنگی تخته — کاتالوگ رسمی (۲×۲)
+   ============================================ */
+/* ============================================
+   ۱۴) انیمیشن‌ها
+   ============================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes flashOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.55); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* ورود نرم بخش‌های صفحه */
+.app-hero,
+.stats-row .stat-card,
+.main-card-grid > .card {
+  animation: fadeUp 0.5s ease both;
+}
+
+.stats-row .stat-card:nth-child(1) { animation-delay: 0.05s; }
+.stats-row .stat-card:nth-child(2) { animation-delay: 0.1s; }
+.stats-row .stat-card:nth-child(3) { animation-delay: 0.15s; }
+.stats-row .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+.main-card-grid > .card:nth-child(1) { animation-delay: 0.12s; }
+.main-card-grid > .card:nth-child(2) { animation-delay: 0.2s; }
+.main-card-grid > .card:nth-child(3) { animation-delay: 0.28s; }
+.main-card-grid > .card:nth-child(4) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001s !important;
+    transition-duration: 0.001s !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ============================================
+   ۱۵) ابزارهای کمکی
+   ============================================ */
+.disabled-link {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   ۱۶) ریسپانسیو — تبلت (۷۶۸px)
+   ============================================ */
+  .logo h1 { font-size: 1.25rem; }
+  .tagline { display: none; }
+
+  .app-hero { padding: 1.4rem 1rem; }
+
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  .stat-card { padding: 1rem 0.5rem; }
+  .stat-card .icon { width: 46px; height: 46px; font-size: 1.2rem; }
+  .stat-number { font-size: 1.3rem; }
+  .stat-label { font-size: 0.7rem; }
+
+  .main-card-grid {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    margin: 1.4rem auto;
+    gap: 1rem;
+  }
+
+  .card { padding: 1.2rem; }
+
+  .features-list { gap: 0.5rem; }
+  .feature i { font-size: 1.25rem; }
+  .feature span { font-size: 0.65rem; }
+  .feature a { font-size: 0.56rem; }
+
+  .promo-card { padding: 1.5rem 1rem; }
+
+  .settings-card { padding: 1.2rem; border-radius: 8px; }
+  .settings-head .head-icon { width: 48px; height: 48px; font-size: 1.25rem; }
+  #pieceSetsContainer { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.55rem; }
+  .piece-card .piece-box img { width: 44%; height: 84%; }
+  .sound-volume { min-width: 200px; }
+  .settings-actions .btn { font-size: 0.8rem; padding: 0.55rem 1.2rem; }
+}
+
+/* ============================================
+   ۱۷) ریسپانسیو — موبایل (۴۸۰px)
+   ============================================ */
+@media (max-width: 480px) {
+  .logo h1 { font-size: 1.15rem; }
+
+  .app-hero {
+    padding: 1.1rem 0.8rem;
+    border-radius: var(--radius-md);
+  }
+
+  .app-hero h1 { font-size: 1.2rem; }
+  .app-hero p { font-size: 0.8rem; max-width: 100%; }
+
+  .app-hero .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .app-hero .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.62rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .stats-row { grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+  .stat-card { padding: 0.8rem 0.4rem; border-radius: var(--radius-sm); }
+  .stat-card .icon { width: 40px; height: 40px; font-size: 1.05rem; border-radius: 12px; }
+  .stat-number { font-size: 1.1rem; }
+  .stat-label { font-size: 0.64rem; }
+
+  .main-card-grid { gap: 0.8rem; }
+  .card { padding: 1rem; border-radius: var(--radius-md); }
+
+  .features-list { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .feature { padding: 0.65rem 0.2rem; }
+
+  .promo-card { padding: 1.2rem 0.8rem; border-radius: var(--radius-md); }
+  .btn-promo { padding: 0.55rem 1.1rem; font-size: 0.78rem; }
+
+  .settings-card { padding: 1rem; }
+  .settings-head .head-icon { width: 44px; height: 44px; font-size: 1.15rem; border-radius: 6px; }
+  .settings-head h1 { font-size: 1.2rem; }
+  /* 📱 تخته‌ها ۴ ستون — کوچک و به‌اندازه */
+  .theme-grid { grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
+  #pieceSetsContainer { grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
+  .piece-card .piece-box img { width: 46%; height: 86%; }
+  .sound-row { gap: 0.7rem; }
+  .settings-actions { gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; }
+  .settings-actions .btn { flex: 1; font-size: 0.78rem; padding: 0.55rem 0.9rem; }
+}
+
+/* ============================================
+   ۲۵) درگ‌ودراپ مهره‌ها (ماوس + لمس)
+   ============================================ */
+
+/* لمس روی تخته نباید صفحه را اسکرول یا زوم کند */
+#chessboard {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* مهره‌ی در حال کشیده شدن — در خانه مبدأ کم‌رنگ می‌شود */
+.square.dragging .piece-img,
+.square.dragging .piece-glyph {
+  opacity: 0.28;
+  filter: grayscale(0.5);
+}
+
+/* خانه‌ی زیر مهره در حین کشیدن */
+.square.drag-over::before {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+
+/* مهره‌ی شناور که دنبال اشاره‌گر / انگشت می‌آید */
+.drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(1.1);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+  will-change: left, top;
+}
+
+.drag-ghost .piece-img {
+  width: 94%;
+  height: 94%;
+}
+
+/* نشانگر ماوس هنگام درگ */
+#chessboard.dragging-active,
+#chessboard.dragging-active .square {
+  cursor: grabbing !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drag-ghost { transform: translate(-50%, -50%); }
+}
+
+/* ============================================
+   📱 تنظیمات در موبایل — v11.24
+   چیدمان فشرده در موبایل: کاشی‌های کوچک‌تر (حدوداً نصف قبل) تا در یک
+   نگاه دو برابر محتوا دیده شود؛ ردیف صدا مرتب، دکمه‌ها هم‌عرض
+   ============================================ */
+@media (max-width: 640px) {
+  /* گرید تخته‌ها: ۴ ستونِ کوچک — قبلاً ۲ ستونِ درشت بود و هر اسکرول
+     فقط چند تم را نشان می‌داد */
+  .theme-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+  }
+  /* مجموعه‌های مهره هم کوچک‌تر: ۳ ستون به‌جای ۲ ستون درشت */
+  #pieceSetsContainer {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+  }
+  .piece-card { padding: 0.4rem 0.4rem 0.45rem; }
+  .piece-card .piece-name { font-size: 0.66rem; }
+  .piece-card .piece-box { margin: 0; }
+  .settings-card:has(> .theme-grid) {
+    padding: 0.8rem 0.7rem 0.8rem;
+  }
+  .settings-card {
+    padding: 0.8rem 0.7rem 0.85rem;
+  }
+  .settings-card .card-head { margin-bottom: 0.55rem; }
+  .card-icon { width: 34px; height: 34px; font-size: 0.9rem; }
+  .settings-head { gap: 0.5rem; }
+  .settings-head .head-icon { width: 38px; height: 38px; font-size: 1rem; }
+  .settings-head h1 { font-size: 1.05rem; }
+  .card-title { font-size: 0.9rem; }
+  .card-sub { font-size: 0.7rem; }
+}
+
+@media (max-width: 480px) {
+  /* در گوشی‌های باریک‌تر: تخته‌ها ۴ ستون، مهره‌ها ۳ ستون — کوچک اما قابل لمس */
+  .theme-grid { grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+  #pieceSetsContainer { grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+  /* ردیف صدا: اسلایدر تمام‌عرض و دکمهٔ نمونه هم‌عرض ردیف */
+  .sound-volume { min-width: 100%; }
+  .sound-test { flex: 1 1 100%; justify-content: center; }
+  /* دکمه‌های ذخیره/بازگشت: هم‌عرض و لمس‌پذیر */
+  .settings-actions .btn { flex: 1 1 140px; justify-content: center; }
+  /* ردیف‌های انجین: نفس بیشتر در عرض کم */
+  .engine-row { gap: 0.5rem; }
+}
+
+/* ============================================
+   ⚡ کارت پازل عجله‌ای — جایگزین کارت مسئلهٔ روز در ایندکس (v11.26)
+   مسئلهٔ روز صفحهٔ اختصاصی خودش را دارد (daily-puzzle.html)؛ این
+   کارت جای خالی گرید را با همان زبان طراحی promo پر می‌کند.
+   ============================================ */
+.promo-card.rush {
+  padding: 2.2rem 1.6rem;
+}
+
+.promo-card.rush .rush-icon {
+  width: 76px;
+  height: 76px;
+  font-size: 2.1rem;
+  border-radius: 24px;
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.30);
+}
+
+.promo-card.rush .promo-title {
+  font-size: 1.35rem;
+  margin: 0.5rem 0 0.1rem;
+}
+
+.promo-card.rush .promo-sub {
+  font-size: 0.82rem;
+  max-width: 320px;
+}
+
+.rush-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 330px;
+  margin: 0.2rem 0 1.2rem;
+}
+
+.rush-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--blue-border-tint);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.3rem;
+}
+
+.rush-stat .rush-num {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.rush-stat .rush-lbl {
+  font-size: 0.68rem;
+  color: var(--text-light);
+}
+
+@media (max-width: 640px) {
+  .promo-card.rush { padding: 1.4rem 1rem; }
+  .promo-card.rush .rush-icon { width: 60px; height: 60px; font-size: 1.6rem; }
+  .rush-stats { max-width: 100%; gap: 0.45rem; }
+  .rush-stat .rush-num { font-size: 0.85rem; }
+}
+
+/* ============================================
+   🎯 v11.27 — دکمه‌های تخت (بدون افکت سه‌بعدی) + هایلایت راهنمایی
+   بنر اصلی و سه کارت promo: پس‌زمینهٔ تخت، هاور فقط کمی تیره‌تر،
+   بدون سایهٔ ۳بعدی و گرادیان — هم‌زبان با بقیهٔ سایت
+   ============================================ */
+.app-hero .btn-primary {
+  background: var(--accent);
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.30);
+  inset: auto;
+}
+
+.app-hero .btn-primary:hover {
+  background: var(--accent-dark);
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.32);
+}
+
+.app-hero .btn-primary:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-promo {
+  box-shadow: none;
+  border-radius: 12px;
+  padding: 0.68rem 1.6rem;
+  font-size: 0.86rem;
+}
+
+.btn-promo:hover {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25);
+}
+
+.btn-promo:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-promo.accent {
+  box-shadow: none;
+}
+
+.btn-promo.accent:hover {
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+
+/* هایلایت راهنمایی پازل — چشمک سبز نرم (۳ بار) روی مبدأ و مقصد،
+   لایهٔ بالای مهره‌ها تا حتی روی خانهٔ مهره‌دار دیده شود */
+.square.hint::before {
+  z-index: 6;
+  border-radius: 4px;
+  animation: hintBlinkSoft 0.9s ease-in-out 3;
+}
+
+@keyframes hintBlinkSoft {
+  0%, 100% { opacity: 0.10; }
+  50% { opacity: 0.85; }
+}
+
+/* ===== استاندارد اعداد ChessHub: ارقام انگلیسی در همه‌جا =====
+   ارقام با فونت لاتین و tabular-nums تا ساعت/آمار هنگام تغییر پرش نکنند */
+.timer-box, .stat-value, .pgn-viewer, .count, .cmeta, .player-rating,
+.move-counter, .num, .badge-num, .progress-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  -moz-font-feature-settings: "tnum";
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+.timer-box { direction: ltr; }
+
+/* ============================================================
+   2.19 — خانه‌های تختهٔ شطرنج ~2px گرد (فقط خانه‌ها؛ بقیهٔ سایت دست‌نخورده)
+   ============================================================ */
+.square.light, .square.dark {
+  border-radius: 2px;
+  overflow: hidden;
+}

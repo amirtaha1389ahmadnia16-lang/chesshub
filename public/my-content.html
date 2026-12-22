@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="ChessHub — محتوای منتشرشدهٔ من: دروس، گشایش‌ها و مقالات با قابلیت ویرایش و حذف" />
+    <title>ChessHub | محتوای من</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | محتوای من" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%E2%99%9B%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <div class="container">
+      <div id="header-placeholder"></div>
+
+      <!-- سربرگ مینیمال — هم‌قالب تنظیمات -->
+      <div class="settings-head">
+        <div class="head-icon"><i class="fas fa-folder-open"></i></div>
+        <div>
+          <h1>محتوای من</h1>
+          <p class="head-sub">همهٔ دروس، گشایش‌ها و مقالاتی که خودت منتشر کردی — از همین‌جا ویرایش یا حذف کن</p>
+        </div>
+      </div>
+
+      <!-- تب‌های نوع محتوا -->
+      <div class="mc-tabs" id="mcTabs">
+        <button class="mc-tab active" data-type="lessons"><i class="fas fa-book-open"></i> دروس <span class="mc-count" id="cnt-lessons">۰</span></button>
+        <button class="mc-tab" data-type="openings"><i class="fas fa-chess-knight"></i> گشایش‌ها <span class="mc-count" id="cnt-openings">۰</span></button>
+        <button class="mc-tab" data-type="articles"><i class="fas fa-newspaper"></i> مقالات <span class="mc-count" id="cnt-articles">۰</span></button>
+      </div>
+
+      <!-- لیست محتوا -->
+      <div class="settings-card">
+        <div id="mcList" class="mc-list">
+          <div class="mc-empty"><i class="fas fa-spinner fa-spin"></i> در حال بارگذاری…</div>
+        </div>
+      </div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <div class="settings-toast" id="settingsToast"></div>
+
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/my-content.js?v=1.0"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="/js/site.js?v=26"></script>
+  </body>
+</html>

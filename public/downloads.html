@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="دانلود فایل‌های PGN بازی‌های استادان بزرگ شطرنج" />
+    <title>ChessHub | دانلود PGN</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | دانلود PGN" />
+    <meta property="og:description" content="دانلود فایل‌های PGN بازی‌های استادان بزرگ شطرنج" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="css/downloads.css?v=16.0" />
+      <link rel="stylesheet" href="/css/site.css?v=26.3" />
+      <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <div class="container">
+      <div id="header-placeholder"></div>
+
+      <section class="lsuite-head">
+        <div class="lsuite-head-text">
+          <h1>دانلود فایل‌های PGN</h1>
+          <p>فایل کامل بازی‌های ۳۰ استاد بزرگ — آمادهٔ تحلیل در نرم‌افزارهای شطرنج</p>
+        </div>
+        <div class="lsuite-head-stats">
+          <span class="lsuite-stat"><b><i class="fas fa-download"></i></b><small>دانلود مستقیم</small></span>
+          <span class="lsuite-stat"><b><i class="fas fa-layer-group"></i></b><small>دانلود گروهی</small></span>
+        </div>
+      </section>
+
+      <!-- نوار جستجو -->
+      <div class="search-container">
+        <div class="search-field">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="searchPlayerInput"
+            placeholder="جستجوی نام استاد..."
+          />
+        </div>
+        <div class="download-count" id="resultCount">30 فایل</div>
+        <button class="btn-dl-all" id="dlAllBtn" title="همهٔ فایل‌های همین فهرست، یکی‌یکی پشت سر هم دانلود می‌شوند">
+          <i class="fas fa-layer-group"></i> دانلود گروهی (تک‌به‌تک)
+        </button>
+      </div>
+
+      <!-- گرید بازیکنان -->
+      <div id="playersGridContainer" class="players-grid"></div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/profile.js?v=14.1"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        // اعمال تم ذخیره شده
+        (function applySavedTheme() {
+          try {
+            const settings = JSON.parse(
+              localStorage.getItem("chesshub_settings"),
+            );
+            if (settings && settings.theme) {
+              document.body.classList.add(`theme-${settings.theme}`);
+            }
+          } catch (e) {}
+        })();
+
+        const players = [
+          { name: "Magnus Carlsen", title: "قهرمان جهان", file: "Carlsen.pgn", avatar: "images/players/carlsen.jpg" },
+          { name: "Garry Kasparov", title: "قهرمان جهان", file: "Kasparov.pgn", avatar: "images/players/kasparov.jpg" },
+          { name: "Bobby Fischer", title: "قهرمان جهان", file: "Fischer.pgn", avatar: "images/players/fischer.jpg" },
+          { name: "Anatoly Karpov", title: "قهرمان جهان", file: "Karpov.pgn", avatar: "images/players/karpov.jpg" },
+          { name: "José Raúl Capablanca", title: "قهرمان جهان", file: "Capablanca.pgn", avatar: "images/players/capablanca.jpg" },
+          { name: "Alexander Alekhine", title: "قهرمان جهان", file: "Alekhine.pgn", avatar: "images/players/alekhine.jpg" },
+          { name: "Mikhail Tal", title: "قهرمان جهان", file: "Tal.pgn", avatar: "images/players/tal.jpg" },
+          { name: "Emanuel Lasker", title: "قهرمان جهان", file: "Lasker.pgn", avatar: "images/players/lasker.jpg" },
+          { name: "Wilhelm Steinitz", title: "قهرمان جهان", file: "Steinitz.pgn", avatar: "images/players/steinitz.jpg" },
+          { name: "Viswanathan Anand", title: "قهرمان جهان", file: "Anand.pgn", avatar: "images/players/anand.jpg" },
+          { name: "Vladimir Kramnik", title: "قهرمان جهان", file: "Kramnik.pgn", avatar: "images/players/kramnik.jpg" },
+          { name: "Vasily Smyslov", title: "قهرمان جهان", file: "Smyslov.pgn", avatar: "images/players/smyslov.jpg" },
+          { name: "Tigran Petrosian", title: "قهرمان جهان", file: "Petrosian.pgn", avatar: "images/players/petrosian.jpg" },
+          { name: "Boris Spassky", title: "قهرمان جهان", file: "Spassky.pgn", avatar: "images/players/spassky.jpg" },
+          { name: "Max Euwe", title: "قهرمان جهان", file: "Euwe.pgn", avatar: "images/players/euwe.jpg" },
+          { name: "Mikhail Botvinnik", title: "قهرمان جهان", file: "Botvinnik.pgn", avatar: "images/players/botvinnik.jpg" },
+          { name: "Paul Morphy", title: "افسانه", file: "Morphy.pgn", avatar: "images/players/morphy.jpg" },
+          { name: "Hikaru Nakamura", title: "سوپر استاد", file: "Nakamura.pgn", avatar: "images/players/nakamura.jpg" },
+          { name: "Fabiano Caruana", title: "سوپر استاد", file: "Caruana.pgn", avatar: "images/players/caruana.jpg" },
+          { name: "Levon Aronian", title: "سوپر استاد", file: "Aronian.pgn", avatar: "images/players/aronian.jpg" },
+          { name: "Wesley So", title: "سوپر استاد", file: "So.pgn", avatar: "images/players/so.jpg" },
+          { name: "Ding Liren", title: "قهرمان جهان", file: "Ding.pgn", avatar: "images/players/ding.jpg" },
+          { name: "Ian Nepomniachtchi", title: "سوپر استاد", file: "Nepomniachtchi.pgn", avatar: "images/players/nepomniachtchi.jpg" },
+          { name: "Alireza Firouzja", title: "سوپر استاد", file: "Firouzja.pgn", avatar: "images/players/firouzja.jpg" },
+          { name: "Richard Réti", title: "استاد بزرگ", file: "Reti.pgn", avatar: "images/players/reti.jpg" },
+          { name: "Aaron Nimzowitsch", title: "استاد بزرگ", file: "Nimzowitsch.pgn", avatar: "images/players/nimzowitsch.jpg" },
+          { name: "Frank Marshall", title: "استاد بزرگ", file: "Marshall.pgn", avatar: "images/players/marshall.jpg" },
+          { name: "David Bronstein", title: "استاد بزرگ", file: "Bronstein.pgn", avatar: "images/players/bronstein.jpg" },
+          { name: "Viktor Korchnoi", title: "استاد بزرگ", file: "Korchnoi.pgn", avatar: "images/players/korchnoi.jpg" },
+          { name: "Gukesh D", title: "سوپر استاد", file: "Gukesh.pgn", avatar: "images/players/gukesh.jpg" },
+        ];
+
+        let currentFilter = "";
+        const gridContainer = document.getElementById("playersGridContainer");
+        const resultCount = document.getElementById("resultCount");
+
+        function renderPlayers() {
+          const filtered =
+            currentFilter === ""
+              ? players
+              : players.filter((p) =>
+                  p.name.toLowerCase().includes(currentFilter.toLowerCase()),
+                );
+          if (resultCount) resultCount.innerText = `${filtered.length} فایل`;
+
+          if (filtered.length === 0) {
+            gridContainer.innerHTML = `<div class="no-result">❌ هیچ استادی با این نام یافت نشد</div>`;
+            return;
+          }
+
+          gridContainer.innerHTML = "";
+          filtered.forEach((player) => {
+            const card = document.createElement("div");
+            card.className = "player-card";
+            card.innerHTML = `
+              <div class="player-avatar">
+                <img src="${player.avatar}" alt="${player.name}" onerror="this.onerror=null;this.src=window.chFb(this.alt)" loading="lazy">
+              </div>
+              <div class="player-name">${player.name}</div>
+              <div class="player-title">${player.title}</div>
+              <button class="btn-download" data-file="${player.file}">
+                <i class="fas fa-download"></i> دانلود PGN
+              </button>
+            `;
+            gridContainer.appendChild(card);
+          });
+
+          document.querySelectorAll(".btn-download").forEach((btn) => {
+            btn.addEventListener("click", function (e) {
+              e.stopPropagation();
+              const fileName = this.getAttribute("data-file");
+              const link = document.createElement("a");
+              link.href = `pgn/${fileName}`;
+              link.download = fileName;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+            });
+          });
+        }
+
+        function initSearch() {
+          const searchInput = document.getElementById("searchPlayerInput");
+          if (searchInput) {
+            searchInput.addEventListener("input", function (e) {
+              currentFilter = e.target.value.trim();
+              renderPlayers();
+            });
+          }
+        }
+
+        /* 🔑 v11.32 — دانلود گروهی تک‌به‌تک: همهٔ فایل‌های فهرستِ فعلی
+           (با احترام به فیلتر جستجو) یکی‌یکی و پشت‌سرهم دانلود می‌شوند؛
+           کلیک دوم = توقف، کلیک دوباره = شروع از اول */
+        const dlAllBtn = document.getElementById("dlAllBtn");
+        const dlAllState = { running: false, stop: false };
+        function faNum(n) {
+          return String(n).replace(/[0-9]/g, function (d) { return "0123456789"[d]; });
+        }
+        function dlAllLabel(icon, text) {
+          dlAllBtn.innerHTML = '<i class="fas ' + icon + '"></i> ' + text;
+        }
+        async function downloadAllFiles() {
+          if (dlAllState.running) { dlAllState.stop = true; return; }
+          const list =
+            currentFilter === ""
+              ? players
+              : players.filter(function (p) {
+                  return p.name.toLowerCase().includes(currentFilter.toLowerCase());
+                });
+          if (!list.length) return;
+          dlAllState.running = true;
+          dlAllState.stop = false;
+          dlAllBtn.classList.add("running");
+          let done = 0;
+          for (let i = 0; i < list.length; i++) {
+            if (dlAllState.stop) break;
+            dlAllLabel("fa-stop", "توقف — " + faNum(i + 1) + " از " + faNum(list.length));
+            const a = document.createElement("a");
+            a.href = "pgn/" + list[i].file;
+            a.download = list[i].file;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            done++;
+            await new Promise(function (r) { setTimeout(r, 650); });
+          }
+          dlAllState.running = false;
+          dlAllBtn.classList.remove("running");
+          if (dlAllState.stop) {
+            dlAllLabel("fa-download", "متوقف شد — " + faNum(done) + " از " + faNum(list.length));
+          } else {
+            dlAllLabel("fa-circle-check", faNum(done) + " فایل دانلود شد ✓");
+          }
+          setTimeout(function () {
+            dlAllLabel("fa-layer-group", "دانلود گروهی (تک‌به‌تک)");
+          }, 4000);
+        }
+        if (dlAllBtn) dlAllBtn.addEventListener("click", downloadAllFiles);
+
+        function init() {
+          renderPlayers();
+          initSearch();
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", init);
+        } else {
+          init();
+        }
+      })();
+    </script>
+      <script src="/js/site.js?v=26"></script>
+  </body>
+</html>

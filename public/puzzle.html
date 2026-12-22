@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پازل روز | ChessHub — تمرین شطرنج</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="پازل روز | ChessHub — تمرین شطرنج" />
+    <meta property="og:description" content="پازل روز ChessHub — یک پازل تاکتیکی واقعی هر روز، با سه فرصت، آرشیو روزهای گذشته و انتقال به تحلیل — بدون ثبت‌نام." />
+    <meta name="twitter:card" content="summary" />
+  <meta name="description" content="پازل روز ChessHub — یک پازل تاکتیکی واقعی هر روز، با سه فرصت، آرشیو روزهای گذشته و انتقال به تحلیل — بدون ثبت‌نام." />
+  <link rel="icon" href="/assets/img/favicon.ico" />
+  <link rel="stylesheet" href="css/theme.css?v=16" />
+  <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+  <link rel="stylesheet" href="/css/site.css?v=26.3" />
+  <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  <link rel="stylesheet" href="/css/puzzle-board.css?v=21.2" />
+</head>
+<body>
+  <div class="shell">
+    <div id="header-placeholder"></div>
+
+    <main>
+      <section class="page-hero">
+        <h2 role="heading" aria-level="1">پازل روز</h2>
+        <p>بهترین حرکت را پیدا کن — سه فرصت داری؛ پازل روزهای گذشته را هم می‌توانی باز کنی.</p>
+      </section>
+
+      <!-- تاریخ — تنها کنترل ناوبری، بالای کل بخش پازل -->
+      <section class="puzzle-topbar">
+        <div class="pdate-bar">
+          <button id="dpPrevDay" class="pdate-btn" type="button" aria-label="روز قبل" title="روز قبل">
+            <i class="fas fa-chevron-right"></i><span class="pdate-btn-txt">روز قبل</span>
+          </button>
+          <button id="dpDateBtn" class="pdate-label" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <i class="fas fa-calendar-day"></i>
+            <b id="dpDateLabel">در حال آماده‌سازی…</b>
+            <i class="fas fa-chevron-down pdate-chev"></i>
+          </button>
+          <button id="dpNextDay" class="pdate-btn" type="button" aria-label="روز بعد" title="روز بعد">
+            <span class="pdate-btn-txt">روز بعد</span><i class="fas fa-chevron-left"></i>
+          </button>
+        </div>
+        <div id="dpCal" class="pdate-cal" hidden role="dialog" aria-label="انتخاب تاریخ پازل">
+          <div class="pdate-cal-head">
+            <button id="calPrev" class="pdate-cal-nav" type="button" aria-label="ماه قبل"><i class="fas fa-chevron-right"></i></button>
+            <b id="calTitle">—</b>
+            <button id="calNext" class="pdate-cal-nav" type="button" aria-label="ماه بعد"><i class="fas fa-chevron-left"></i></button>
+          </div>
+          <div id="calWeek" class="pdate-cal-week"></div>
+          <div id="calGrid" class="pdate-cal-grid"></div>
+        </div>
+      </section>
+
+      <section class="puzzle-layout">
+        <!-- ستون اصلی: تخته -->
+        <div class="puzzle-board-col">
+          <div class="puzzle-board-wrap">
+            <div class="puzzle-board-shell">
+              <svg id="dpArrows" class="board-arrows" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+              <div id="dpBoard" class="puzzle-board" aria-label="تخته پازل روز"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ستون کناری: وضعیت، قلب‌ها، اقدامات -->
+        <aside class="puzzle-panel">
+          <div class="pturn">
+            <span id="dpTurnChip" class="pturn-chip"><span class="pturn-dot" id="dpTurnDot"></span> نوبت — است</span>
+            <span class="pturn-guide" id="dpGuide">بهترین حرکت را پیدا کن</span>
+          </div>
+
+          <div class="phearts" id="dpHearts" role="img" aria-label="فرصت‌های باقی‌مانده">
+            <span class="pheart"><i class="fas fa-heart"></i></span>
+            <span class="pheart"><i class="fas fa-heart"></i></span>
+            <span class="pheart"><i class="fas fa-heart"></i></span>
+          </div>
+
+          <div id="dpMessage" class="dp-message info">در حال آماده‌سازی پازل…</div>
+
+          <div id="dpSolved" class="dp-solved" hidden>
+            <i class="fas fa-circle-check"></i>
+            <span>آفرین، پازل را حل کردی!</span>
+          </div>
+
+          <div id="dpFailed" class="dp-failed" hidden>
+            <i class="fas fa-heart-crack"></i>
+            <span>فرصت‌ها تمام شد — پایان تلاش</span>
+            <button id="dpRetryBtn" class="dp-btn" type="button"><i class="fas fa-rotate-right"></i> تلاش دوباره</button>
+          </div>
+
+          <div class="daily-progress">
+            <div class="track"><div class="fill" id="dpFill"></div></div>
+            <span class="txt" id="dpProgressTxt">حرکت 0 از 0</span>
+          </div>
+
+          <div class="puzzle-actions">
+            <button id="dpResetBtn" class="dp-btn" type="button"><i class="fas fa-rotate-right"></i> از نو</button>
+            <button id="dpShareBtn" class="dp-btn" type="button" hidden><i class="fas fa-share-nodes"></i> اشتراک‌گذاری</button>
+            <button id="dpAnalyzeBtn" class="dp-btn dp-btn-accent" type="button" hidden><i class="fas fa-chart-line"></i> تحلیل موقعیت</button>
+          </div>
+
+          <div class="pmeta" id="dpMeta"></div>
+        </aside>
+      </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+  </div>
+  <script src="/js/boards-config.js?v=15"></script>
+  <script src="/js/pieces-config.js?v=15"></script>
+  <script src="/js/script.js?v=18.6"></script>
+  <script src="/assets/vendor-chess.min.js"></script>
+  <script src="/js/board-ui.js?v=1.9"></script>
+  <script src="/data/puzzles-daily.js?v=2.0"></script>
+  <script src="/js/puzzle.js?v=3.2"></script>
+  <script src="/js/auth.js?v=15.0"></script>
+  <script src="/js/site.js?v=26"></script>
+</body>
+</html>

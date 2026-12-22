@@ -1,0 +1,966 @@
+/* ============================================================
+   ChessHub — استایل تخته شطرنج تعاملی (برگرفته از css/style.css
+   مخزن اصلی: سیستم board-ui.js با درگ‌اند‌دراپ Pointer Events)
+   ============================================================ */
+.square {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.12s;
+}
+
+/* 🆁 مختصات a-h و 1-8 — از v11.21 روی «لایهٔ ثابت» بالای تخته‌اند، نه داخل
+   خانه‌ها: رندر مهره‌ها برچسب‌ها را پاک نمی‌کند (بدون چشمک). فونت با JS
+   هم‌مقیاس با تخته ولی کوچک ست می‌شود (≈۱۱px روی تختهٔ ۵۰۰px)؛ مقدار زیر
+   فقط fallback است. مکان برچسب‌ها همان سبک لیکرس قبلی است. */
+.coord-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  font-size: 11px;
+  line-height: 1;
+}
+.coord-cell {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+}
+.coord-cell .board-coord {
+  position: absolute;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.95;
+}
+.coord-cell .coord-rank { top: 4%; left: 7%; }
+.coord-cell .coord-file { bottom: 4%; right: 7%; }
+.coord-cell .coord-dark-text { color: #143a6e; text-shadow: none; }
+.coord-cell .coord-light-text { color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+
+/* 📐 گردی تخته‌های اصلی در همهٔ صفحات = دقیقاً ۵ پیکسل */
+#dpBoard, #lessonBoard, #chBoard, #olBoard { border-radius: 5px; }
+
+.square.light { background-color: var(--board-light, #f0d9b5); }
+.square.dark { background-color: var(--board-dark, #b58863); }
+
+/* ============================================
+   🖼️ تختهٔ تصویری — body.board-img
+   از این به بعد تخته می‌تواند یک عکس کامل ۸×۸ باشد
+   (images/boards/<id>.png — آدرسش با JS در --board-image می‌آید)
+   و مهره‌ها روی آن می‌نشینند. خانه‌ها شفاف می‌شوند تا عکس دیده شود.
+   ============================================ */
+body.board-img #chessboard,
+body.board-img .chessboard,
+body.board-img #gameBoard,
+body.board-img #variantBoard,
+body.board-img #trapBoard,
+body.board-img #dpBoard,
+body.board-img #lessonBoard,
+body.board-img #chBoard,
+body.board-img :has(> .square) {
+  background-image: var(--board-image, none);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+body.board-img .square.light,
+body.board-img .square.dark {
+  background-color: transparent !important;
+}
+
+/* تخته‌های chessground (آنالیز، مرور بازی، دیتابیس، آنلاین، انجین) —
+   خانه‌ها با گرادیان خود کتابخانه رنگ می‌شوند؛ کل پس‌زمینه را عکس می‌کنیم */
+body.board-img cg-board {
+  background: var(--board-image, none) 0 0 / 100% 100% no-repeat !important;
+}
+
+/* لایه هایلایت (زیر مهره) */
+.square::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.square.last-move::before {
+  opacity: 1;
+  background: rgba(246, 224, 94, 0.38);
+}
+
+.square.selected::before {
+  opacity: 1;
+  background: rgba(246, 224, 94, 0.62);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.14);
+}
+
+.square.hint::before {
+  opacity: 1;
+  background: rgba(56, 161, 105, 0.5);
+  animation: hintPulse 1.1s ease-in-out infinite;
+}
+
+.square.correct::before {
+  opacity: 1;
+  background: rgba(56, 161, 105, 0.55);
+  animation: flashOut 0.7s ease forwards;
+}
+
+.square.wrong::before {
+  opacity: 1;
+  background: rgba(229, 62, 62, 0.5);
+  animation: flashOut 0.7s ease forwards;
+}
+
+.square.check::before {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(229, 62, 62, 0.75) 18%, rgba(229, 62, 62, 0.15) 60%, transparent 72%);
+}
+
+/* نقطه مقصد حرکت مجاز */
+.square.dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 27%;
+  height: 27%;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.28);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* حلقه برای خانه‌های قابل گرفتن */
+.square.dot-capture::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 4px solid rgba(15, 23, 42, 0.3);
+  background: transparent;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.piece-img {
+  position: relative;
+  z-index: 2;
+  width: 94%;
+  height: 94%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
+}
+
+/* فالبک متنی مهره‌ها (وقتی پوشه pieces خالی است) */
+.piece-glyph {
+  position: relative;
+  z-index: 2;
+  font-size: var(--glyph-size, 38px);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.piece-glyph.w {
+  color: #fdfdfd;
+  -webkit-text-stroke: 1.5px rgba(20, 25, 35, 0.85);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+.piece-glyph.b {
+  color: #1a202c;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+  text-shadow: 0 2px 3px rgba(255, 255, 255, 0.25);
+}
+
+.square.correct .piece-img,
+.square.correct .piece-glyph {
+  animation: popIn 0.25s ease;
+}
+
+.board-locked {
+  opacity: 0.62;
+  pointer-events: none;
+  filter: grayscale(45%);
+}
+
+.board-flipped {
+  transform: rotate(180deg);
+  transition: transform 0.3s ease;
+}
+
+.board-flipped .piece,
+.board-flipped .chess-piece,
+.board-flipped .piece-img,
+.board-flipped img {
+  transform: rotate(-180deg);
+}
+
+#chessboard.shake, .chessboard.shake {
+  animation: shake 0.4s ease;
+}
+
+#chessboard.board-solved {
+  box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.75), var(--shadow-board);
+  transition: box-shadow 0.45s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* مهره‌ی در حال کشیده شدن — در خانه مبدأ کم‌رنگ می‌شود */
+.square.dragging .piece-img,
+.square.dragging .piece-glyph {
+  opacity: 0.28;
+  filter: grayscale(0.5);
+}
+
+/* خانه‌ی زیر مهره در حین کشیدن */
+.square.drag-over::before {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+
+/* مهره‌ی شناور که دنبال اشاره‌گر / انگشت می‌آید */
+.drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(1.1);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+  will-change: left, top;
+}
+
+.drag-ghost .piece-img {
+  width: 94%;
+  height: 94%;
+}
+
+/* نشانگر ماوس هنگام درگ */
+#chessboard.dragging-active,
+#chessboard.dragging-active .square {
+  cursor: grabbing !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drag-ghost { transform: translate(-50%, -50%); }
+}
+
+
+#promotionModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 25, 0.66);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+#promotionModal.open { display: flex; }
+
+.promotion-card {
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.3rem 1.6rem 1.4rem;
+  box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  text-align: center;
+  max-width: 94vw;
+  direction: rtl;
+  animation: fadeUp 0.28s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+}
+.promotion-card::before {
+  content: "";
+  display: block;
+  width: 3.2rem;
+  height: 4px;
+  margin: 0 auto 1rem;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--primary-dark));
+}
+
+.promotion-title {
+  font-size: 1rem;
+  color: var(--primary-dark);
+  margin-bottom: 0.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: center;
+}
+
+.promotion-title i { color: var(--accent); }
+
+.promotion-options {
+  display: flex;
+  gap: 0.7rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.promotion-option {
+  cursor: pointer;
+  padding: 0.75rem 0.8rem 0.65rem;
+  background: #fff;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  transition: var(--transition-smooth);
+  min-width: 5rem;
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.15);
+}
+.promotion-option .piece-disc {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8fafc, #e2e8f0);
+  border: 1px solid #cbd5e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-smooth);
+}
+.promotion-option:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px -10px rgba(49, 130, 206, 0.55);
+}
+.promotion-option:hover .piece-disc {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #dbeafe);
+  transform: scale(1.06);
+}
+.promotion-option:active { transform: scale(0.96); }
+.promotion-option img { width: 2.9rem; height: 2.9rem; object-fit: contain; }
+/* موبایل — شیت پایین صفحه: کشو که از پایین بالا می‌آید، کارت‌های بزرگ لمسی */
+@media (max-width: 480px) {
+  .promotion-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .promotion-card {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    padding: 1.15rem 1rem calc(1.3rem + env(safe-area-inset-bottom, 0px));
+    animation: promoSheetUp 0.32s cubic-bezier(0.3, 1.2, 0.45, 1) both;
+  }
+  .promotion-card::before { width: 3.6rem; margin-bottom: 0.85rem; }
+  .promotion-options { gap: 0.55rem; }
+  .promotion-option {
+    min-width: 0;
+    flex: 1;
+    padding: 0.8rem 0.3rem 0.7rem;
+    border-radius: 16px;
+  }
+  .promotion-option .piece-disc {
+    width: min(4.3rem, 19vw);
+    height: min(4.3rem, 19vw);
+  }
+  .promotion-option img { width: 80%; height: 80%; }
+  .promotion-option span,
+  .promotion-option label,
+  .promotion-option { font-size: 0.85rem; }
+}
+@keyframes promoSheetUp {
+  from { transform: translateY(60%); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+
+/* تخته پازل — رنگ خانه‌ها از تم انتخابی کاربر (body.theme-N) ارث می‌رسد؛
+   بدون تم = رنگ کلاسیک. تختهٔ تصویری هم با body.board-img اعمال می‌شود. */
+.puzzle-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--primary-dark);
+  direction: ltr;
+  position: relative;
+}
+
+
+/* ============================================
+   چیدمان صفحات پازل (puzzle.html / rush.html) — Full-Width، بدون کارت
+   ============================================ */
+.page-hero { padding: clamp(1.5rem, 3.5vw, 2.2rem) 0 0.2rem; }
+.page-hero h2 { margin: 0 0 0.2rem; font-size: clamp(1.2rem, 3vw, 1.6rem); color: var(--primary-dark); font-weight: 900; }
+.page-hero p { margin: 0; color: var(--text-light); font-size: 0.86rem; }
+
+.puzzle-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.4rem, 3.5vw, 3rem);
+  align-items: start;
+  padding: clamp(1.2rem, 3vw, 2rem) 0 clamp(1.6rem, 4vw, 2.6rem);
+}
+.puzzle-board-wrap { position: relative; }
+.board-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+.board-arrows .arrow-line { stroke-linecap: round; stroke-linejoin: round; }
+
+/* لایهٔ فلش لایچس (chessground واقعی) — شفاف روی تخته؛ فقط فلش‌ها دیده می‌شوند */
+.puzzle-board-shell .cg-arrows-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  direction: ltr;
+}
+.puzzle-board-shell .cg-arrows-overlay cg-board,
+.puzzle-board-shell .cg-arrows-overlay square,
+.puzzle-board-shell .cg-arrows-overlay .cg-board { background: transparent !important; }
+
+/* نوار آمار بالای تخته — یک نوار یکدست با خانه‌بندی مرتب */
+.puzzle-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-sm);
+  padding: 0.3rem 0.5rem;
+  max-width: 32rem;
+  margin: 0 auto 0.7rem;
+}
+.puzzle-stats .daily-chip {
+  position: relative;
+  background: transparent;
+  border: none;
+  border-radius: 99px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.78rem;
+  min-height: 1.9rem;
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+.puzzle-stats .daily-chip i { font-size: 0.75rem; }
+.puzzle-stats .daily-chip + .daily-chip::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 1.1rem;
+  background: var(--border);
+}
+.puzzle-stats .daily-chip.rush-big-count { color: var(--accent-dark); }
+.puzzle-stats .rh-heart-on { color: var(--danger, #c0392b); }
+.puzzle-stats .rh-heart-off { color: var(--border-strong, #b6c2d2); }
+/* پوستهٔ هم‌اندازهٔ تخته — لایهٔ فلش دقیقاً روی خانه‌ها بنشیند (نه کادر کامل) */
+.puzzle-board-shell { position: relative; width: 100%; max-width: 32rem; margin: 0 auto; }
+.puzzle-board-shell .puzzle-board { max-width: 100%; margin: 0 auto; }
+/* 🆕 2.16 — پنل عجله‌ای همان کادر پازل روز */
+.rush-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.info-card { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+.puzzle-stats { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.dp-page-links { display: flex; flex-direction: column; gap: 0.3rem; border-top: 1px dashed var(--border-strong); padding-top: 0.7rem; }
+.dp-page-links span { font-size: 0.72rem; color: var(--text-light); display: flex; align-items: center; gap: 6px; }
+.dp-page-links i { color: var(--accent); }
+
+/* پرده شروع / پایان پازل عجله‌ای — روی تخته */
+.rush-start {
+  position: absolute;
+  inset: 0;
+  background: transparent; /* بدون تاریک‌شدن/خاکستریِ پشت منو */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 5;
+  pointer-events: none;
+}
+.rush-start > * { pointer-events: auto; }
+.rush-start-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  padding: 1.5rem 1.6rem;
+  text-align: center;
+  max-width: 24rem;
+  width: 100%;
+}
+.rush-start-card > i { font-size: 1.6rem; color: var(--accent); margin-bottom: 0.4rem; }
+.rush-start-card h3 { margin: 0 0 1rem; color: var(--primary-dark); font-size: 1.02rem; font-weight: 900; }
+.rush-modes { display: flex; flex-direction: column; gap: 0.45rem; }
+.mode-btn {
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: var(--transition-smooth);
+}
+.mode-btn:hover { border-color: var(--accent-light); background: var(--accent-soft); }
+.mode-btn i { color: var(--accent); }
+.mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mode-btn.active i { color: #fff; }
+.rush-start-note { margin: 0.8rem 0 0; font-size: 0.7rem; color: var(--text-light); }
+
+.rush-end-card { text-align: center; background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-lg); padding: 1.7rem 1.5rem; max-width: 24rem; width: 100%; }
+.rush-end-card > i { font-size: 1.5rem; color: var(--accent); margin-bottom: 0.4rem; }
+.rush-end-card h3 { margin: 0 0 0.5rem; color: var(--primary-dark); font-size: 1.12rem; font-weight: 900; }
+.rush-end-card p { margin: 0.2rem 0; color: var(--text-light); font-size: 0.8rem; }
+.rush-end-card .auth-submit { width: 100%; margin-top: 1rem; }
+
+@media (max-width: 960px) {
+  .puzzle-layout { grid-template-columns: 1fr; grid-template-areas: "board" "panel"; }
+  /* سقف عرض روی shell (هم‌بکس با svg شکل‌ها) — نه روی خود تخته؛
+     وگرنه svg عرض ۳۲rem می‌ماند و شکل‌ها کش می‌آیند */
+  .puzzle-board-shell { max-width: 30rem; }
+  .puzzle-board-shell .puzzle-board { max-width: 100%; }
+}
+
+/* ============================================
+   پازل روز 2.0 — نوار تاریخ، تقویم، پنل وضعیت، سه قلب
+   ============================================ */
+
+/* نوار تاریخ — تنها کنترل ناوبری، بالای بخش پازل */
+.puzzle-topbar { position: relative; padding: 0.9rem 0 0; z-index: 20; max-width: 72rem; margin-inline: auto; }
+.pdate-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 26rem;
+  margin: 0 auto;
+}
+.pdate-btn {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 0.5rem 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: var(--transition-smooth);
+  white-space: nowrap;
+}
+.pdate-btn i { color: var(--accent); font-size: 0.72rem; }
+.pdate-btn:hover:not(:disabled) { border-color: var(--accent-light); background: var(--accent-soft); }
+.pdate-btn:disabled { opacity: 0.4; cursor: default; }
+.pdate-label {
+  font-family: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary-dark);
+  transition: var(--transition-smooth);
+  min-height: 2.4rem;
+}
+.pdate-label b { font-size: 0.86rem; font-weight: 900; white-space: nowrap; }
+.pdate-label > i { color: var(--accent); }
+.pdate-chev { font-size: 0.62rem !important; color: var(--text-light) !important; }
+.pdate-label:hover { border-color: var(--accent-light); background: var(--accent-soft); }
+.pdate-label:focus-visible,
+.pdate-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* تقویم پاپ‌آور — فقط با کلیک روی تاریخ */
+.pdate-cal {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  inset-inline-start: 50%;
+  transform: translateX(50%); /* RTL: مرکزچین */
+  width: min(20rem, calc(100vw - 2rem));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 0.85rem;
+  z-index: 30;
+}
+.pdate-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.pdate-cal-head b { font-size: 0.9rem; font-weight: 900; color: var(--primary-dark); }
+.pdate-cal-nav {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--accent-dark);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+.pdate-cal-nav:hover:not(:disabled) { background: var(--bg-soft); }
+.pdate-cal-nav:disabled { opacity: 0.35; cursor: default; }
+.pdate-cal-week,
+.pdate-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.pdate-cal-week span { font-size: 0.66rem; font-weight: 800; color: var(--text-light); text-align: center; padding: 0.25rem 0; }
+.pdate-day {
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.42rem 0;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  min-height: 2rem;
+}
+.pdate-day:hover:not(:disabled) { background: var(--bg-soft); }
+.pdate-day:disabled { color: var(--text-light); opacity: 0.4; cursor: default; }
+.pdate-day.today { border-color: var(--accent-light); }
+.pdate-day.solved { background: #e7f7ef; color: #1d7a4f; font-weight: 900; }
+.pdate-day.active { background: var(--accent); color: #fff; font-weight: 900; }
+
+/* چیدمان دسکتاپ — Grid Areas صریح: تخته ستون اول (راست در RTL)، پنل ستون دوم (چپ)
+   نسبت هدف: تخته ≈ ۶۳٪ و پنل ≈ ۳۷٪ عرض محتوای پازل
+   (عجله‌ای با override در rush.html معکوس می‌ماند: تخته چپ، پنل راست) */
+.puzzle-layout {
+  grid-template-areas: "board panel";
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.9fr);
+  gap: clamp(0.9rem, 2vw, 1.4rem);
+  align-items: stretch; /* هم‌قد شدن پنل با محدودهٔ تخته */
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.puzzle-board-col { grid-area: board; min-width: 0; }
+.puzzle-panel { grid-area: panel; }
+/* سقف ارتفاع پنجره — روی shell اعمال می‌شود تا svg شکل‌ها همیشه هم‌بکسِ
+   تخته بماند (قبلاً فقط روی تخته بود و در پنجره‌های کوتاه لپ‌تاپ، تخته کوچک
+   ولی svg بزرگ می‌ماند و فلش/دایره بیرون می‌زد) */
+.puzzle-layout .puzzle-board-shell {
+  max-width: min(100%, calc(100vh - 15rem), 32rem);
+}
+.puzzle-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 0.95rem;
+}
+
+/* وضعیت نوبت و رنگ مهره — از FEN */
+.pturn { display: flex; flex-direction: column; gap: 0.3rem; }
+.pturn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+.pturn-chip.solved { color: #1d7a4f; }
+.pturn-chip i { color: var(--success); }
+.pturn-dot {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1.5px solid var(--border-strong);
+  flex: 0 0 auto;
+}
+.pturn-dot.white { background: #f8f8f6; }
+.pturn-dot.black { background: #1f2430; border-color: #1f2430; }
+.pturn-guide { font-size: 0.74rem; color: var(--text-light); font-weight: 700; }
+
+/* سه قلب — دقیقاً سه فرصت */
+.phearts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  background: var(--bg-soft);
+  border-radius: var(--radius-md);
+  padding: 0.55rem;
+}
+.pheart { font-size: 1.05rem; color: var(--danger); line-height: 1; transition: opacity 0.25s ease, transform 0.25s ease; }
+.pheart.lost { opacity: 0.22; transform: scale(0.85); }
+.pheart i { display: block; }
+
+/* پایان تلاش */
+.dp-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  background: #fdf0f0;
+  border: 1px solid #f3c2c2;
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.dp-failed i { font-size: 1.2rem; }
+.dp-failed[hidden] { display: none; }
+
+.pmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  font-size: 0.7rem;
+  color: var(--text-light);
+  font-weight: 700;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 0.6rem;
+  margin-top: auto;
+}
+.pmeta span { display: inline-flex; align-items: center; gap: 5px; }
+.pmeta i { color: var(--accent); font-size: 0.66rem; }
+
+/* دکمه‌ها — لمس‌پذیر؛ موبایل تمام‌عرض */
+.puzzle-actions { display: flex; flex-direction: column; gap: 0.45rem; }
+.puzzle-actions .dp-btn { width: 100%; justify-content: center; min-height: 2.6rem; }
+.puzzle-actions .dp-btn[hidden] { display: none; }
+
+/* ---------- تبلت ≤۹۸۰: دو ستون با پنل حداقل ۳۰۰px؛ اگر جا نشد، همان نسبت پایه تخته را می‌فشارد ---------- */
+@media (max-width: 980px) {
+  .puzzle-layout { gap: 1rem; }
+}
+
+/* ---------- ≤۷۶۰: تک‌ستونه واقعی — تخته بالا، پنل زیر آن تمام‌عرض ---------- */
+@media (max-width: 760px) {
+  .puzzle-layout {
+    grid-template-areas:
+      "board"
+      "panel";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    padding-top: 1rem;
+    max-width: none;
+  }
+  .puzzle-layout .puzzle-board-shell { max-width: min(100%, 30rem); }
+  .puzzle-layout .puzzle-board { max-width: 100%; }
+  .puzzle-panel { padding: 0.85rem 0.9rem; }
+  .puzzle-actions { flex-direction: row; flex-wrap: wrap; }
+  .puzzle-actions .dp-btn { flex: 1 1 8rem; width: auto; min-height: 2.75rem; }
+  .pdate-btn-txt { display: none; } /* فقط آیکون فلش — فشرده */
+  .pdate-btn { padding: 0.55rem 0.9rem; }
+}
+@media (max-width: 400px) {
+  .pdate-label b { font-size: 0.78rem; }
+  .puzzle-actions .dp-btn { flex: 1 1 100%; }
+}
+
+/* ============================================================
+   ⚡ پازل عجله‌ای ۲.۱ — انتخاب حالت + شروع + تاریخچه + نتیجه
+   (منطق: js/rush-core.js — رابط: js/rush.js)
+   ============================================================ */
+.mode-btn { align-items: center; text-align: center; justify-content: center; }
+.mode-btn .mode-head { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.92rem; font-weight: 800; }
+.mode-btn .mode-default {
+  font-size: 0.6rem; font-weight: 700; color: var(--accent);
+  background: var(--accent-soft); border: 1px solid var(--accent-light);
+  border-radius: 999px; padding: 0.05rem 0.5rem;
+}
+.mode-btn.active .mode-default { color: #fff; background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.45); }
+.rh-abort { color: var(--danger, #b3261e); }
+.rh-abort i { color: var(--danger, #b3261e); }
+.rh-abort:hover { background: rgba(179, 38, 30, 0.08); border-color: rgba(179, 38, 30, 0.4); }
+.rush-cancel-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+  width: 100%; margin-top: 0.5rem; justify-self: center;
+}
+.rush-start-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  width: 100%; margin-top: 0.9rem; padding: 0.75rem 1rem;
+  background: var(--accent); color: #fff; border: 1px solid var(--accent);
+  border-radius: var(--radius-md, 10px); font-family: inherit; font-size: 0.95rem; font-weight: 900;
+  cursor: pointer; transition: filter 0.15s ease, transform 0.1s ease;
+}
+.rush-start-btn:hover { filter: brightness(1.07); }
+.rush-start-btn:active { transform: scale(0.985); }
+.rush-back-btn { width: 100%; justify-content: center; margin-top: 0.5rem; }
+
+/* شمارندهٔ بزرگ پازل‌های حل‌شده */
+.rush-big-count { font-size: 1.05rem; font-weight: 900; color: var(--accent); }
+
+/* فرصت‌های بقا */
+.rh-heart-on { color: #e11d48; }
+.rh-heart-off { color: var(--border); }
+
+/* کادر «نوبت با شماست» */
+.dp-message.turn {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  background: var(--accent-soft); border: 1.5px solid var(--accent-light);
+  color: var(--primary-dark); font-weight: 900; font-size: 0.95rem;
+  padding: 0.7rem 1rem; border-radius: var(--radius-sm, 8px);
+}
+.dp-message.turn i { color: var(--accent); font-size: 1.05rem; }
+
+/* توضیح کوتاه زیر کادر تاریخچه */
+.rh-note-under { display: block; font-size: 0.68rem; color: var(--text-light); margin-top: 0.3rem; }
+
+/* نوار تاریخچهٔ نتایج: تیک سبز / ضربدر قرمز + ریتینگ همان پازل */
+.rush-history-wrap { margin-top: 0.7rem; }
+.rush-history-title { display: block; font-size: 0.74rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 0.35rem; }
+.rush-history-title .rh-note { font-weight: 400; color: var(--text-light); }
+.rush-history {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  max-height: 7.5rem; overflow-y: auto; align-content: flex-start;
+  padding: 0.45rem; border: 1px solid var(--border); border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+}
+.rh-empty { font-size: 0.7rem; color: var(--text-light); }
+.rh-badge {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 2.4rem; padding: 0.3rem 0.45rem; border-radius: 8px; gap: 0.1rem;
+  border: 1px solid var(--border); background: #fff;
+}
+.rh-badge i { font-size: 0.85rem; }
+.rh-badge small { font-size: 0.62rem; color: var(--text-light); line-height: 1; }
+.rh-badge.is-ok { border-color: rgba(22, 163, 74, 0.4); background: rgba(22, 163, 74, 0.08); }
+.rh-badge.is-ok .rh-ok { color: #16a34a; }
+.rh-badge.is-err { border-color: rgba(225, 29, 72, 0.4); background: rgba(225, 29, 72, 0.08); }
+.rh-badge.is-err .rh-err { color: #e11d48; }
+
+/* صفحهٔ نتیجه */
+.rush-end-score { display: flex; align-items: baseline; justify-content: center; gap: 0.5rem; margin: 0.6rem 0 0.8rem; font-size: 2.1rem; font-weight: 900; color: var(--accent); }
+.rush-end-score small { font-size: 0.72rem; font-weight: 600; color: var(--text-light); }
+.rush-record-flag { color: #b45309; font-weight: 800; }
+
+/* ============================================
+   نسخهٔ فشردهٔ دو پردهٔ rush (شروع/پایان) در موبایل — منوها کوچک‌تر
+   ============================================ */
+@media (max-width: 640px) {
+  .rush-start { padding: 0.6rem; }
+  .rush-start-card { max-width: 18.5rem; padding: 0.95rem 1rem; border-radius: 12px; }
+  .rush-start-card > i { font-size: 1.15rem; margin-bottom: 0.25rem; }
+  .rush-start-card h3 { font-size: 0.88rem; margin: 0 0 0.6rem; }
+  .rush-modes { gap: 0.35rem; }
+  .mode-btn { font-size: 0.78rem; padding: 0.42rem 0.7rem; gap: 5px; }
+  .mode-default { font-size: 0.62rem; }
+  .rush-start-btn { margin-top: 0.6rem; padding: 0.55rem 0.8rem; font-size: 0.82rem; }
+  .rush-start-note { margin: 0.5rem 0 0; font-size: 0.64rem; }
+  .rush-end-card { max-width: 18.5rem; padding: 1rem 1.1rem; }
+  .rush-end-card > i { font-size: 1.15rem; margin-bottom: 0.25rem; }
+  .rush-end-card h3 { font-size: 0.92rem; margin: 0 0 0.35rem; }
+  .rush-end-card p { font-size: 0.72rem; margin: 0.15rem 0; }
+  .rush-end-card .auth-submit { margin-top: 0.65rem; min-height: 2.3rem; font-size: 0.82rem; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   2.20.2 — پازل عجله‌ای
+   ════════════════════════════════════════════════════════════ */
+
+/* ---------- شمارندهٔ کوچک راهنمایی — بالای دکمه، با هر استفاده یکی کم می‌شود ---------- */
+.rh-hint-wrap { position: relative; display: inline-flex; }
+.rh-hint-wrap[hidden] { display: none; }
+.rh-hint-count {
+  position: absolute;
+  top: -7px;
+  inset-inline-start: -7px;
+  z-index: 2;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  font-size: 0.6rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent-dark, #2563eb));
+  border: 2px solid var(--surface, #fff);
+  box-shadow: 0 2px 6px -2px rgba(10, 25, 55, 0.4);
+  transition: opacity 0.2s;
+}
+.rh-hint-count.is-empty { opacity: 0.35; }
+#rushHintBtn.rh-hint-out { opacity: 0.45; pointer-events: none; filter: grayscale(0.4); }
+
+/* ---------- «نتایج این دور» — گرید منظم با ستون‌های هم‌اندازه ---------- */
+/* هر ردیف تعداد یکسان خانه دارد؛ نشان‌ها از راست به چپ و از بالا به پایین مرتب می‌مانند */
+.rush-history {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr));
+  gap: 0.4rem;
+  max-height: 7.5rem;
+  overflow-y: auto;
+  align-content: flex-start;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+}
+.rush-history .rh-empty { grid-column: 1 / -1; }
+.rh-badge {
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
+}

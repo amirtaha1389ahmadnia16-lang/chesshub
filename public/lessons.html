@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="description" content="دروس آموزشی شطرنج — از اصول طلایی شروع بازی تا تاکتیک‌های وسط بازی و تکنیک‌های آخربازی" />
+    <title>ChessHub | دروس آموزشی</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="ChessHub | دروس آموزشی" />
+    <meta property="og:description" content="دروس آموزشی شطرنج — از اصول طلایی شروع بازی تا تاکتیک‌های وسط بازی و تکنیک‌های آخربازی" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="css/lessons.css?v=24.0" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+  </head>
+  <body>
+    <!-- هدر هم‌جای خودش مثل بقیهٔ صفحات — بیرون کانتینر محتوا -->
+    <div id="header-placeholder"></div>
+
+    <div class="container">
+      <!-- ═══ سربرگ دروس ═══ -->
+      <section class="lsuite-head">
+        <div class="lsuite-head-text">
+          <h1>دروس آموزشی</h1>
+          <p>اصول طلایی شطرنج، قدم‌به‌قدم و با مثال — از شروع بازی تا پایان بازی</p>
+        </div>
+        <div class="lsuite-head-stats" id="lessonsStats">
+          <span class="lsuite-stat"><b id="statTotal">—</b><small>درس</small></span>
+          <span class="lsuite-stat"><b id="statMine">—</b><small>از شما</small></span>
+        </div>
+      </section>
+
+      <!-- ═══ نوار ابزار چسبان — جستجو + دسته‌ها + ساخت درس ═══ -->
+      <div class="lsuite-toolbar lsuite-toolbar-sticky">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchLessonInput" placeholder="جستجو در عنوان، توضیح یا نویسنده…" />
+        </div>
+        <div class="lsuite-chips" id="categoryFilters"></div>
+      </div>
+
+      <div class="lessons-grid" id="lessonsGridContainer"></div>
+
+      <!-- لود تدریجی — ۱۵ درس در هر مرحله -->
+      <div class="lessons-more" id="lessonsMore" hidden>
+        <span class="lesson-spinner"><i class="fas fa-circle-notch fa-spin"></i></span>
+        <small>در حال آوردن درس‌های بعدی…</small>
+      </div>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <script src="/js/site.js?v=26"></script>
+    <script src="js/script.js?v=18.6"></script>
+    <script src="js/author.js"></script>
+    <script src="js/profile.js?v=14.1"></script>
+    <script src="js/auth.js?v=15.0"></script>
+    <script src="js/contrib-guide.js?v=14.1"></script>
+    <script src="js/lessons-data.js?v=16.1"></script>
+    <script src="js/admin-overrides.js?v=1.1"></script>
+    <script src="js/lessons.js?v=23.2"></script>
+  </body>
+</html>

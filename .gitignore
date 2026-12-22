@@ -1,0 +1,15 @@
+node_modules/
+*.log
+.env
+.env.local
+.DS_Store
+
+# داده‌های زنده و کلیدها — هرگز در گیت/زیپ عمومی نباشند
+server/data/
+*.tmp
+*.bak
+
+# از مخزن قدیمی — کلید رمزنگاری و بکاپ‌ها
+data/secret.key
+data/secret.key.enc
+data-backup/
