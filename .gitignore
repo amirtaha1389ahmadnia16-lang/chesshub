@@ -4,8 +4,7 @@ node_modules/
 .env.local
 .DS_Store
 
-# داده‌های زنده و کلیدها — هرگز در گیت/زیپ عمومی نباشند
-server/data/
+# داده‌های زنده — کل پوشه server/data ارسال می‌شود
 *.tmp
 *.bak
 
