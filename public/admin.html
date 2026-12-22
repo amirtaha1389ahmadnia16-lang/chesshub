@@ -276,7 +276,7 @@
   <body>
     <header class="ap-top">
       <span class="ap-brand"><img src="/assets/img/logo-rook.png" alt="" /> ChessHub</span>
-      <span class="ap-badge"><i class="fas fa-shield-halved"></i> پنل مدیریت — Team ChessHub</span>
+      <span class="ap-badge"><i class="fas fa-shield-halved"></i> پنل مدیریت</span>
       <span class="ap-spacer"></span>
       <a class="ap-home" href="/"><i class="fas fa-house"></i> سایت</a>
       <button class="ap-out" id="apLogout"><i class="fas fa-right-from-bracket"></i> خروج</button>
@@ -290,14 +290,14 @@
             <span class="ap-ico"><i class="fas fa-lock"></i></span>
             <div>
               <h3>ورود به پنل مدیریت</h3>
-              <p>فقط با حساب «Team ChessHub»</p>
+              <p>با یک حساب دارای دسترسی مدیریت</p>
             </div>
           </div>
           <div class="ap-card-body">
             <div class="ap-error" id="loginErr"></div>
             <div class="ap-field">
               <label>نام کاربری <span class="req">*</span></label>
-              <input id="loginName" type="text" autocomplete="username" placeholder="Team ChessHub" />
+              <input id="loginName" type="text" autocomplete="username" placeholder="نام کاربری مدیر" />
             </div>
             <div class="ap-field">
               <label>رمز عبور <span class="req">*</span></label>
@@ -367,13 +367,13 @@
               <span class="ap-ico"><i class="fas fa-paper-plane"></i></span>
               <div>
                 <h3>انتشار محتوای جدید</h3>
-                <p>نویسنده: <b>Team ChessHub</b></p>
+                <p>نویسنده: <b id="apAuthorName">—</b></p>
               </div>
             </div>
             <div class="ap-card-body">
               <p style="font-size:0.8rem;font-weight:700;color:#334155;margin:0 0 1rem">
-                انتشار با <b>همان فرم‌های اصلی سایت</b> انجام می‌شود — چون با حساب Team ChessHub وارد هستی،
-                هر چیزی که در این فرم‌ها منتشر کنی به‌طور خودکار با نویسندهٔ «Team ChessHub» ثبت می‌شود.
+                انتشار با <b>همان فرم‌های اصلی سایت</b> انجام می‌شود — با حساب ادمینی که وارد شده‌ای،
+                هر چیزی که در این فرم‌ها منتشر کنی به‌طور خودکار با نام همان حساب ثبت می‌شود.
               </p>
               <div class="ap-pub-links">
                 <a class="ap-pub-btn" href="/lesson-coop"><i class="fas fa-book-open"></i><b>ساخت درس آموزشی</b><small>فرم همکاری در دروس — کامل با ویرایشگر</small></a>
@@ -415,7 +415,8 @@
     <script>
       (function () {
         "use strict";
-        var ADMIN_NAME = "Team ChessHub";
+        /* 🔧 v5.5 — مدیریت نقش‌محور: هر حسابی که isAdmin=true دارد وارد می‌شود
+           (دیگر محدود به یک نام خاص نیست). ادمین ساختن: node scripts/make-admin.js "نام" */
         var state = { user: null, content: null, editing: null };
 
         var $ = function (id) { return document.getElementById(id); };
@@ -455,7 +456,7 @@
           api("/api/v1/auth/me", { headers: {} })
             .then(function (j) {
               var u = j.data && j.data.user;
-              if (u && u.name === ADMIN_NAME) { state.user = u; enterDashboard(); }
+              if (u && u.isAdmin) { state.user = u; enterDashboard(); }
             })
             .catch(function () {});
         }
@@ -468,8 +469,8 @@
           api("/api/v1/auth/login", { method: "POST", body: JSON.stringify({ identifier: name, password: pw }) })
             .then(function (j) {
               var u = j.data && j.data.user;
-              if (!u || u.name !== ADMIN_NAME) {
-                showErr("loginErr", "این صفحه فقط برای حساب «Team ChessHub» است.");
+              if (!u || !u.isAdmin) {
+                showErr("loginErr", "این حساب دسترسی مدیریت ندارد — از سرور ادمینش کن: node scripts/make-admin.js \"" + (u ? esc(u.name) : name) + "\"");
                 return;
               }
               try { if (j.token) localStorage.setItem("chesshub_session_token", j.token); } catch (e) {}
@@ -495,6 +496,8 @@
         function enterDashboard() {
           $("loginView").hidden = true;
           $("dashView").hidden = false;
+          var an = $("apAuthorName");
+          if (an && state.user) an.textContent = state.user.name;
           loadUsers();
           loadContent();
         }
@@ -523,12 +526,22 @@
                     ? '<span class="ap-pill ban">مسدود</span>'
                     : '<span class="ap-pill ok">عادی</span>';
                 var ops = "";
-                if (!u.isAdmin) {
+                var normS = function (s) { return String(s || "").trim().replace(/\s+/g, " ").toLowerCase(); };
+                var isSelf = state.user && normS(state.user.name) === normS(u.name);
+                if (isSelf) {
+                  ops = '<span class="ap-pill adm">حساب شما</span>';
+                } else if (u.isAdmin) {
+                  /* ادمین‌ها فقط قابل سلب‌اند؛ حذف/مسدودی آن‌ها سروراً بلاک است */
+                  ops =
+                    '<button class="ap-btn sm" data-op="pw" data-name="' + esc(u.name) + '"><i class="fas fa-key"></i> تغییر رمز</button>' +
+                    '<button class="ap-btn sm warn" data-op="set-admin" data-name="' + esc(u.name) + '" data-admin="0">سلب ادمین</button>';
+                } else {
                   ops =
                     '<button class="ap-btn sm ' + (u.banned ? "warn" : "danger") + '" data-op="ban" data-name="' + esc(u.name) + '">' +
                     (u.banned ? '<i class="fas fa-unlock"></i> رفع مسدودی' : '<i class="fas fa-ban"></i> مسدودی') + "</button>" +
                     '<button class="ap-btn sm danger" data-op="delete" data-name="' + esc(u.name) + '"><i class="fas fa-trash-alt"></i> حذف</button>' +
-                    '<button class="ap-btn sm" data-op="pw" data-name="' + esc(u.name) + '"><i class="fas fa-key"></i> تغییر رمز</button>';
+                    '<button class="ap-btn sm" data-op="pw" data-name="' + esc(u.name) + '"><i class="fas fa-key"></i> تغییر رمز</button>' +
+                    '<button class="ap-btn sm ok" data-op="set-admin" data-name="' + esc(u.name) + '" data-admin="1">ارتقا به ادمین</button>';
                 }
                 /* v5.4 — ستون پسورد: متنِ واقعی پسورد هر کاربر نمایش داده
                    می‌شود (با کلیک روی چشم مخفی/آشکار می‌شود). حساب‌های
@@ -549,7 +562,13 @@
                 tb.appendChild(tr);
               });
               tb.querySelectorAll("button[data-op]").forEach(function (b) {
-                b.addEventListener("click", function () { userOp(b.dataset.op, b.dataset.name); });
+                b.addEventListener("click", function () {
+                  if (b.dataset.op === "set-admin") {
+                    setUserAdmin(b.dataset.name, b.dataset.admin === "1", b);
+                    return;
+                  }
+                  userOp(b.dataset.op, b.dataset.name);
+                });
               });
               /* چشم پسورد — نمایش/مخفی‌کردن متن واقعی */
               tb.querySelectorAll(".ap-pw-eye").forEach(function (e) {
@@ -581,6 +600,18 @@
               loadUsers();
             })
             .catch(function (e) { toast(e.message); });
+        }
+
+        /* 🔧 v5.5 — ارتقا/سلب ادمین از پنل */
+        function setUserAdmin(name, makeAdmin, btn) {
+          if (!makeAdmin && !confirm('دسترسی مدیریت «' + name + '» گرفته شود؟')) return;
+          btn.disabled = true;
+          api("/api/v1/admin/users/op", { method: "POST", body: JSON.stringify({ op: "set-admin", name: name, admin: makeAdmin }) })
+            .then(function (j) {
+              toast(makeAdmin ? "«" + name + "» ادمین شد" : "دسترسی مدیریت «" + name + "» برداشته شد");
+              loadUsers();
+            })
+            .catch(function (e) { toast(e.message); btn.disabled = false; });
         }
 
         /* ---------------- محتوا ---------------- */

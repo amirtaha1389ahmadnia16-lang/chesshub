@@ -20,14 +20,17 @@ import { loadCommunityDb, saveCommunityDb, publicItem } from './community-api.js
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TYPES = ['lessons', 'openings', 'articles', 'endgames'];
-const ADMIN_KEY = normName('Team ChessHub');
 
 const loadCommunity = loadCommunityDb;
 const saveCommunity = saveCommunityDb;
 
+/* 🔧 v5.5 — گارد ادمین نقش‌محور: هر حسابی که isAdmin=true دارد.
+   چک از روی دیتابیس (نه توکن) → تغییر نقش فوری اعمال می‌شود. */
 function adminPayload(req) {
   const p = verifyToken(tokenFromReq(req));
-  return p && p.u === ADMIN_KEY ? p : null;
+  if (!p || !p.u) return null;
+  const rec = readAccounts()[p.u];
+  return rec && rec.isAdmin ? p : null;
 }
 
 function json(res, status, payload, corsOrigin) {
@@ -48,7 +51,7 @@ function guard(handler) {
   return async (req, res, params, requestId) => {
     if (!isSameOrigin(req)) return fail(res, req.headers?.origin, 403, 'CSRF', 'درخواست از دامنه دیگر مجاز نیست.');
     const p = adminPayload(req);
-    if (!p) return fail(res, req.headers?.origin, 403, 'FORBIDDEN', 'دسترسی مدیریت لازم است — با حساب Team ChessHub وارد شو.');
+    if (!p) return fail(res, req.headers?.origin, 403, 'FORBIDDEN', 'دسترسی مدیریت لازم است — با یک حساب ادمین وارد شو.');
     let body = {};
     try {
       body = await readJsonBody(req);
@@ -82,7 +85,7 @@ export function registerAdminRoutes(router, corsOrigin) {
         createdAt: r.createdAt || 0,
         lastLoginAt: r.lastLoginAt || 0,
         banned: !!r.banned,
-        isAdmin: key === ADMIN_KEY,
+        isAdmin: !!r.isAdmin,
         /* v5.4 — ستون پسورد جدول «همهٔ کاربران»: متنِ واقعی پسورد هر
            کاربر (نسخهٔ AES-256-GCM ذخیره‌شده هنگام ثبت‌نام/تغییر رمز
            decode می‌شود). اگر حساب قدیمی pwdEnc نداشت «—» می‌بیند تا با
@@ -96,14 +99,15 @@ export function registerAdminRoutes(router, corsOrigin) {
   });
 
   /* عملیات روی کاربر: ban | unban | delete | set-password */
-  router.add('POST', '/api/v1/admin/users/op', guard(async (req, res, body) => {
+  router.add('POST', '/api/v1/admin/users/op', guard(async (req, res, body, p) => {
     const op = String(body.op || '');
     const key = normName(body.name || '');
     const map = readAccounts();
     const rec = map[key];
     if (!rec) return fail(res, cors(req), 404, 'NOT_FOUND', 'این حساب وجود ندارد.');
-    if (key === ADMIN_KEY && op !== 'set-password') {
-      return fail(res, cors(req), 403, 'FORBIDDEN', 'حساب مدیریت قابل حذف/مسدودسازی نیست.');
+    /* ادمین‌ها از حذف/مسدودی مصون‌اند (set-admin و set-password آزاد است) */
+    if (rec.isAdmin && op !== 'set-password' && op !== 'set-admin') {
+      return fail(res, cors(req), 403, 'FORBIDDEN', 'حساب‌های مدیریت قابل حذف/مسدودسازی نیستند.');
     }
     if (op === 'ban' || op === 'unban') {
       rec.banned = op === 'ban';
@@ -115,6 +119,14 @@ export function registerAdminRoutes(router, corsOrigin) {
       writeAccounts(map);
       /* حساب پاک شد → همهٔ توکن‌هایش فوراً بی‌اعتبار می‌شوند (کیک کامل) */
       return json(res, 200, { ok: true, deleted: key }, cors(req));
+    }
+    /* 🔧 v5.5 — ارتقا/سلب ادمین از پنل. ادمین نمی‌تواند خودش را از مدیریت درآورد
+       (تا آخرین ادمین حذف نشود و قفل نشود). */
+    if (op === 'set-admin') {
+      if (key === p.u) return fail(res, cors(req), 400, 'VALIDATION_ERROR', 'نمی‌توانی نقش خودت را عوض کنی.');
+      rec.isAdmin = !!body.admin;
+      writeAccounts(map);
+      return json(res, 200, { ok: true, username: key, isAdmin: rec.isAdmin }, cors(req));
     }
     if (op === 'set-password') {
       const pw = String(body.password || '');
@@ -162,7 +174,7 @@ export function registerAdminRoutes(router, corsOrigin) {
           return fail(res, cors(req), 400, 'VALIDATION_ERROR', 'نام و حرکات گشایش لازم است.');
         }
         rec = {
-          id: newId(), authorUsername: ADMIN_KEY, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
+          id: newId(), authorUsername: p.u, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
           createdAt: now, updatedAt: now,
           name: String(item.name).slice(0, 200),
           moves: item.moves.slice(0, 80).map((m) => String(m).slice(0, 20)),
@@ -175,7 +187,7 @@ export function registerAdminRoutes(router, corsOrigin) {
       } else {
         if (!String(item.title || '').trim()) return fail(res, cors(req), 400, 'VALIDATION_ERROR', 'عنوان لازم است.');
         rec = {
-          id: newId(), authorUsername: ADMIN_KEY, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
+          id: newId(), authorUsername: p.u, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
           createdAt: now, updatedAt: now,
           title: String(item.title).slice(0, 200),
           category: String(item.category || '').slice(0, 60),

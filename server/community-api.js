@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verifyToken, tokenFromReq, readJsonBody, isSameOrigin, normName } from './auth.js';
+import { verifyToken, tokenFromReq, readJsonBody, isSameOrigin, normName, readAccounts } from './auth.js';
 import { sanitizeHtml } from './sanitize.js';
 import { atomicWriteJson, withFileLock } from './fs-safe.js';
 
@@ -350,8 +350,9 @@ export function registerCommunityRoutes(router, corsOrigin) {
     const id = String(body?.id || '');
     const idx = list.findIndex((l) => l.id === id);
     if (idx === -1) return fail(res, cors(req), 404, 'NOT_FOUND', 'این محتوا روی سرور نیست.');
-    /* نشست «Team ChessHub» = مدیریت — اجازهٔ ویرایش/حذف همهٔ محتواها (پنل ادمین) */
-    const isAdminSession = user.username === normName('Team ChessHub');
+    /* نشست ادمین (نقش isAdmin) — اجازهٔ ویرایش/حذف همهٔ محتواها (پنل ادمین) */
+    const adminRec = readAccounts()[user.username];
+    const isAdminSession = !!(adminRec && adminRec.isAdmin);
     if (list[idx].authorUsername !== user.username && !isAdminSession) {
       return fail(res, cors(req), 403, 'FORBIDDEN', 'فقط سازندهٔ محتوا اجازهٔ این کار را دارد.');
     }

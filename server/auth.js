@@ -42,9 +42,18 @@ const SESSION_COOKIE = 'chesshub_session';
 /* ---------------- نگهداری فایل حساب‌ها ---------------- */
 
 let accountsCache = null;
+let accountsCacheMtime = 0;
 
 function readAccounts() {
-  if (accountsCache) return accountsCache;
+  /* 🔧 v5.5 — اگر ابزار بیرونی (scripts/make-admin.js) فایل را عوض کرده،
+     دوباره بخوان؛ وگرنه کش می‌ماند و تغییرات دیده نمی‌شود. */
+  try {
+    const m = fs.statSync(ACCOUNTS_FILE).mtimeMs;
+    if (accountsCache && m === accountsCacheMtime) return accountsCache;
+    accountsCacheMtime = m;
+  } catch {
+    /* هنوز فایل نیست */
+  }
   try {
     const j = JSON.parse(fs.readFileSync(ACCOUNTS_FILE, 'utf8'));
     accountsCache =
@@ -492,9 +501,26 @@ export function publicProfile(rec) {
   if (!rec) return null;
   return {
     name: rec.name,
+    isAdmin: !!rec.isAdmin, // 🔧 v5.5 — نقش ادمین به‌جای نام هاردکد
     createdAt: rec.createdAt || 0,
     lastLoginAt: rec.lastLoginAt || 0,
   };
+}
+
+/* 🔧 v5.5 — مهاجرت: حساب موسس (Team ChessHub) خودکار ادمین می‌شود تا
+   دیپلوی‌های موجود دست نمی‌خورند. بعد از این، مدیریت با نقش isAdmin است،
+   نه با نام مشخص — هر حسابی که isAdmin=true دارد ادمین است. */
+export function migrateFounderAdmin() {
+  const map = readAccounts();
+  let changed = false;
+  for (const [key, rec] of Object.entries(map)) {
+    if (key === normName('Team ChessHub') && !rec.isAdmin) {
+      rec.isAdmin = true;
+      changed = true;
+    }
+  }
+  if (changed) writeAccounts(map);
+  return changed;
 }
 
 /* ---------------- محافظت CSRF (فقط same-origin POST) ---------------- */
