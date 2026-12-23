@@ -10,6 +10,7 @@
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -179,8 +180,19 @@ for (const [path, file] of PAGES) {
 
 /* سلامت سرور — Health Check Path در Render */
 /* مسیر سلامت قدیمی — سازگار با render.yaml و بیداربان مخزن قبلی */
+/* 🔧 v5.8 — نسخهٔ اپ‌ها از public/app-offline/app-version.json؛ با هر push به گیت‌هاب
+   و دیپلوی خودکار Render، اپ‌ها بنر «نسخهٔ جدید» می‌بینند */
+let _appVerCache = { t: 0, v: null };
+function readAppVersionFile() {
+  if (Date.now() - _appVerCache.t < 30 * 1000) return _appVerCache.v;
+  try {
+    _appVerCache.v = JSON.parse(readFileSync(new URL('./public/app-offline/app-version.json', import.meta.url), 'utf8'));
+  } catch { _appVerCache.v = null; }
+  _appVerCache.t = Date.now();
+  return _appVerCache.v;
+}
 router.add('GET', '/api/health', (req, res, params, requestId) => {
-  const payload = JSON.stringify({ ok: true, data: { status: 'healthy', uptime: Math.round(process.uptime()) }, meta: { requestId } });
+  const payload = JSON.stringify({ ok: true, data: { status: 'healthy', uptime: Math.round(process.uptime()), appUpdate: readAppVersionFile() }, meta: { requestId } });
   res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(payload), 'access-control-allow-origin': CORS_ORIGIN });
   res.end(payload);
 });
@@ -234,9 +246,13 @@ const server = createServer(async (req, res) => {
   const _writeHead = res.writeHead.bind(res);
   res.writeHead = function patchedWriteHead(statusCode, headers) {
     try {
-      if (headers && typeof headers === 'object' && headers['access-control-allow-origin'] === '*') {
+      if (headers && typeof headers === 'object' && pathnameCheck(req)) {
         const o = String(req.headers.origin || '');
-        if (isAppOrigin(o, req)) {
+        /* فال‌بک: پاسخ /api بدون ACAO → '*' (پروب‌های ساده هم CORS-pass شوند) */
+        if (!headers['access-control-allow-origin']) {
+          headers = Object.assign({}, headers, { 'access-control-allow-origin': o || '*', vary: 'Origin' });
+        }
+        if (headers['access-control-allow-origin'] === '*' && isAppOrigin(o, req)) {
           headers = Object.assign({}, headers, {
             'access-control-allow-origin': o,
             'access-control-allow-credentials': 'true',
@@ -255,7 +271,7 @@ const server = createServer(async (req, res) => {
         'access-control-allow-origin': o,
         'access-control-allow-credentials': 'true',
         'access-control-allow-methods': 'GET,POST,OPTIONS',
-        'access-control-allow-headers': 'content-type',
+        'access-control-allow-headers': 'content-type,x-session-token,x-chesshub-app,x-cookie-blocked',
         'access-control-max-age': '600',
         vary: 'Origin',
       });
