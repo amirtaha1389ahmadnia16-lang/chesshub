@@ -18,23 +18,6 @@
       "visibility": "public"
     },
     {
-      "title": "پروب تستی درس",
-      "category": "شروع بازی",
-      "level": "همه سطوح",
-      "duration": "۵ دقیقه",
-      "description": "تست پروب تشخیصی سرور",
-      "content": "<p>متن تستی برای بررسی سلامت مسیر انتشار درس‌ها — بیش از بیست کاراکتر.</p>",
-      "thumbIcon": "fas fa-book-open",
-      "color": "#2c7da0",
-      "id": "srv_mv5jhm23j88e",
-      "author": "prb26926",
-      "createdAt": 1791826927851,
-      "updatedAt": 1791826927851,
-      "authorUsername": "prb26926",
-      "authorName": "prb26926",
-      "visibility": "public"
-    },
-    {
       "title": "آموزش دفاع نیمزو هندی ♟️",
       "category": "شروع بازی",
       "level": "متوسط",
@@ -53,52 +36,6 @@
     }
   ],
   "openings": [
-    {
-      "name": "پروب تستی آلخین",
-      "moves": [
-        "e4",
-        "Nf6"
-      ],
-      "categoryCode": "other",
-      "categoryName": "سایر گشایش‌ها",
-      "thumbIcon": "fas fa-chess-queen",
-      "color": "#2c7da0",
-      "variants": [
-        {
-          "name": "اصلی",
-          "moves": [
-            "e4",
-            "Nf6",
-            "e5"
-          ],
-          "stats": {
-            "whiteWins": 10,
-            "blackWins": 5,
-            "draws": 3
-          },
-          "strengths": [
-            "سریع"
-          ],
-          "weaknesses": [],
-          "popularMoves": [],
-          "evaluation": {
-            "score": "0.0",
-            "summary": "تعادل"
-          },
-          "ideas": [],
-          "endgames": [],
-          "traps": [],
-          "sampleGames": []
-        }
-      ],
-      "id": "srv_mv5jhlofohxe",
-      "author": "prb26926",
-      "createdAt": 1791826927359,
-      "updatedAt": 1791826927359,
-      "authorUsername": "prb26926",
-      "authorName": "prb26926",
-      "visibility": "public"
-    },
     {
       "name": "دفاع آلخین",
       "moves": [
