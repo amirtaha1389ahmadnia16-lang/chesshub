@@ -16,6 +16,7 @@ import { verifyToken, tokenFromReq, readJsonBody, isSameOrigin, normName, storeP
 import { sanitizeHtml } from './sanitize.js';
 import { withFileLock, atomicWriteJson } from './fs-safe.js';
 import { readAccounts, writeAccounts } from './auth.js';
+import { syncStatus, pushChanged } from './github-sync.js'; /* 🔧 v5.6 */
 import { loadCommunityDb, saveCommunityDb, publicItem } from './community-api.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -140,6 +141,16 @@ export function registerAdminRoutes(router, corsOrigin) {
     return fail(res, cors(req), 400, 'VALIDATION_ERROR', 'عملیات معتبر نیست.');
   }));
 
+  /* 🔧 v5.6 — وضعیت و اجرای دستی سینک گیت‌هاب */
+  router.add('GET', '/api/v1/admin/sync/status', (req, res) => {
+    if (!adminPayload(req)) return fail(res, cors(req), 403, 'FORBIDDEN', 'دسترسی مدیریت لازم است.');
+    json(res, 200, { ok: true, sync: syncStatus() }, cors(req));
+  });
+  router.add('POST', '/api/v1/admin/sync/now', guard(async (req, res) => {
+    await pushChanged('manual — از پنل ادمین');
+    json(res, 200, { ok: true, sync: syncStatus() }, cors(req));
+  }));
+
   /* کل محتوای انجمنی — حتی خصوصی */
   router.add('GET', '/api/v1/admin/content', async (req, res) => {
     const p = adminPayload(req);
@@ -174,7 +185,7 @@ export function registerAdminRoutes(router, corsOrigin) {
           return fail(res, cors(req), 400, 'VALIDATION_ERROR', 'نام و حرکات گشایش لازم است.');
         }
         rec = {
-          id: newId(), authorUsername: p.u, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
+          id: newId(), authorUsername: admin.u, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
           createdAt: now, updatedAt: now,
           name: String(item.name).slice(0, 200),
           moves: item.moves.slice(0, 80).map((m) => String(m).slice(0, 20)),
@@ -187,7 +198,7 @@ export function registerAdminRoutes(router, corsOrigin) {
       } else {
         if (!String(item.title || '').trim()) return fail(res, cors(req), 400, 'VALIDATION_ERROR', 'عنوان لازم است.');
         rec = {
-          id: newId(), authorUsername: p.u, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
+          id: newId(), authorUsername: admin.u, authorName: admin.n, visibility: item.visibility === 'private' ? 'private' : 'public',
           createdAt: now, updatedAt: now,
           title: String(item.title).slice(0, 200),
           category: String(item.category || '').slice(0, 60),

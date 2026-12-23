@@ -23,6 +23,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scheduleSync } from './github-sync.js'; /* 🔧 v5.6 — push داده به گیت‌هاب */
 
 const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(SERVER_DIR, 'data');
@@ -71,6 +72,7 @@ function writeAccounts(map) {
   const tmp = `${ACCOUNTS_FILE}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify({ v: 1, accounts: map }));
   fs.renameSync(tmp, ACCOUNTS_FILE);
+  try { scheduleSync('accounts'); } catch {} /* 🔧 v5.6 */
   try {
     fs.chmodSync(ACCOUNTS_FILE, 0o600); // فقط خواندن/نوشتن مالک فرآیند
   } catch {

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { verifyToken, tokenFromReq, readJsonBody, isSameOrigin, normName, readAccounts } from './auth.js';
 import { sanitizeHtml } from './sanitize.js';
 import { atomicWriteJson, withFileLock } from './fs-safe.js';
+import { scheduleSync } from './github-sync.js'; /* 🔧 v5.6 — push داده به گیت‌هاب */
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = join(__dirname, 'data', 'community.json');
@@ -44,6 +45,7 @@ async function saveDb(db) {
   cache = db;
   // نوشتن اتمیک + صف سریال → بدون خرابی فایل و بدون race
   await withFileLock(DATA_FILE, () => atomicWriteJson(DATA_FILE, db, true));
+  try { scheduleSync('community'); } catch {} /* 🔧 v5.6 */
 }
 
 /** شناسهٔ غیرقابل‌حدس (قبلاً Math.random بود) */

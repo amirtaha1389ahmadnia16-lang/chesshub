@@ -23,6 +23,8 @@ import { registerRushRoutes } from './server/rush-api.js';
 import { RateLimiter, DEFAULT_RATE_RULES, AUTH_RATE_RULES } from './server/rate-limit.js';
 import { safeStaticPath, MAX_URL_LENGTH, ERROR_MESSAGES_FA, clientIp } from './server/security.js';
 import { verifyToken, tokenFromReq, migrateFounderAdmin } from './server/auth.js';
+/* 🔧 v5.6 — سینک دادهٔ زنده به گیت‌هاب (پایداری روی Render) */
+import { initGithubSync } from './server/github-sync.js';
 import { serveFile } from './server/static.js';
 
 // ♛ ماژول بازی آنلاین — WebSocket خالص از مخزن (۲.۲۰): اتصال به همین سرور
@@ -294,6 +296,8 @@ onlineServer.attach(server, { verifyToken, tokenFromReq, clientIp });
 server.listen(PORT, HOST, () => {
 /* 🔧 v5.5 — موسس ادمین می‌شود (یک‌بار) */
 try { migrateFounderAdmin(); } catch {}
+/* 🔧 v5.6 — Restore از گیت‌هاب + Push خودکار تغییرات */
+try { initGithubSync(); } catch (e) { console.error('[sync] init failed:', e && e.message); }
   const addr = server.address();
   console.log(`ChessHub 2.0 (نسخه اول) — http://localhost:${addr.port}`);
 });

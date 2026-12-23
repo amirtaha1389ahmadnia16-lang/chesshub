@@ -23,3 +23,21 @@
 - «محتوا» جمع‌وجور در موبایل
 - ستون پسورد واقعی کاربران در پنل ادمین (با چشم مخفی/آشکار)
 - render.yaml + بیداربان + .gitignore از مخزن اصلی
+
+────────────────────────────────────────
+🔧 v5.6 — تنظیم سینک دادهٔ سرور به گیت‌هاب (یک‌بار):
+
+۱) توکن بساز: GitHub → Settings → Developer settings →
+   Personal access tokens (fine-grained) → Generate
+   • Repository access: Only select repositories → chesshub
+   • Permissions → Repository permissions → Contents: Read and write
+۲) در Render → سرویس chesshub → Environment → دو متغیر اضافه کن:
+   GITHUB_TOKEN = <توکن بالا>
+   GITHUB_REPO  = amirtaha1389ahmadnia16-lang/chesshub
+۳) Save — از دیپلوی بعد، هر تغییری در دادهٔ سرور (بازی‌ها، محتواها،
+   حساب‌ها) خودکار به مخزن commit می‌شود و موقع بوت هم از مخزن برمی‌گردد.
+   وضعیت را می‌توانی در پنل ادمین ببینی (sync/status) و push دستی بزنی.
+
+نکته امنیتی: توکن را هرگز داخل کد یا README عمومی نگذار — فقط env.
+اگر مخزن عمومی است و می‌خواهی accounts.json به گیت نرود:
+   GITHUB_SYNC_ACCOUNTS = 0
