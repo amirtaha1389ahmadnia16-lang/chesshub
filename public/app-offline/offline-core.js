@@ -20,7 +20,7 @@
   var REMOTE_HOST = REMOTE.replace(/^https?:\/\//, '');
   /* پرچم اپ — صفحه‌ها با window.CH_APP رفتار اپ را می‌شناسند (بدون پاپ‌آپ و…) */
   try { window.CH_APP = true; window.CH_REMOTE = REMOTE; } catch (e) {}
-  var APP_VER = '5.9';
+  var APP_VER = '6.0';
   var APP_HEADER = { 'x-chesshub-app': 'chesshub-app-' + APP_VER };
 
   /* ---------- ابزارهای کوچک ---------- */
@@ -413,10 +413,10 @@
       var clean = href.split('?')[0].split('#')[0];
       if (clean.indexOf('.') !== -1 || clean === '/') return; // فایل یا ریشه
       ev.preventDefault();
-      /* مسیر زیبای درس (/lesson/<id>) → صفحهٔ درس با پارامتر — در سرور استاتیک فایل نداریم */
+      /* مسیر زیبای درس (/lesson/<id>) → الگوی جدید هش‌دار مثل مقالات و گشایش‌ها */
       var m = clean.match(/^\/lesson\/([^/]+)$/);
       if (m) {
-        location.href = '/lesson.html?lesson=' + encodeURIComponent(m[1]) + href.slice(clean.length);
+        location.href = '/lessons.html#l=' + encodeURIComponent(m[1]);
         return;
       }
       /* صفحهٔ دانلود اپ‌ها — در اپ با نام فایل واقعی باز می‌شود */

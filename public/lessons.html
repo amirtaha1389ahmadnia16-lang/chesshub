@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
-  <script src="/app-offline/offline-core.js?v=59"></script> <!-- هستهٔ آفلاین اپ -->
+  <script src="/app-offline/offline-core.js?v=60"></script> <!-- هستهٔ آفلاین اپ -->
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -22,6 +22,27 @@
     <link rel="stylesheet" href="css/lessons.css?v=24.0" />
     <link rel="stylesheet" href="/css/site.css?v=26.3" />
     <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+    <style>
+      /* ─── اورلی مشاهدهٔ درس — هم‌الگوی ریدر مقالات ─── */
+      .lsn-reader { position: fixed; inset: 0; z-index: 2100; background: #f4f6fa; display: none; flex-direction: column; }
+      .lsn-reader.open { display: flex; }
+      .lsn-reader-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        padding: 0.8rem clamp(1rem, 3vw, 1.8rem); background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px); border-bottom: 1px solid var(--gray-border, #e2e8f0);
+      }
+      .lsn-reader-head h2 { margin: 0; font-size: 1rem; font-weight: 900; color: var(--primary-dark, #1a202c); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lsn-reader-head .reader-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+      .lsn-reader-head .reader-actions button {
+        border: 1px solid var(--gray-border, #e2e8f0); background: #fff; color: var(--primary-dark, #1a202c);
+        font-family: "Vazir", sans-serif; font-size: 0.74rem; font-weight: 800; padding: 0.4rem 0.95rem;
+        border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
+      }
+      .lsn-reader-body { flex: 1; overflow-y: auto; padding: clamp(1rem, 3vw, 2rem); -webkit-overflow-scrolling: touch; }
+      .lsn-reader-inner { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid var(--gray-border, #e2e8f0); border-radius: 16px; padding: clamp(1.1rem, 3vw, 2rem); }
+      .lsn-reader-inner .lesson-viewer { max-width: none; margin: 0; box-shadow: none; border: 0; padding: 0; background: transparent; }
+    </style>
+
   </head>
   <body>
     <!-- هدر هم‌جای خودش مثل بقیهٔ صفحات — بیرون کانتینر محتوا -->
@@ -57,7 +78,33 @@
         <small>در حال آوردن درس‌های بعدی…</small>
       </div>
 
-      <div id="footer-placeholder"></div>
+
+    <!-- ═══ اورلی مشاهدهٔ درس — لینک هش‌دار #l=<id> مثل مقالات و گشایش‌ها ═══ -->
+    <div class="lsn-reader" id="lessonReader">
+      <div class="lsn-reader-head">
+        <h2 id="lrvHeadTitle">مشاهدهٔ درس</h2>
+        <div class="reader-actions">
+          <button id="lrvClose"><i class="fas fa-xmark"></i> بستن</button>
+        </div>
+      </div>
+      <div class="lsn-reader-body">
+        <div class="lsn-reader-inner">
+          <article class="lesson-viewer" id="lrvViewer">
+            <span class="tag" id="lrvTag">—</span>
+            <h1 id="lrvTitle">—</h1>
+            <div class="viewer-meta">
+              <span class="vm-author"><i class="fas fa-user-edit"></i> نویسنده: <b id="lrvAuthor">—</b></span>
+              <span><i class="fas fa-signal"></i> سطح: <span id="lrvLevel">—</span></span>
+              <span><i class="far fa-clock"></i> <span id="lrvDuration">—</span></span>
+              <span id="lrvVisibility" hidden><i class="fas fa-eye-slash"></i> خصوصی</span>
+            </div>
+            <div class="lesson-body" id="lrvBody"></div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div id="footer-placeholder"></div>
     </div>
 
     <script src="/js/site.js?v=26"></script>

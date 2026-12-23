@@ -347,11 +347,8 @@
         deleteLesson(lesson);
         return;
       }
-      // مشاهدهٔ درس در صفحهٔ مستقل — بدون بارگیری همهٔ درس‌ها
-      // در اپ (اندروید/ویندوز) window.open پاپ‌آپ بلاک می‌شود → ناوبری مستقیم
-      const lessonUrl = "/lesson/" + encodeURIComponent(lesson.id);
-      if (window.CH_APP) window.location.href = lessonUrl;
-      else window.open(lessonUrl, "_blank");
+      // 🔗 مشاهدهٔ درون‌صفحه‌ای با لینک هش‌دار — هم‌الگو با مقالات (#a=) و گشایش‌ها (#o=)
+      openLessonReader(lesson);
     });
 
     return card;
@@ -401,6 +398,77 @@
     el._t = setTimeout(function () { el.classList.remove("show"); }, 2800);
   }
 
+  // ---------- 🔗 اورلی مشاهدهٔ درس + لینک هش‌دار (#l=<id>) ----------
+  const reader = document.getElementById("lessonReader");
+  let currentLesson = null;
+  let restoringHash = false;
+
+  function openLessonReader(lesson) {
+    if (!reader || !lesson) return;
+    currentLesson = lesson;
+    const tag = document.getElementById("lrvTag");
+    tag.textContent = lesson.category || "درس";
+    tag.style.background = lesson.color || "#2c7da0";
+    document.getElementById("lrvTitle").textContent = lesson.title || "بدون عنوان";
+    document.getElementById("lrvAuthor").textContent = lesson.author || TEAM_AUTHOR;
+    document.getElementById("lrvLevel").textContent = lesson.level || "—";
+    document.getElementById("lrvDuration").textContent = lesson.duration || "—";
+    document.getElementById("lrvVisibility").hidden = lesson.visibility !== "private";
+    // محتوای درس HTML غنی است و عمداً بدون فرار رندر می‌شود
+    document.getElementById("lrvBody").innerHTML = lesson.content || "";
+    document.getElementById("lrvHeadTitle").textContent = lesson.title || "مشاهدهٔ درس";
+    reader.classList.add("open");
+    document.body.style.overflow = "hidden";
+    const body = reader.querySelector(".lsn-reader-body");
+    if (body) body.scrollTop = 0;
+    /* 🔗 لینک جدا برای هر درس — #l=<id>؛ دکمهٔ Back مرورگر اورلی را می‌بندد */
+    if (!restoringHash) {
+      try { history.pushState({ ls: 1 }, "", "#l=" + encodeURIComponent(lesson.id)); } catch (e) {}
+    }
+  }
+
+  function closeLessonReader() {
+    if (!reader) return;
+    reader.classList.remove("open");
+    document.body.style.overflow = "";
+    currentLesson = null;
+    if (!restoringHash && (location.hash || "").indexOf("#l=") === 0) {
+      try { history.pushState(null, "", location.pathname + location.search); } catch (e) {}
+    }
+  }
+
+  function findLessonById(id) {
+    return (allLessons || []).find(
+      (l) => String(l.id) === id || String(l.serverId || "") === id
+    ) || null;
+  }
+
+  /* 🔗 باز کردن مستقیم لینک درس (#l=<id>) — مثل applyDeepLink گشایش‌ها */
+  function applyDeepLink() {
+    const m = (location.hash || "").match(/^#l=([^&]+)$/);
+    if (!m) return false;
+    const lesson = findLessonById(decodeURIComponent(m[1]));
+    if (!lesson) return false;
+    restoringHash = true;
+    openLessonReader(lesson);
+    restoringHash = false;
+    return true;
+  }
+
+  if (reader) {
+    document.getElementById("lrvClose").addEventListener("click", closeLessonReader);
+    /* 🔙 دکمهٔ Back مرورگر — هم‌رفتار با دکمهٔ بستن */
+    window.addEventListener("popstate", function () {
+      const open = reader.classList.contains("open");
+      const m = (location.hash || "").match(/^#l=([^&]+)$/);
+      if (!open) { applyDeepLink(); return; }
+      if (!m) closeLessonReader();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && reader.classList.contains("open")) closeLessonReader();
+    });
+  }
+
   // ---------- رویدادها ----------
   filterWrap.addEventListener("click", function (e) {
     const chip = e.target.closest(".chip");
@@ -431,11 +499,13 @@
   // ---------- شروع ----------
   loadAll();
   renderGrid(true);
-  refreshCommunity();
+  refreshCommunity().then(function () { setTimeout(applyDeepLink, 80); });
 
-  // پیوند قدیمی /lessons?lesson=<id> → صفحهٔ مستقل درس
+  // پیوند قدیمی /lessons?lesson=<id> → لینک جدید هش‌دار
   try {
     const q = new URLSearchParams(location.search).get("lesson");
-    if (q) window.location.replace("/lesson/" + encodeURIComponent(q));
+    if (q) history.replaceState(null, "", "#l=" + encodeURIComponent(q));
   } catch (e) {}
+  /* 🔗 باز کردن مستقیم لینک درس — با تأخیر کوتاه تا فهرست آماده شود */
+  setTimeout(applyDeepLink, 60);
 })();

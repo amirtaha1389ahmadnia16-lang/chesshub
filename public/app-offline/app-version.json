@@ -1,5 +1,5 @@
 {
-  "version": "5.9",
-  "notes": "فیکس باز شدن درس‌ها در اپ + صفحهٔ دانلود /app",
+  "version": "6.0",
+  "notes": "لینک‌دهی دروس مثل مقالات و گشایش‌ها (#l=<id>)",
   "downloadUrl": "https://chesshub-online.onrender.com/app"
 }

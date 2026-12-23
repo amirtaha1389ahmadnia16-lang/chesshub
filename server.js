@@ -102,8 +102,11 @@ function setSecurityHeaders(req, res) {
 
 const router = new Router();
 // مشاهدهٔ یک درس در صفحهٔ مستقل — /lesson/<id>
-router.add('GET', '/lesson/:id', async (req, res) => {
-  await serveStaticFile(req, res, 'lesson', join(PUBLIC_DIR, 'lesson.html'));
+/* 🔗 v6.0 — لینک درس‌ها یکدست با مقالات/گشایش‌ها: هش روی صفحهٔ دروس */
+router.add('GET', '/lesson/:id', async (req, res, params) => {
+  const id = encodeURIComponent(String((params && params.id) || ''));
+  res.writeHead(302, { location: `/lessons.html#l=${id}` });
+  res.end();
 });
 registerAuthRoutes(router, CORS_ORIGIN);
 registerReviewRoutes(router, CORS_ORIGIN);
