@@ -348,7 +348,10 @@
         return;
       }
       // مشاهدهٔ درس در صفحهٔ مستقل — بدون بارگیری همهٔ درس‌ها
-      window.open("/lesson/" + encodeURIComponent(lesson.id), "_blank");
+      // در اپ (اندروید/ویندوز) window.open پاپ‌آپ بلاک می‌شود → ناوبری مستقیم
+      const lessonUrl = "/lesson/" + encodeURIComponent(lesson.id);
+      if (window.CH_APP) window.location.href = lessonUrl;
+      else window.open(lessonUrl, "_blank");
     });
 
     return card;

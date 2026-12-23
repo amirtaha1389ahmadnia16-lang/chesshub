@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+  <script src="/app-offline/offline-core.js?v=59"></script> <!-- هستهٔ آفلاین اپ -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="دانلود اپلیکیشن رسمی ChessHub برای اندروید و ویندوز — کل سایت آفلاین، موتور Stockfish داخلی، آپدیت خودکار" />
+    <title>دانلود اپلیکیشن ChessHub | اندروید و ویندوز</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChessHub" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="دانلود اپلیکیشن ChessHub" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/img/favicon.ico" />
+    <link rel="stylesheet" href="css/theme.css?v=14.2" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+    <link href="/assets/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=16.0" />
+    <link rel="stylesheet" href="/css/site.css?v=26.3" />
+    <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
+    <style>
+      /* ─── صفحهٔ دانلود اپ‌ها ─── */
+      .dla-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin: 2.2rem 0 1.4rem; }
+      .dla-hero img { width: 74px; height: 74px; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+      .dla-hero h1 { margin: 0 0 .35rem; font-size: clamp(1.5rem, 4.5vw, 2.3rem); }
+      .dla-hero p { margin: 0; color: var(--text-dim, #64748b); font-size: 1.02rem; line-height: 1.9; }
+      .dla-badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+      .dla-badge { font-size: .78rem; padding: .28rem .8rem; border-radius: 999px; background: rgba(44,125,160,.12); color: var(--brand, #2c7da0); font-weight: 600; }
+      .dla-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; margin: 1.6rem 0 2.4rem; }
+      .dla-card { border: 1px solid rgba(125,140,160,.25); border-radius: 18px; padding: 1.5rem 1.4rem; background: var(--card-bg, #fff); display: flex; flex-direction: column; gap: .9rem; position: relative; overflow: hidden; }
+      .dla-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--dla-accent, #2c7da0), transparent); }
+      .dla-card.android { --dla-accent: #3ddc84; }
+      .dla-card.windows { --dla-accent: #2c7da0; }
+      .dla-card-head { display: flex; align-items: center; gap: .9rem; }
+      .dla-card-head i { font-size: 2.2rem; color: var(--dla-accent); }
+      .dla-card-head h2 { margin: 0; font-size: 1.2rem; }
+      .dla-card-head small { display: block; color: var(--text-dim, #64748b); font-size: .82rem; margin-top: .2rem; }
+      .dla-specs { list-style: none; margin: 0; padding: 0; font-size: .9rem; color: var(--text-dim, #64748b); line-height: 2.1; }
+      .dla-specs i { width: 1.3rem; text-align: center; color: var(--dla-accent); }
+      .dla-btn { display: block; text-align: center; padding: .85rem 1rem; border-radius: 12px; font-weight: 700; color: #fff !important; background: var(--dla-accent); box-shadow: 0 4px 14px rgba(0,0,0,.18); transition: transform .15s ease; }
+      .dla-btn:hover { transform: translateY(-2px); }
+      .dla-btn small { display: block; font-weight: 400; opacity: .85; font-size: .75rem; margin-top: .2rem; }
+      .dla-section { margin: 2.6rem 0; }
+      .dla-section > h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.25rem; margin: 0 0 1rem; }
+      .dla-section > h2 i { color: var(--brand, #2c7da0); }
+      .dla-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+      .dla-feat { border: 1px solid rgba(125,140,160,.2); border-radius: 14px; padding: 1.1rem 1.2rem; background: var(--card-bg, #fff); }
+      .dla-feat i { font-size: 1.4rem; color: var(--brand, #2c7da0); margin-bottom: .5rem; display: inline-block; }
+      .dla-feat h3 { margin: .2rem 0 .4rem; font-size: 1rem; }
+      .dla-feat p { margin: 0; font-size: .88rem; color: var(--text-dim, #64748b); line-height: 1.9; }
+      .dla-table-wrap { overflow-x: auto; border: 1px solid rgba(125,140,160,.25); border-radius: 14px; }
+      .dla-table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 520px; }
+      .dla-table th, .dla-table td { padding: .7rem .95rem; text-align: right; border-bottom: 1px solid rgba(125,140,160,.15); }
+      .dla-table th { background: rgba(44,125,160,.08); font-weight: 700; }
+      .dla-table tr:last-child td { border-bottom: 0; }
+      .dla-yes { color: #16a34a; font-weight: 700; } .dla-no { color: #dc2626; font-weight: 700; }
+      .dla-steps { counter-reset: dla; display: flex; flex-direction: column; gap: .8rem; max-width: 720px; }
+      .dla-step { display: flex; gap: 1rem; align-items: flex-start; border: 1px solid rgba(125,140,160,.2); border-radius: 14px; padding: 1rem 1.1rem; background: var(--card-bg, #fff); }
+      .dla-step::before { counter-increment: dla; content: counter(dla); flex: 0 0 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; background: var(--brand, #2c7da0); color: #fff; font-weight: 800; }
+      .dla-step b { display: block; margin-bottom: .25rem; }
+      .dla-step p { margin: 0; font-size: .9rem; color: var(--text-dim, #64748b); line-height: 1.9; }
+      .dla-faq { display: flex; flex-direction: column; gap: .8rem; max-width: 780px; }
+      .dla-faq details { border: 1px solid rgba(125,140,160,.22); border-radius: 12px; padding: .9rem 1.1rem; background: var(--card-bg, #fff); }
+      .dla-faq summary { cursor: pointer; font-weight: 700; }
+      .dla-faq details p { margin: .6rem 0 0; font-size: .92rem; color: var(--text-dim, #64748b); line-height: 2; }
+      .dla-note { display: flex; gap: .8rem; align-items: flex-start; background: rgba(181,101,29,.1); border: 1px solid rgba(181,101,29,.35); border-radius: 14px; padding: 1rem 1.2rem; font-size: .92rem; line-height: 2; margin-top: 1.2rem; }
+      .dla-note i { color: #b5651d; margin-top: .35rem; }
+      @media (max-width: 640px) {
+        .dla-hero img { width: 58px; height: 58px; border-radius: 14px; }
+        .dla-card { padding: 1.15rem 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="header-placeholder"></div>
+
+      <!-- ═══ قهرمان صفحه ═══ -->
+      <section class="dla-hero">
+        <img src="/assets/img/logo-rook.png" alt="لوگوی ChessHub" />
+        <div>
+          <h1>اپلیکیشن رسمی ChessHub</h1>
+          <p>
+            کل سایت داخل یک اپ — درس‌ها، گشایش‌ها، آخربازی‌ها، پازل‌ها و بانک بازی‌های استادان
+            <b>بدون اینترنت</b> کار می‌کنند؛ فقط ورود، بازی آنلاین و به‌روزرسانی به شبکه نیاز دارد.
+          </p>
+          <div class="dla-badges">
+            <span class="dla-badge"><i class="fas fa-wifi-slash"></i> آفلاین‌اول</span>
+            <span class="dla-badge"><i class="fas fa-robot"></i> Stockfish داخلی</span>
+            <span class="dla-badge"><i class="fas fa-sync"></i> آپدیت خودکار از گیت‌هاب</span>
+            <span class="dla-badge"><i class="fas fa-shield-halved"></i> امضای اختصاصی</span>
+            <span class="dla-badge"><i class="fas fa-globe"></i> کاملاً فارسی</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ کارت‌های دانلود ═══ -->
+      <section class="dla-cards">
+        <div class="dla-card android">
+          <div class="dla-card-head">
+            <i class="fab fa-android"></i>
+            <div>
+              <h2>نسخهٔ اندروید</h2>
+              <small>ChessHub.apk — نسخهٔ 5.9</small>
+            </div>
+          </div>
+          <ul class="dla-specs">
+            <li><i class="fas fa-weight-hanging"></i> حجم: حدود ۵۴ مگابایت</li>
+            <li><i class="fas fa-mobile-screen"></i> اندروید ۷ (Nougat) به بالا</li>
+            <li><i class="fas fa-microchip"></i> معماری‌ها: arm64 و armeabi</li>
+            <li><i class="fas fa-download"></i> نصب مستقیم — بدون نیاز به گوگل‌پلی</li>
+          </ul>
+          <a class="dla-btn" id="dlAndroid" href="/downloads/ChessHub-Android-v5.9.zip" download>
+            <i class="fas fa-download"></i> دانلود نسخهٔ اندروید
+            <small>ChessHub-Android-v5.9.zip</small>
+          </a>
+        </div>
+
+        <div class="dla-card windows">
+          <div class="dla-card-head">
+            <i class="fab fa-windows"></i>
+            <div>
+              <h2>نسخهٔ ویندوز</h2>
+              <small>ChessHub.exe + resources.neu — نسخهٔ 5.9</small>
+            </div>
+          </div>
+          <ul class="dla-specs">
+            <li><i class="fas fa-weight-hanging"></i> حجم: حدود ۵۵ مگابایت</li>
+            <li><i class="fas fa-display"></i> ویندوز ۱۰ و ۱۱ (۶۴ بیت)</li>
+            <li><i class="fas fa-folder-open"></i> بدون نصب — پوشه را باز کنید و اجرا کنید</li>
+            <li><i class="fas fa-plug"></i> بدون وابستگی — دو فایل کنار هم کافی است</li>
+          </ul>
+          <a class="dla-btn" id="dlWindows" href="/downloads/ChessHub-Windows-v5.9.zip" download>
+            <i class="fas fa-download"></i> دانلود نسخهٔ ویندوز
+            <small>ChessHub-Windows-v5.9.zip</small>
+          </a>
+        </div>
+      </section>
+
+      <!-- ═══ اپ چیکار می‌کند ═══ -->
+      <section class="dla-section">
+        <h2><i class="fas fa-gem"></i> اپ ChessHub چه چیزهایی دارد؟</h2>
+        <div class="dla-grid">
+          <div class="dla-feat">
+            <i class="fas fa-book-open-reader"></i>
+            <h3>کل آموزش‌ها، همیشه همراه</h3>
+            <p>درس‌های پایه و آموزشیِ سایت، مقالات و درس‌هایی که خودت ساخته‌ای داخل اپ ذخیره می‌شوند؛ در هواپیما، مترو یا جایی با اینترنت ضعیف هم درس می‌خوانی.</p>
+          </div>
+          <div class="dla-feat">
+            <i class="fas fa-chess-knight"></i>
+            <h3>گشایش‌نما و بانک PGN استادان</h3>
+            <p>۳۱ فایل PGN بازی‌های استادبزرگ داخل اپ است؛ با گشایش‌نمای تعاملی هر گشایش را حرکت‌به‌حرکت ببین و دانلود کن.</p>
+          </div>
+          <div class="dla-feat">
+            <i class="fas fa-brain"></i>
+            <h3>موتور Stockfish بدون سرور</h3>
+            <p>تحلیل موقعیت، بازی با ربات و بررسی خطاها با موتور WASM داخل خود اپ اجرا می‌شود — نه رفرشی به بیرون، نه تاخیر شبکه.</p>
+          </div>
+          <div class="dla-feat">
+            <i class="fas fa-puzzle-piece"></i>
+            <h3>پازل روز و آخربازی‌ها</h3>
+            <p>پازل‌ها و تمرین‌های آخربازی از حافظهٔ اپ لود می‌شوند؛ پیشرفتت هم در اپ می‌ماند و با ورود به حساب همگام می‌شود.</p>
+          </div>
+          <div class="dla-feat">
+            <i class="fas fa-feather-pointed"></i>
+            <h3>ساخت محتوا، حتی آفلاین</h3>
+            <p>درس یا مقالهٔ تازه را وقتی اینترنت نداری بساز؛ اپ ذخیره می‌کند و همین که وصل شدی، خودکار برای همه ارسال می‌شود.</p>
+          </div>
+          <div class="dla-feat">
+            <i class="fas fa-gauge-high"></i>
+            <h3>سبک و کم‌مصرف</h3>
+            <p>بدون فریم‌ورک سنگین؛ پوستهٔ نیتیو با WebView بهینه. حجم کمتر از ۵۵ مگ، شروع سریع و مصرف باتری تقریباً صفر در حالت مطالعه.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ جدول مقایسه ═══ -->
+      <section class="dla-section">
+        <h2><i class="fas fa-scale-balanced"></i> اپ یا سایت؟ کدام برای من؟</h2>
+        <div class="dla-table-wrap">
+          <table class="dla-table">
+            <thead>
+              <tr><th>قابلیت</th><th>اپلیکیشن (اندروید/ویندوز)</th><th>سایت در مرورگر</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>مطالعهٔ درس‌ها و مقالات</td><td class="dla-yes">حتی بدون اینترنت</td><td class="dla-no">نیاز به اتصال</td></tr>
+              <tr><td>بانک PGN استادان</td><td class="dla-yes">داخل اپ جاسازی‌شده</td><td class="dla-yes">آنلاین</td></tr>
+              <tr><td>تحلیل با Stockfish</td><td class="dla-yes">روی خود دستگاه</td><td class="dla-yes">روی خود دستگاه</td></tr>
+              <tr><td>ساخت درس/مقاله</td><td class="dla-yes">آفلاین + ارسال خودکار</td><td class="dla-no">فقط آنلاین</td></tr>
+              <tr><td>ورود به حساب و بازی آنلاین</td><td class="dla-yes">با اینترنت</td><td class="dla-yes">با اینترنت</td></tr>
+              <tr><td>آپدیت خودکار نسخه</td><td class="dla-yes">بنر دانلود نسخهٔ تازه</td><td class="dla-yes">همیشه آخرین نسخه</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═══ راهنمای نصب ═══ -->
+      <section class="dla-section">
+        <h2><i class="fab fa-android"></i> نصب نسخهٔ اندروید</h2>
+        <div class="dla-steps">
+          <div class="dla-step"><div><b>زیپ را دانلود و باز کن</b><p>فایل ChessHub-Android-v5.9.zip را دانلود کن و با هر فایل‌منیجری از حالت فشرده خارج کن.</p></div></div>
+          <div class="dla-step"><div><b>روی ChessHub.apk بزن</b><p>اندروید می‌پرسد «اجازهٔ نصب از این منبع» — اجازه بده. این هشدار چون اپ بیرون از گوگل‌پلی نصب می‌شود طبیعی است.</p></div></div>
+          <div class="dla-step"><div><b>Play Protect → Install anyway</b><p>اسکن گوگل اپ را نمی‌شناسد چون با کلید اختصاصی خود سایت امضا شده؛ روی «نصب به هر حال» بزن. فایل پیش از انتشار با آنتی‌ویروس ClamAV اسکن شده است.</p></div></div>
+          <div class="dla-step"><div><b>آیکون رخ را باز کن</b><p>اپ با آیکون لوگوی رسمی ChessHub نصب می‌شود. اولین باز شدن چند ثانیه بیشتر طول می‌کشد — درس‌ها را می‌چیند.</p></div></div>
+        </div>
+        <h2 style="margin-top:2.2rem"><i class="fab fa-windows"></i> اجرای نسخهٔ ویندوز</h2>
+        <div class="dla-steps">
+          <div class="dla-step"><div><b>زیپ را Extract کن</b><p>با WinRAR یا خود ویندوز از حالت فشرده خارج کن؛ دو فایل ChessHub.exe و resources.neu باید کنار هم بمانند.</p></div></div>
+          <div class="dla-step"><div><b>پوشه را جای مطمئن بگذار</b><p>مثلاً C:\ChessHub — از پوشهٔ Downloads اجرا نکن تا ویندوز اجازهٔ نوشتن تنظیمات را داشته باشد.</p></div></div>
+          <div class="dla-step"><div><b>ChessHub.exe را اجرا کن</b><p>بدون نصب و بدون admin. اگر SmartScreen هشدار داد، «More info → Run anyway» — امضای دیجیتال مایکروسافت نداریم ولی فایل تمیز است.</p></div></div>
+        </div>
+        <div class="dla-note">
+          <i class="fas fa-triangle-exclamation"></i>
+          <div><b>دو فایل ویندوز جدانشدنی‌اند:</b> اگر resources.neu را جابه‌جا کنی، برنامه با پیام «صفحه پیدا نشد» بالا می‌آید. همیشه هر دو فایل را در یک پوشه نگه دار.</div>
+        </div>
+      </section>
+
+      <!-- ═══ آپدیت خودکار ═══ -->
+      <section class="dla-section">
+        <h2><i class="fas fa-rotate"></i> آپدیت خودکار چطور کار می‌کند؟</h2>
+        <div class="dla-faq">
+          <details open>
+            <summary>هر وقت نسخهٔ جدید منتشر شود چه می‌بینم؟</summary>
+            <p>اپ با اولین باز شدنِ آنلاین از سرور نسخهٔ تازه را چک می‌کند. اگر نسخه‌ای بالاتر از نسخهٔ نصب‌شدهٔ تو منتشر شده باشد، بنر نارنجی «نسخهٔ جدید آماده است» بالای صفحه می‌آید؛ لمسش کن تا همین صفحه باز شود و فایل جدید را بگیری. با دکمهٔ × هم می‌توانی تا باز شدن بعدی ببندیش.</p>
+          </details>
+          <details>
+            <summary>محتوای جدید (درس‌ها و مقالات دیگران) چطور می‌آید؟</summary>
+            <p>نیازی به آپدیت اپ نیست! وقتی اینترنت وصل است و وارد بخش دروس یا مقالات شوی، محتوای تازه در پس‌زمینه کش می‌شود و از آن به بعد بدون اینترنت هم هست. چیزهایی که خودت آفلاین ساخته‌ای هم با اولین اتصال خودکار برای همه ارسال می‌شود.</p>
+          </details>
+          <details>
+            <summary>چطور مطمئن شوم فایل امن است؟</summary>
+            <p>هر نسخه پیش از انتشار با آنتی‌ویروس ClamAV (دیتابیس به‌روز) اسکن می‌شود و APK با کلید اختصاصی سایت امضا دارد. اپ فقط به دامنهٔ chesshub-online.onrender.com وصل می‌شود و هدرهای CSRF سرور، هر درخواست خارج از اپ‌های رسمی را رد می‌کند.</p>
+          </details>
+          <details>
+            <summary>روی چند دستگاه می‌توانم نصب کنم؟</summary>
+            <p>بله — هم اندروید هم ویندوز، روی هر چند دستگاه که بخواهی. اکانتت همه‌جا یکی است و محتوای ساخته‌شدهٔ تو با ورود به حساب دیده می‌شود.</p>
+          </details>
+        </div>
+      </section>
+
+      <div id="footer-placeholder"></div>
+    </div>
+
+    <script src="/js/site.js?v=26"></script>
+    <script src="js/script.js?v=18.6"></script>
+    <script>
+      // در اپ‌ها لینک دانلود به سرور واقعی مطلق شود (اپ نسخهٔ محلی را ندارد)
+      (function () {
+        if (!window.CH_APP || !window.CH_REMOTE) return;
+        ['dlAndroid', 'dlWindows'].forEach(function (id) {
+          var a = document.getElementById(id);
+          if (!a) return;
+          var href = a.getAttribute('href') || '';
+          a.setAttribute('href', window.CH_REMOTE + href);
+          a.removeAttribute('download');
+        });
+      })();
+    </script>
+  </body>
+</html>

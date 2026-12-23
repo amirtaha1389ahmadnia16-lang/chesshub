@@ -58,6 +58,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.zip': 'application/zip',
   '.gif': 'image/gif',
   '.pgn': 'application/x-chess-pgn',
   '.woff2': 'font/woff2',
@@ -166,6 +167,7 @@ const PAGES = [
   ['/games-database', 'games-database.html'],
   ['/articles', 'articles.html'],
   ['/downloads', 'downloads.html'],
+  ['/app', 'download-apps.html'], // صفحهٔ دانلود اپ‌های موبایل/ویندوز
   ['/settings', 'settings.html'],
   ['/my-content', 'my-content.html'],
   ['/security', 'security.html'],

@@ -8,7 +8,16 @@
   "use strict";
 
   const TEAM_AUTHOR = "تیم ChessHub";
-  const id = decodeURIComponent(location.pathname.split("/").pop() || "").trim();
+  // شناسهٔ درس: اول پارامتر نشانی (?lesson= یا ?id=) وگرنه مسیر زیبا (/lesson/<id>)
+  const id = (() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      const fromQuery = (q.get("lesson") || q.get("id") || "").trim();
+      if (fromQuery) return decodeURIComponent(fromQuery);
+    } catch (e) {}
+    const seg = decodeURIComponent(location.pathname.split("/").pop() || "").trim();
+    return seg.replace(/\.html$/i, ""); // پشتیبانی از lesson.html بدون پارامتر
+  })();
 
   function esc(v) {
     return String(v == null ? "" : v)

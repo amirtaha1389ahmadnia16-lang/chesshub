@@ -1253,7 +1253,7 @@
     if (anBtn) anBtn.addEventListener("click", function () {
       try { localStorage.setItem("chesshub_analyze_pgn", buildPgn()); } catch (e) {}
       const url = "analysis.html?autopgn=1";
-      if (R.pageMode) window.location.href = url;
+      if (R.pageMode || window.CH_APP) window.location.href = url;
       else window.open(url, "_blank");
       toast("بازی به بخش آنالیز منتقل شد");
     });
