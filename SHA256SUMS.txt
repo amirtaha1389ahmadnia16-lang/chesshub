@@ -1,0 +1,5 @@
+# ChessHub — کد چک‌سام نسخهٔ 6.0
+# تأیید در ویندوز: certutil -hashfile "نام‌فایل" SHA256
+# در لینوکس/مک: sha256sum نام‌فایل  |  shasum -a 256 نام‌فایل
+458e3c95eb25ddcdfc96d48faf3afd39796e50eece04070025a4d92e679e893f  ChessHub-Android-v6.0.zip
+78126b41978a99e3bd053d50c308232a9cde1edc983ac1f0504378306ac232e2  ChessHub-Windows-v6.0.zip

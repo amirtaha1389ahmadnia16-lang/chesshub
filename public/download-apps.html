@@ -65,6 +65,7 @@
       .dla-faq details p { margin: .6rem 0 0; font-size: .92rem; color: var(--text-dim, #64748b); line-height: 2; }
       .dla-note { display: flex; gap: .8rem; align-items: flex-start; background: rgba(181,101,29,.1); border: 1px solid rgba(181,101,29,.35); border-radius: 14px; padding: 1rem 1.2rem; font-size: .92rem; line-height: 2; margin-top: 1.2rem; }
       .dla-note i { color: #b5651d; margin-top: .35rem; }
+      .dla-hash { direction: ltr; text-align: left; font-family: monospace, monospace; font-size: .74rem; background: rgba(15,23,42,.06); border-radius: 10px; padding: .7rem .9rem; overflow-x: auto; white-space: nowrap; line-height: 2.1; margin-top: .6rem; }
       @media (max-width: 640px) {
         .dla-hero img { width: 58px; height: 58px; border-radius: 14px; }
         .dla-card { padding: 1.15rem 1rem; }
@@ -212,6 +213,35 @@
         <div class="dla-note">
           <i class="fas fa-triangle-exclamation"></i>
           <div><b>دو فایل ویندوز جدانشدنی‌اند:</b> اگر resources.neu را جابه‌جا کنی، برنامه با پیام «صفحه پیدا نشد» بالا می‌آید. همیشه هر دو فایل را در یک پوشه نگه دار.</div>
+        </div>
+      </section>
+
+
+      <!-- ═══ امنیت و اعتماد ═══ -->
+      <section class="dla-section">
+        <h2><i class="fas fa-shield-halved"></i> امنیت و اعتماد — چرا ویندوز/گوگل هشدار می‌دهند؟</h2>
+        <div class="dla-note" style="background:rgba(22,101,52,.08); border-color:rgba(22,101,52,.35);">
+          <i class="fas fa-circle-check" style="color:#16a34a"></i>
+          <div><b>فایل‌ها تمیزند:</b> هر نسخه پیش از انتشار با آنتی‌ویروس ClamAV (دیتابیس به‌روز) اسکن می‌شود و نتیجه صفر آلودگی است. هشدارهای زیر دربارهٔ «آلودگی» نیستند — دربارهٔ «شناخته‌نبودنِ ناشر» هستند.</div>
+        </div>
+        <div class="dla-grid" style="margin-top:1rem;">
+          <div class="dla-feat">
+            <i class="fab fa-windows"></i>
+            <h3>هشدار SmartScreen ویندوز</h3>
+            <p>ویندوز برای برنامه‌هایی که «امضای دیجیتال تجاری معتبر» نداشته باشند و از سایت‌های کم‌سابقه دانلود شوند این هشدار را می‌دهد. این مکانیزم اعتبارسنجی است، نه آنتی‌ویروس. راه حل قطعی فقط خرید گواهی امضای کد از مراجع معتبر است (هزینهٔ سالانه دارد). فعلاً: روی <b>More info</b> و سپس <b>Run anyway</b> بزن — برنامهٔ سالم است و فقط از سایت خودمان دانلودش می‌شود.</p>
+          </div>
+          <div class="dla-feat">
+            <i class="fab fa-android"></i>
+            <h3>هشدار Play Protect در اندروید</h3>
+            <p>گوگل هر APK بیرون از گوگل‌پلی را با احتیاط برچسب‌گذاری می‌کند. اپ ما با کلید اختصاصی سایت امضا شده (طرح‌های امضای v2 و v3) و اسکن ClamAV دارد، ولی تا وقتی در گوگل‌پلی منتشر نشود گوگل «ناشر ناشناخته» را خبر می‌کند. روی <b>Install anyway</b> بزن. اگر درخواستش را بفرستی، در اسکن بعدی گوگل دکمهٔ ارسال نمونه برای بررسی را هم می‌بینی و می‌توانی «not a virus» را انتخاب کنی.</p>
+          </div>
+          <div class="dla-feat" style="grid-column: 1 / -1;">
+            <i class="fas fa-fingerprint"></i>
+            <h3>کد چک‌سام SHA-256 — خودت راحت تأیید کن</h3>
+            <p>اگر بخواهی مطمئن شوی فایل دانلودشده‌ات دست‌کاری نشده و دقیقاً همان فایلِ منتشرشدهٔ ماست، روی این دکمه‌ها (راست کلیک → Copy) کپی کن و با دستور <b>certutil -hashfile "نام فایل" SHA256</b> در ویندوز مقایسه کن:</p>
+            <div class="dla-hash">ChessHub-Android-v6.0.zip<br>458e3c95eb25ddcdfc96d48faf3afd39796e50eece04070025a4d92e679e893f</div>
+            <div class="dla-hash">ChessHub-Windows-v6.0.zip<br>78126b41978a99e3bd053d50c308232a9cde1edc983ac1f0504378306ac232e2</div>
+          </div>
         </div>
       </section>
 
