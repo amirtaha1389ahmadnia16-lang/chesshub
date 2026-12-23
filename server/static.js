@@ -57,7 +57,7 @@ async function variant(entry, absPath, enc, size) {
 /**
  * @returns {Promise<boolean>} true اگر پاسخ داده شد؛ false اگر فایل قابل‌سرو نبود (۴۰۴)
  */
-export async function serveFile(req, res, absPath, { mime, headers = {}, maxSize = 16 * 1024 * 1024 }) {
+export async function serveFile(req, res, absPath, { mime, headers = {}, maxSize = 100 * 1024 * 1024 }) {
   const ext = extname(absPath).toLowerCase();
   const type = mime[ext];
   if (!type) return false;
