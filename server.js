@@ -22,7 +22,7 @@ import { registerAdminRoutes } from './server/admin-api.js';
 import { registerRushRoutes } from './server/rush-api.js';
 import { RateLimiter, DEFAULT_RATE_RULES, AUTH_RATE_RULES } from './server/rate-limit.js';
 import { safeStaticPath, MAX_URL_LENGTH, ERROR_MESSAGES_FA, clientIp } from './server/security.js';
-import { verifyToken, tokenFromReq, migrateFounderAdmin } from './server/auth.js';
+import { verifyToken, tokenFromReq, migrateFounderAdmin, isAppOrigin } from './server/auth.js';
 /* 🔧 v5.6 — سینک دادهٔ زنده به گیت‌هاب (پایداری روی Render) */
 import { initGithubSync } from './server/github-sync.js';
 import { serveFile } from './server/static.js';
@@ -110,6 +110,16 @@ registerAdminRoutes(router, CORS_ORIGIN);
 registerRushRoutes(router, CORS_ORIGIN);
 
 const limiter = new RateLimiter([...AUTH_RATE_RULES, ...DEFAULT_RATE_RULES]);
+
+/* 🔧 v5.7 — تشخیص مسیر /api بدون خرابکاری در url parsing اصلی */
+function pathnameCheck(req) {
+  try {
+    const u = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
+    return u.pathname.startsWith('/api/');
+  } catch {
+    return false;
+  }
+}
 
 /* robots.txt و sitemap.xml — آدرس پایه از همان درخواست ساخته می‌شود (بدون نیاز به تنظیم دامنه) */
 function baseUrl(req) {
@@ -217,6 +227,42 @@ function fail404(res, requestId) {
 const server = createServer(async (req, res) => {
   const requestId = randomUUID();
   setSecurityHeaders(req, res);
+
+  /* 🔧 v5.7 — CORS پویا برای اپ‌های رسمی (پوستهٔ WebView):
+     پاسخ‌های /api که با '*' جواب می‌دهند، اگر Origin درخواست از اپ‌های
+     رسمی باشد، به همان اوریجن echo می‌شود + اجازهٔ کوکی (credentials). */
+  const _writeHead = res.writeHead.bind(res);
+  res.writeHead = function patchedWriteHead(statusCode, headers) {
+    try {
+      if (headers && typeof headers === 'object' && headers['access-control-allow-origin'] === '*') {
+        const o = String(req.headers.origin || '');
+        if (isAppOrigin(o, req)) {
+          headers = Object.assign({}, headers, {
+            'access-control-allow-origin': o,
+            'access-control-allow-credentials': 'true',
+            vary: 'Origin',
+          });
+        }
+      }
+    } catch { /* بدون تغییر */ }
+    return _writeHead(statusCode, headers);
+  };
+  /* preflight OPTIONS برای /api — مرورگرِ اپ قبل از POST با JSON می‌پرسد */
+  if (req.method === 'OPTIONS' && pathnameCheck(req)) {
+    const o = String(req.headers.origin || '');
+    if (isAppOrigin(o, req)) {
+      res.writeHead(204, {
+        'access-control-allow-origin': o,
+        'access-control-allow-credentials': 'true',
+        'access-control-allow-methods': 'GET,POST,OPTIONS',
+        'access-control-allow-headers': 'content-type',
+        'access-control-max-age': '600',
+        vary: 'Origin',
+      });
+      res.end();
+      return;
+    }
+  }
   let url;
   try {
     url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);

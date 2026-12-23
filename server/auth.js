@@ -527,10 +527,27 @@ export function migrateFounderAdmin() {
 
 /* ---------------- محافظت CSRF (فقط same-origin POST) ---------------- */
 
+/* اپ‌های دسکتاپ/موبایل ChessHub (پوستهٔ WebView) — allowlist دقیق، نه باز کردن عمومی */
+export const APP_ORIGINS = String(process.env.APP_ORIGINS ?? 'https://appassets.androidplatform.net,http://127.0.0.1')
+  .split(',').map((s) => s.trim()).filter(Boolean);
+
+/* تطبیق اوریجن اپ: دقیق، یا loopback با هر پورت به‌شرط هدرفرستادن شناسهٔ اپ */
+export function isAppOrigin(origin, req) {
+  if (!origin) return false;
+  return APP_ORIGINS.some((a) => {
+    if (origin === a) return true;
+    const loopback = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(a);
+    return loopback && origin.startsWith(a + ':')
+      && String((req && req.headers['x-chesshub-app']) || '') !== '';
+  });
+}
+
 export function isSameOrigin(req) {
   const host = String(req.headers.host || '');
   const origin = String(req.headers.origin || '');
   const referer = String(req.headers.referer || '');
+  /* اپ رسمی ChessHub — قبل از چک sec-fetch-site (پوستهٔ اپ همیشه cross-site است) */
+  if (isAppOrigin(origin, req)) return true;
   const site = String(req.headers['sec-fetch-site'] || '');
   if (site && site !== 'same-origin' && site !== 'same-site' && site !== 'none') return false;
   if (origin) return originSameHost(origin, host);
