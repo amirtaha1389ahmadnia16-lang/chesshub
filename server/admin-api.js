@@ -55,7 +55,7 @@ function guard(handler) {
     if (!p) return fail(res, req.headers?.origin, 403, 'FORBIDDEN', 'دسترسی مدیریت لازم است — با یک حساب ادمین وارد شو.');
     let body = {};
     try {
-      body = await readJsonBody(req);
+      body = await readJsonBody(req, 262144);
     } catch {
       body = {};
     }

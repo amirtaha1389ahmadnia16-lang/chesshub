@@ -527,27 +527,12 @@ export function migrateFounderAdmin() {
 
 /* ---------------- محافظت CSRF (فقط same-origin POST) ---------------- */
 
-/* اپ‌های دسکتاپ/موبایل ChessHub (پوستهٔ WebView) — allowlist دقیق، نه باز کردن عمومی */
-export const APP_ORIGINS = String(process.env.APP_ORIGINS ?? 'https://appassets.androidplatform.net,http://127.0.0.1')
-  .split(',').map((s) => s.trim()).filter(Boolean);
-
-/* تطبیق اوریجن اپ: دقیق، یا loopback با هر پورت به‌شرط هدرفرستادن شناسهٔ اپ */
-export function isAppOrigin(origin, req) {
-  if (!origin) return false;
-  return APP_ORIGINS.some((a) => {
-    if (origin === a) return true;
-    const loopback = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(a);
-    return loopback && origin.startsWith(a + ':')
-      && String((req && req.headers['x-chesshub-app']) || '') !== '';
-  });
-}
-
 export function isSameOrigin(req) {
+  /* 🔧 v6.1 — اپ‌های رسمی (اندروید/ویندوز) اوریجن متفاوت دارند ولی معتبرند */
+  if (isAppOrigin(String(req.headers.origin || ''), req)) return true;
   const host = String(req.headers.host || '');
   const origin = String(req.headers.origin || '');
   const referer = String(req.headers.referer || '');
-  /* اپ رسمی ChessHub — قبل از چک sec-fetch-site (پوستهٔ اپ همیشه cross-site است) */
-  if (isAppOrigin(origin, req)) return true;
   const site = String(req.headers['sec-fetch-site'] || '');
   if (site && site !== 'same-origin' && site !== 'same-site' && site !== 'none') return false;
   if (origin) return originSameHost(origin, host);
@@ -601,3 +586,28 @@ export const _test = {
 };
 
 export { readAccounts, writeAccounts };
+
+/* 🔧 v5.8/v6.1 — شناخت اوریجن اپ‌های رسمی (اندروید/ویندوز) برای CORS با کوکی
+   اپ اندروید از appassets.androidplatform.net و اپ ویندوز از لوکال‌هاست می‌آید؛
+   علاوه بر آن، همهٔ درخواست‌های اپ هدر x-chesshub-app را می‌فرستند. */
+const APP_ORIGIN_MARKERS = [
+  'appassets.androidplatform.net',
+  'neutralino',
+  'capacitor://',
+  'ionic://',
+  'tauri://',
+];
+
+export function isAppOrigin(origin, req) {
+  try {
+    if (req && req.headers && req.headers['x-chesshub-app']) return true;
+    const o = String(origin || '').toLowerCase().trim();
+    if (!o || o === 'null') return true; // اپ ویندوز/درخواست هم‌مبدأ بدون Origin
+    if (APP_ORIGIN_MARKERS.some((m) => o.includes(m))) return true;
+    const u = new URL(o);
+    if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return true;
+    return false;
+  } catch {
+    return false;
+  }
+}

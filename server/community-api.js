@@ -137,7 +137,7 @@ function postGuard(handler) {
     }
     let body;
     try {
-      body = await readJsonBody(req);
+      body = await readJsonBody(req, 786432);
     } catch (e) {
       return json(res, e.statusCode || 400, { ok: false, error: { code: 'VALIDATION_ERROR', message: 'بدنه درخواست نامعتبر است.' } }, req.headers?.origin);
     }

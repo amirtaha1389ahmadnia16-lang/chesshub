@@ -1030,6 +1030,48 @@
     .getElementById("decColsBtn")
     .addEventListener("click", () => changeCols(-1));
 
+  /* ═══ ایجاد صفحه — تختهٔ جاسازیشدنی در محتوا (board-pages.js) ═══ */
+  function insertBoardPageHtml(html) {
+    const holder = document.createElement("div");
+    holder.innerHTML = html;
+    const node = holder.firstChild;
+    node.style.margin = "0.5rem 0";
+
+    const selection = window.getSelection();
+    let range;
+    if (
+      selection.rangeCount > 0 &&
+      editorArea.contains(selection.anchorNode)
+    ) {
+      range = selection.getRangeAt(0);
+    } else {
+      range = document.createRange();
+      const lastChild = editorArea.lastChild;
+      if (lastChild) {
+        range.setStartAfter(lastChild);
+      } else {
+        range.setStart(editorArea, 0);
+      }
+      range.collapse(false);
+    }
+    range.deleteContents();
+    range.insertNode(node);
+    range.setStartAfter(node);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    editorArea.focus();
+    updatePreview();
+    showToast("✅ صفحهٔ تخته در محتوا درج شد", "success");
+  }
+  if (window.BoardPages && BoardPages.openBuilder) {
+    document
+      .getElementById("boardPageBtn")
+      .addEventListener("click", function () {
+        BoardPages.openBuilder(insertBoardPageHtml);
+      });
+  }
+
   document
     .getElementById("insertTableToEditorBtn")
     .addEventListener("click", insertTableIntoEditor);

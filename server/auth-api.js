@@ -5,7 +5,7 @@
  *  • کوکی نشست HttpOnly — توکن هرگز در پاسخ JSON نمی‌رود
  *  • تغییر رمز نیازمند نشست معتبر
  */
-import {
+import { isAppOrigin, 
   registerAccount,
   loginAccount,
   changePassword,
@@ -69,7 +69,10 @@ export function registerAuthRoutes(router, corsOrigin) {
       }
       setCookieHeader(res, sessionCookie(r.token, isHttps(req)));
       setCookieHeader(res, sessionMarker(Math.floor(TOKEN_TTL_MS / 1000)));
-      const withToken = req.headers['x-cookie-blocked'] === '1' ? { token: r.token } : {};
+      /* 🔧 v6.1 — اپ‌ها (اندروید/ویندوز) کوکیِ دامنهٔ سرور را نمی‌بینند؛
+         توکن حتماً در بدنه برگردد تا نشست بین صفحه‌ها با localStorage بماند */
+      const withToken = (req.headers['x-cookie-blocked'] === '1' || isAppOrigin(req.headers.origin, req))
+        ? { token: r.token } : {};
       return sendJson(res, 201, { ok: true, data: { user: publicProfile(r.record), ...withToken }, meta: { requestId } }, requestId, corsOrigin);
     })
   );
@@ -88,7 +91,10 @@ export function registerAuthRoutes(router, corsOrigin) {
       setCookieHeader(res, sessionMarker(Math.floor(TOKEN_TTL_MS / 1000)));
       // توکن فقط وقتی در بدنه می‌آید که کلاینت کوکیِ بلاک‌شده را اعلام کرده باشد
       // (محیط iframe با کوکی ثالث بسته) — در حالت عادی توکن فقط در کوکی HttpOnly است
-      const withToken = req.headers['x-cookie-blocked'] === '1' ? { token: r.token } : {};
+      /* 🔧 v6.1 — اپ‌ها (اندروید/ویندوز) کوکیِ دامنهٔ سرور را نمی‌بینند؛
+         توکن حتماً در بدنه برگردد تا نشست بین صفحه‌ها با localStorage بماند */
+      const withToken = (req.headers['x-cookie-blocked'] === '1' || isAppOrigin(req.headers.origin, req))
+        ? { token: r.token } : {};
       return sendJson(res, 200, { ok: true, data: { user: publicProfile(r.record), ...withToken }, meta: { requestId } }, requestId, corsOrigin);
     })
   );

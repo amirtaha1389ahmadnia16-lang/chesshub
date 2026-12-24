@@ -219,7 +219,17 @@ async function serveStaticFile(req, res, requestId, absPath) {
   try {
     // فقط پسوندهای شناخته‌شده سرو می‌شوند (.bak/.map/.env/… هرگز) و هیچ مسیرِ «نقطه‌دار» (dotfile)
     if (/(^|[\\/])\./.test(absPath.slice(PUBLIC_DIR.length))) throw new Error('not-servable');
-    const served = await serveFile(req, res, absPath, { mime: MIME, headers: { 'access-control-allow-origin': CORS_ORIGIN } });
+    /* 🔧 v6.1 — سقف ۲۵۰MB (زیپ‌های دانلود اپ ~۵۵MB بودند و ۴۰۴ می‌شدند) +
+       فایل‌های zip با دانلود اجباری سرو شوند */
+    const isZip = absPath.toLowerCase().endsWith('.zip');
+    const served = await serveFile(req, res, absPath, {
+      mime: MIME,
+      maxSize: 250 * 1024 * 1024,
+      headers: Object.assign(
+        { 'access-control-allow-origin': CORS_ORIGIN },
+        isZip ? { 'content-disposition': 'attachment' } : {}
+      ),
+    });
     if (!served) throw new Error('not-servable');
   } catch {
     if (!res.headersSent) fail404(res, requestId);

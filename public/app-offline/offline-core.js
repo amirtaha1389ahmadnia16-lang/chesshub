@@ -18,8 +18,19 @@
     return 'https://chesshub-online.onrender.com';
   })();
   var REMOTE_HOST = REMOTE.replace(/^https?:\/\//, '');
+  /* 🔧 v6.1 — تشخیص اپ: فقط در اپ‌های رسمی فعال شو؛ روی خودِ سایت همه‌چیز بومی می‌ماند
+     (قبلاً روی سایت هم fetch را می‌گرفت و انتشار محتوا تا ۹۰ ثانیه صف می‌شد) */
+  var IN_APP = (function () {
+    try {
+      var h = location.hostname, pr = location.protocol;
+      if (h === REMOTE_HOST || h === 'chesshub-online.onrender.com') return false; // سایت لایو
+      return h === 'appassets.androidplatform.net' || pr.indexOf('appassets') === 0 ||
+        pr.indexOf('neutralino') === 0 || pr.indexOf('file:') === 0 ||
+        h === '127.0.0.1' || h === 'localhost';
+    } catch (e) { return false; }
+  })();
   /* پرچم اپ — صفحه‌ها با window.CH_APP رفتار اپ را می‌شناسند (بدون پاپ‌آپ و…) */
-  try { window.CH_APP = true; window.CH_REMOTE = REMOTE; } catch (e) {}
+  try { window.CH_APP = IN_APP; window.CH_REMOTE = REMOTE; } catch (e) {}
   var APP_VER = '6.0';
   var APP_HEADER = { 'x-chesshub-app': 'chesshub-app-' + APP_VER };
 
@@ -245,6 +256,8 @@
   }
 
   window.fetch = function chessHubFetch(input, init) {
+    /* 🔧 v6.1 — روی خودِ سایت هیچ واسطه‌ای نداریم: انتشار بلافاصله به سرور می‌رود */
+    if (!IN_APP) return _fetch(input, init);
     var u = urlOf(input);
     if (!u) return _fetch(input, init);
     var path = u.pathname;
@@ -328,11 +341,15 @@
     if (method === 'POST' && (path === '/api/community/publish' || path === '/api/community/delete')) {
       var bodyObj = null;
       try { bodyObj = JSON.parse(String((init && init.body) || '{}')); } catch (e) {}
-      if (online === true && lsGetRaw('chesshub_session_token')) {
+      if (online !== false && lsGetRaw('chesshub_session_token')) {
+        /* 🔧 v6.1 — تا وقتی قطع بودن قطعی نیست، مستقیم بفرست؛ فقط در خطای شبکه صف شود */
         return _fetch(remote, {
           method: 'POST',
           headers: Object.assign({ 'content-type': 'application/json', 'x-session-token': lsGetRaw('chesshub_session_token') }, APP_HEADER),
           body: init && init.body, credentials: 'include',
+        }).then(function (r) {
+          if (r && r.ok) return r;
+          return queuePublish(path, bodyObj);
         }).catch(function () { return queuePublish(path, bodyObj); });
       }
       return queuePublish(path, bodyObj);
@@ -403,8 +420,9 @@
   ChessHubWS.prototype = OrigWS.prototype;
   try { window.WebSocket = ChessHubWS; } catch (e) {}
 
-  /* ── لینک‌های بدون پسوند (/analysis → /analysis.html) — در اپِ محلی لازم است ── */
+  /* ── لینک‌های بدون پسوند (/analysis → /analysis.html) — فقط در اپِ محلی لازم است ── */
   document.addEventListener('click', function (ev) {
+    if (!IN_APP) return;
     try {
       var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
       if (!a) return;
@@ -429,6 +447,7 @@
   }, true);
 
   /* ---------- شروع ---------- */
+  if (!IN_APP) return; // 🔧 v6.1 — سایت لایو: بدون پروب/کش/نشانگر — همه‌چیز بومی
   snapshotIntoCache();
   function boot() {
     setBadge();          // قبل از پروب: «آفلاین»

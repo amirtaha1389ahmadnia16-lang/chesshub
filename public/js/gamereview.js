@@ -393,9 +393,36 @@
       });
       const wrap = boardEl.parentElement;
       if (wrap) wrap.classList.add("gr-cg-mode");
+      /* 🔧 v6.1 — Chessground مهره‌ها را با پیکسلِ لحظهٔ init می‌چیند؛ اگر اندازهٔ
+         تخته بعداً عوض شود (WebView موبایل، چرخش صفحه، لود فونت/تصویر)، مختصات
+         کهنه می‌ماند و مهره‌ها بیرون تخته می‌افتند → قبل از هر رندر اندازه را چک
+         و کش مختصات را تازه می‌کنیم */
+      let lastW = 0;
+      function syncBounds() {
+        try {
+          const b = boardEl.getBoundingClientRect();
+          if (!b.width) return false;
+          const changed = lastW && Math.abs(lastW - b.width) > 1;
+          if (changed) {
+            const st = cg.state || cg._state;
+            if (st && st.dom && st.dom.bounds && st.dom.bounds.clear) st.dom.bounds.clear();
+            try { cg.redrawAll(); } catch (e2) {}
+          }
+          lastW = b.width;
+          return changed;
+        } catch (e) { return false; }
+      }
+      window.addEventListener("resize", syncBounds);
+      window.addEventListener("orientationchange", function () { setTimeout(syncBounds, 300); });
+      if (typeof ResizeObserver !== "undefined") {
+        try {
+          new ResizeObserver(syncBounds).observe(boardEl);
+        } catch (e) {}
+      }
       return {
         render: function (x) {
           try {
+            syncBounds();
             const cfg = {
               fen: x.fen,
               // ⬇ [] و null برای پاک‌شدن هایلایت قبلی (undefined یعنی «دست نزن»)

@@ -143,8 +143,20 @@ function buildAttrs(tag, attrSrc) {
       case 'start':
         if (tag === 'ol' && /^\d{1,4}$/.test(val)) out.push(`start="${val}"`);
         break;
+      case 'class':
+        /* 🔧 v6.1 — کلاس برای بلوک تختهٔ آموزشی (ch-page و…) — مقدار محدود و امن */
+        if (/^[a-zA-Z0-9 _\-]{1,200}$/.test(val)) out.push(`class="${escAttr(val)}"`);
+        break;
+      case 'data-cfg':
+        /* 🔧 v6.1 — پیکربندی بلوک تختهٔ آموزشی: JSON؛ ورودی مرورگر یک‌بار اسکیپ
+           شده است → اول دیکد، بعد اعتبارسنجی، بعد escAttr یک‌مرتبه‌ای */
+        try {
+          const dv = decodeEntities(val);
+          if (/^[^<>`]{1,8000}$/.test(dv)) out.push(`data-cfg="${escAttr(dv)}"`);
+        } catch (e3) { /* بی‌مقدار رد شود */ }
+        break;
       default:
-        break; // هر attribute دیگر (id, data-*, name, …) حذف می‌شود
+        break; // هر attribute دیگر (id, name, …) حذف می‌شود
     }
   }
   if (tag === 'a' && hasHref) out.push('target="_blank"', 'rel="noopener noreferrer nofollow ugc"');
