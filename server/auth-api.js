@@ -116,7 +116,20 @@ export function registerAuthRoutes(router, corsOrigin) {
     if (!payload) {
       return sendJson(res, 401, { ok: false, error: { code: 'UNAUTHENTICATED', message: 'وارد نشده‌ای.' } }, requestId, corsOrigin);
     }
-    return sendJson(res, 200, { ok: true, data: { user: { name: payload.n } }, meta: { requestId } }, requestId, corsOrigin);
+    /* 🔑 v6.2.1 — نشست لغزان: وقتی کمتر از نصف عمر توکن مانده، توکن تازه
+       صادر و در کوکی و بدنهٔ پاسخ (renewedToken) می‌رود؛ کلاینت آن را در
+       خزانهٔ نشست ذخیره می‌کند. کاربر فعّال دیگر هرگز بیرون نمی‌افتد. */
+    let renewedToken = null;
+    try {
+      if (payload.exp - Date.now() < TOKEN_TTL_MS / 2) {
+        renewedToken = issueToken(payload.n || payload.u);
+        setCookieHeader(res, sessionCookie(renewedToken, isHttps(req)));
+        setCookieHeader(res, sessionMarker(Math.floor(TOKEN_TTL_MS / 1000)));
+      }
+    } catch (_e) { /* تمدید شکست خورد؟ نشست فعلی سالم می‌ماند */ }
+    const data = { user: { name: payload.n } };
+    if (renewedToken) data.renewedToken = renewedToken;
+    return sendJson(res, 200, { ok: true, data, meta: { requestId } }, requestId, corsOrigin);
   });
 
   // تغییر رمز — نیازمند نشست معتبر

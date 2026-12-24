@@ -98,7 +98,15 @@
   /* توکن نشست در localStorage — برای محیط‌هایی که کوکی‌شان بلاک می‌شود
      (پیش‌نمایش داخل iframe) درخواست‌ها با هدر ادامه پیدا می‌کنند */
   function sessionToken() {
-    try { return localStorage.getItem('chesshub_session_token') || ''; } catch { return ''; }
+    try {
+      let t = localStorage.getItem('chesshub_session_token') || '';
+      if (!t && window.ChessHubSessionVault) {
+        /* 🔑 v6.2.1 — خزانهٔ نشست (کوکیِ میزبان): در اپ ویندوز پورت هر اجرا
+           عوض می‌شود و localStorage خالی است؛ توکن از خزانه برمی‌گردد */
+        t = ChessHubSessionVault.restore() || '';
+      }
+      return t;
+    } catch { return ''; }
   }
   window.ChessHubSessionToken = sessionToken;
 
@@ -165,12 +173,31 @@
       /* توکن ذخیره‌شده بی‌اعتبار شده؟ نشستِ کوکی را از دست نده — فالبک به کوکی */
       if (r.status === 401 && tk) {
         r = await fetch('/api/v1/auth/me', { cache: 'no-store' });
-        if (r.ok) { try { localStorage.removeItem('chesshub_session_token'); } catch {} }
+        if (r.ok) {
+          try { localStorage.removeItem('chesshub_session_token'); } catch {}
+          try { if (window.ChessHubSessionVault) ChessHubSessionVault.clear(); } catch {}
+        }
       }
-      if (r.status === 401) return null;          // نشست واقعاً تمام شده
+      if (r.status === 401) {
+        /* نشست واقعاً تمام شده — خزانهٔ آلوده به توکن مرده هم پاک شود */
+        try { if (window.ChessHubSessionVault) ChessHubSessionVault.clear(); } catch {}
+        return null;
+      }
       if (!r.ok) throw new Error('transient');    // 429/5xx — خطای موقت؛ بیرون نیفتد
       const j = await r.json();
-      return (j.data && j.data.user) || null;
+      const u = (j.data && j.data.user) || null;
+      if (u) {
+        /* 🔧 v6.2.1 — اسنپ‌شات کاربر برای فالبک لحظهٔ قطعی/شلوغی سرور + */
+        /* تمدید خودکار توکن (سرور وقتی نصف عمر مانده توکن تازه می‌دهد) */
+        try {
+          localStorage.setItem('chesshub_me', JSON.stringify({ ok: true, data: { user: u } }));
+          localStorage.setItem('chesshub_profile', JSON.stringify(u));
+        } catch {}
+        if (j.data && j.data.renewedToken && window.ChessHubSessionVault) {
+          ChessHubSessionVault.save(j.data.renewedToken, u);
+        }
+      }
+      return u;
     } catch (e) {
       if (e && e.message === 'transient') throw e; // به فالبک نشست محلی برود
       return null;
@@ -239,6 +266,7 @@
           await apiPost('/api/v1/auth/logout', {});
           try { localStorage.removeItem('chesshub_session_token'); } catch {}
           try { localStorage.removeItem('chesshub_session'); } catch {}
+          try { if (window.ChessHubSessionVault) ChessHubSessionVault.clear(); } catch {}
         } catch (e) {
           /* خروج همیشه کوکی را باطل می‌کند */
         }
@@ -394,7 +422,10 @@
       try {
         const d = await apiPost('/api/v1/auth/login', { identifier, password });
         auth.user = d.user;
-        try { if (d.token) localStorage.setItem('chesshub_session_token', d.token); } catch {}
+        try { if (d.token) {
+          localStorage.setItem('chesshub_session_token', d.token);
+          if (window.ChessHubSessionVault) ChessHubSessionVault.save(d.token, d.user);
+        } } catch {}
         // نشست واحد — auth.js هم همان توکن را ببیند تا در صفحات دیگر بیرون نیفتد
         if (window.ChessHubAuth && typeof window.ChessHubAuth._applyLogin === 'function') {
           window.ChessHubAuth._applyLogin({ token: d.token, profile: d.user });
@@ -415,7 +446,10 @@
       try {
         const d = await apiPost('/api/v1/auth/register', { name, email, password });
         auth.user = d.user;
-        try { if (d.token) localStorage.setItem('chesshub_session_token', d.token); } catch {}
+        try { if (d.token) {
+          localStorage.setItem('chesshub_session_token', d.token);
+          if (window.ChessHubSessionVault) ChessHubSessionVault.save(d.token, d.user);
+        } } catch {}
         // نشست واحد — auth.js هم همان توکن را ببیند تا در صفحات دیگر بیرون نیفتد
         if (window.ChessHubAuth && typeof window.ChessHubAuth._applyLogin === 'function') {
           window.ChessHubAuth._applyLogin({ token: d.token, profile: d.user });
