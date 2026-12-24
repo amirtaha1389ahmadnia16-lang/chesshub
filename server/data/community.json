@@ -888,23 +888,6 @@
       "visibility": "public"
     }
   ],
-  "articles": [
-    {
-      "id": "srv_my1b05mxcd0cff3880",
-      "authorUsername": "امیرطاها",
-      "authorName": "امیرطاها",
-      "visibility": "public",
-      "createdAt": 1798101158793,
-      "updatedAt": 1798101177769,
-      "title": "تست برای سلامت سایت",
-      "category": "مبانی",
-      "level": "",
-      "duration": "",
-      "description": "تست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایت",
-      "thumbIcon": "fas fa-book-open",
-      "color": "#2c7da0",
-      "content": "تست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایتتست برای سلامت سایت"
-    }
-  ],
+  "articles": [],
   "endgames": []
 }
