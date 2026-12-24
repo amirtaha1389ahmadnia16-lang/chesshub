@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
-  <script src="/app-offline/offline-core.js?v=61"></script> <!-- هستهٔ آفلاین اپ -->
+  <script src="/app-offline/offline-core.js?v=62"></script> <!-- هستهٔ آفلاین اپ -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="مقالات شطرنج ChessHub — آموزش، استراتژی، تاریخچه و نکات حرفه‌ای + انتشار مستقیم مقاله توسط کاربران" />
@@ -533,6 +533,17 @@
         $("wCancel").addEventListener("click", closeWriter);
         $("readerClose").addEventListener("click", closeReader);
 
+        /* 🔧 v6.2 — آیتم سرور (description/content) و شکل محلی (desc/body) همیشه یکسان:
+           بدون این نرمال‌سازی، مقالهٔ منتشرشده فقط با عنوان نمایش داده می‌شد */
+        function normArticle(x) {
+          if (!x) return x;
+          x.desc = x.desc || x.description || "";
+          x.body = x.body || x.content || "";
+          x.description = x.description || x.desc;
+          x.content = x.content || x.body;
+          return x;
+        }
+
         $("wPublish").addEventListener("click", async function () {
           const btn = this;
           const isEdit = !!editingArticle;
@@ -565,6 +576,7 @@
               author: author,
             });
             if (j.item) {
+              j.item = normArticle(j.item);
               if (isEdit) {
                 // جایگزینی نسخه‌ی قبلی در فهرست عمومی
                 const idx = communityArticles.findIndex(function (x) {
@@ -591,7 +603,7 @@
             toast(isEdit
               ? "✏️ تغییرات مقاله ذخیره شد — نسخه‌ی جدید برای همه‌ی کاربران سایت نمایش داده می‌شود!"
               : "🌍 مقاله‌ات منتشر شد — الان برای همه‌ی کاربران سایت قابل مشاهده است!");
-            const saved = j.item;
+            const saved = normArticle(j.item);
             closeWriter();
             renderArticles();
             if (saved) openReader(saved, true);
@@ -617,7 +629,7 @@
               if (!window.CommunityHub) { renderArticles(); applyDeepLink(); return; }
               return CommunityHub.fetchAll()
                 .then(function (c) {
-                  communityArticles = (c.articles || []).slice();
+                  communityArticles = (c.articles || []).map(normArticle); /* 🔧 v6.2 — نرمال‌سازی desc/body */
                   renderArticles();
                   applyDeepLink();
                 })
@@ -648,7 +660,7 @@
         refreshCommunity();
       })();
     </script>
-      <script src="js/board-pages.js?v=6.4"></script>
+      <script src="js/board-pages.js?v=6.5"></script>
     <script src="/js/site.js?v=26"></script>
   </body>
 </html>

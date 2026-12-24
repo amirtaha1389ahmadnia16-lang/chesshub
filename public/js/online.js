@@ -666,6 +666,7 @@
     if (myBoard) { try { myBoard.destroy(); } catch (e) {} }
     myBoard = ChessBoardUI.create({
       boardEl: $("olBoard"),
+      arrowsEl: $("olArrows"), /* 🔧 v6.2 — فلش لایچز (کلیک راست) در بازی آنلاین */
       getGame: function () { return boardGame(); },
       canMove: function () {
         return !isSpectating && authed && game && previewPly === 0 && !game.game_over() && game.turn() === myColor;

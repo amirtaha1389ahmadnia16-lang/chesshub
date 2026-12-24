@@ -6,9 +6,23 @@
 
    ✍️ روش کار — فقط نامِ پوشه‌ها را بنویس:
        window.CHESSHUB_PIECE_FOLDERS = [
-         "alpha",
-         "classic",
-       ];
+  "neo",
+  "wood",
+  "tournament",
+  "club",
+  "light",
+  "glass",
+  "metal",
+  "marble",
+  "ocean",
+  "sky",
+  "icy_sea",
+  "graffiti",
+  "lolz",
+  "tigers",
+  "ca09k",
+  "g08ph"
+];
      • هر نام = نام یک پوشهٔ داخل images/pieces/  (مثلاً images/pieces/alpha/)
      • اسمی که با هاور روی کارت مهره‌ها ظاهر می‌شود = «خود نام پوشه»
      • هر پوشه‌ای که اینجا باشد در سایت می‌آید؛ بقیه پوشه‌ها دیده

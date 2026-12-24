@@ -1064,6 +1064,10 @@
     updatePreview();
     showToast("✅ صفحهٔ تخته در محتوا درج شد", "success");
   }
+  if (window.BoardPages && BoardPages.attachEditorMenu) {
+    /* 🔧 v6.2 — کلیک روی بلوک تخته در ویرایشگر: منوی ویرایش / حذف */
+    BoardPages.attachEditorMenu(editorArea);
+  }
   if (window.BoardPages && BoardPages.openBuilder) {
     document
       .getElementById("boardPageBtn")

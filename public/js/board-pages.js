@@ -1,43 +1,103 @@
 /* ═══════════════════════════════════════════════════════════════
-   ♟️ ChessHub — board-pages.js | «ایجاد صفحه» — تختهٔ جاسازیشدنی در محتوا
+   ♟️ ChessHub — board-pages.js v6.2 | «ایجاد صفحه» — تختهٔ جاسازیشدنی
    ─────────────────────────────────────────────────────────────
    • دکمهٔ «ایجاد صفحه» در ویرایشگر همکاری (کنار «جدول») یک بلوک تختهٔ
-     تعاملی داخل محتوای درس/مقاله می‌سازد.
-   • هر بلوک: چینش دستی مهره‌ها + بازی حرکات یا «فقط عکس» — و
-     «تنظیمات صفحه» (رنگ صفحه + ست مهره + کپشن) برای هر بلوک جداگانه.
-   • نمایش: صفحه همیشه از «حرکت آخر» باز می‌شود و با عقب/پخش/جلو
-     قدم‌به‌قدم به چینش اولیهٔ سازنده می‌رسد.
-   • رندر مستقل (بدون chessground): خانه‌ها با grid و مهره‌ها با
-     درصدموقعیت‌دهی — ضدِ باگ تغییر اندازه در WebView.
-   API: BoardPages.hydrate(root?) | BoardPages.openBuilder(onInsert)
+     تعاملی داخل محتوا می‌سازد: چینش مهره + ثبت حرکات یا «فقط عکس».
+   • تم‌ها = کاتالوگ خودِ سایت: تخته‌ها از js/boards-config.js (عکس‌های
+     images/boards) و مهره‌ها از js/pieces-config.js — پیش‌فرض هم از
+     تنظیمات خودِ کاربر (chesshub_settings) خوانده می‌شود.
+   • در ویرایشگر: کلیک روی بلوک → منوی «ویرایش / حذف» (حذف کامل بلوک).
+   • نمایش: بلوک همیشه از «حرکت آخر» باز می‌شود؛ عقب/پخش/جلو تا چینش
+     اولیهٔ سازنده برمی‌گردد.
+   API: BoardPages.hydrate(root?) | BoardPages.openBuilder(onInsert, cfg?, node?)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   if (window.BoardPages) return;
 
-  var BOARD_THEMES = [
-    { k: 'start', n: 'کلاسیک (پیش‌فرض)', l: '#f0d9b5', d: '#b58863' },
-    { k: 'wood', n: 'چوبی', l: '#e8d0aa', d: '#a3763e' },
-    { k: 'walnut', n: 'گردویی', l: '#e3cfa6', d: '#7d5230' },
-    { k: 'green', n: 'چمنی', l: '#eae2cf', d: '#6f8f53' },
-    { k: 'ocean', n: 'اقیانوسی', l: '#dfeff2', d: '#4a7a8c' },
-    { k: 'sky', n: 'آسمانی', l: '#e6eff8', d: '#7ba2c7' },
-    { k: 'slate', n: 'سنگی', l: '#dfe1e2', d: '#7d8a96' },
-    { k: 'dark', n: 'شبانه', l: '#9aa7b5', d: '#46505e' }
+  /* ---------- کاتالوگ‌های خودِ سایت (با فالبک امن) ---------- */
+  var FALLBACK_BOARDS = [
+    'green.png', 'tournament.webp', 'brown.png', 'blue.png', 'red.png',
+    'purple.png', 'icy_sea.webp', 'newspaper.webp', 'light.png',
+    'marble.webp', 'stone.webp', 'metal.webp',
   ];
-  var PIECE_SETS = [
+  var FALLBACK_SETS = [
     'neo', 'wood', 'tournament', 'club', 'light', 'glass', 'metal',
-    'marble', 'ocean', 'sky', 'icy_sea', 'graffiti', 'lolz', 'tigers', 'ca09k', 'g08ph'
+    'marble', 'ocean', 'sky', 'icy_sea', 'graffiti', 'lolz', 'tigers', 'ca09k', 'g08ph',
   ];
   var GLYPHS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
-  function themeOf(k) {
-    for (var i = 0; i < BOARD_THEMES.length; i++) if (BOARD_THEMES[i].k === k) return BOARD_THEMES[i];
-    return BOARD_THEMES[0];
+  var CATALOG = { boards: FALLBACK_BOARDS.slice(), sets: FALLBACK_SETS.slice() };
+  var catalogPending = null;
+  function loadCatalog() {
+    if (catalogPending) return catalogPending;
+    catalogPending = new Promise(function (resolve) {
+      var need = 2, done = 0;
+      function step() { done += 1; if (done >= need) resolve(); }
+      function inject(srcFile) {
+        var s = document.createElement('script');
+        s.src = srcFile;
+        s.onload = step;
+        s.onerror = step;
+        document.head.appendChild(s);
+      }
+      inject('/js/boards-config.js');
+      inject('/js/pieces-config.js');
+      setTimeout(function () {
+        var imgs = window.CHESSHUB_BOARD_IMAGES;
+        var sets = window.CHESSHUB_PIECE_FOLDERS;
+        if (Array.isArray(imgs) && imgs.length) {
+          CATALOG.boards = imgs.map(function (x) { return String(x).replace(/^\/+/, ''); });
+        }
+        if (Array.isArray(sets) && sets.length) {
+          CATALOG.sets = sets.filter(function (x) { return typeof x === 'string'; });
+        }
+        resolve();
+      }, 1200);
+      /* اگر فایل‌ها سریع آمدند لازم به انتظارِ کامل نیست */
+      setTimeout(resolve, 2500);
+    });
+    return catalogPending;
+  }
+  function boardUrl(id) {
+    /* نام فایل در کاتالوگ؛ فالبک: id + png */
+    for (var i = 0; i < CATALOG.boards.length; i++) {
+      if (CATALOG.boards[i].indexOf(id) === 0) return '/images/boards/' + CATALOG.boards[i];
+    }
+    return '/images/boards/' + id + '.png';
+  }
+  function isImageBoard(id) {
+    /* تم‌های رنگی قدیمی (v6.1) عکس نیستند */
+    var legacy = { start: 1, wood: 1, walnut: 1, green: 0, ocean: 0, sky: 0, slate: 1, dark: 1 };
+    /* توجه: green/ocean/sky هم نام تختهٔ عکس‌اند — اولویت با عکسِ کاتالوگ */
+    if (legacy[id] === 1) return false;
+    for (var i = 0; i < CATALOG.boards.length; i++) {
+      if (CATALOG.boards[i].indexOf(id) === 0) return true;
+    }
+    return false;
+  }
+  function legacyTheme(k) {
+    var T = {
+      start: { l: '#f0d9b5', d: '#b58863' },
+      wood: { l: '#e8d0aa', d: '#a3763e' },
+      walnut: { l: '#e3cfa6', d: '#7d5230' },
+      slate: { l: '#dfe1e2', d: '#7d8a96' },
+      dark: { l: '#9aa7b5', d: '#46505e' },
+    };
+    return T[k] || T.start;
   }
   function pieceUrl(set, code) {
     return '/images/pieces/' + set + '/' + code + '.png';
+  }
+  function userDefaults() {
+    var d = { board: 'green', pieceSet: 'neo' };
+    try {
+      var s = JSON.parse(localStorage.getItem('chesshub_settings') || '{}');
+      if (s.board && CATALOG.boards.some(function (b) { return b.indexOf(s.board) === 0; })) d.board = s.board;
+      if (s.pieceSet && CATALOG.sets.indexOf(s.pieceSet) >= 0) d.pieceSet = s.pieceSet;
+    } catch (e) {}
+    return d;
   }
   function startFen() {
     return 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
@@ -84,15 +144,16 @@
     return t.value;
   }
 
+  /* ---------- استایل مشترک ---------- */
   var CSS = [
     '.ch-page{margin:.6rem 0}',
     '.ch-page-box{max-width:440px;margin:0 auto;border:1px solid rgba(125,140,160,.28);border-radius:14px;overflow:hidden;background:#fff}',
-    '.ch-board{display:grid;grid-template-columns:repeat(8,1fr);direction:ltr;border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none}',
+    '.ch-board{display:grid;grid-template-columns:repeat(8,1fr);direction:ltr;border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none;background-size:cover;background-position:center}',
     '.ch-sq{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}',
     '.ch-sq .ch-pc{width:88%;height:88%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}',
     '.ch-sq .ch-pc img{max-width:100%;max-height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}',
     '.ch-sq.sel{outline:3px solid #2c7da0;outline-offset:-3px;z-index:3}',
-    '.ch-sq.dst::after{content:"";position:absolute;inset:0;background:rgba(44,125,160,.28);border-radius:50%;margin:31%;z-index:1}',
+    '.ch-sq.dst::after{content:"";position:absolute;inset:0;background:rgba(44,125,160,.32);border-radius:50%;margin:31%;z-index:1}',
     '.ch-cap{padding:.45rem .8rem;font-size:.82rem;color:#475569;text-align:center;background:#f8fafc;border-top:1px solid rgba(125,140,160,.2)}',
     '.ch-ctl{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#f1f5f9;border-top:1px solid rgba(125,140,160,.2);direction:ltr}',
     '.ch-ctl button{border:1px solid rgba(125,140,160,.35);background:#fff;border-radius:9px;min-width:2.1rem;height:2.1rem;cursor:pointer;font-size:.85rem;color:#1a202c;display:inline-flex;align-items:center;justify-content:center}',
@@ -100,6 +161,12 @@
     '.ch-ctl .ch-count{font-size:.78rem;color:#64748b;min-width:4.6rem;text-align:center}',
     '.ch-board-picker{cursor:pointer}',
     '@media (max-width:480px){.ch-page-box{max-width:100%}}',
+    /* منوی ویرایش/حذف داخل ویرایشگر */
+    '.ch-editmenu{position:absolute;z-index:2100;display:flex;gap:.35rem;background:#fff;border:1px solid #cbd5e1;border-radius:11px;padding:.3rem;box-shadow:0 8px 22px rgba(15,35,70,.22);direction:rtl}',
+    '.ch-editmenu button{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:.3rem .7rem;cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:700;display:inline-flex;align-items:center;gap:.3rem}',
+    '.ch-editmenu button.del{color:#b91c1c;border-color:#fecaca;background:#fef2f2}',
+    '.ch-editmenu button:hover{background:#f1f5f9}',
+    /* مودال سازنده */
     '.bp-modal{position:fixed;inset:0;z-index:2200;background:rgba(10,20,35,.55);display:none;align-items:center;justify-content:center;padding:1rem}',
     '.bp-modal.open{display:flex}',
     '.bp-box{width:min(760px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}',
@@ -126,7 +193,14 @@
     '.bp-foot button.primary{background:#2c7da0;color:#fff;border-color:#2c7da0}',
     '.bp-foot button.ghost{background:#f1f5f9}',
     '.bp-hint{font-size:.76rem;color:#64748b;line-height:1.9;margin:0}',
-    '@media (max-width:620px){.bp-body{grid-template-columns:1fr}.bp-bwrap{max-width:100%}}'
+    '.ch-bwrap{position:relative}',
+    '.ch-draw-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;direction:ltr}',
+    '.ch-draw-row{display:none;align-items:center;justify-content:center;gap:.35rem;padding:.4rem;background:#f8fafc;border-top:1px solid rgba(125,140,160,.2)}',
+    '.ch-draw-row .ch-chip{width:1.35rem;height:1.35rem;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer}',
+    '.ch-draw-row .ch-chip.on{box-shadow:0 0 0 3px #1a202c}',
+    '.ch-draw-row .ch-erase{border:1px solid rgba(125,140,160,.4);background:#fff;border-radius:9px;min-width:1.6rem;height:1.6rem;cursor:pointer;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center}',
+    '@media (pointer:coarse){.ch-draw-row{display:flex}}',
+    '@media (max-width:620px){.bp-body{grid-template-columns:1fr}.bp-bwrap{max-width:100%}}',
   ].join('\n');
 
   function injectCss() {
@@ -158,35 +232,45 @@
     return pc;
   }
 
-  function buildBoardEl(cells, theme, set) {
+  /* اگر تم عکس باشد، خانه‌ها شفاف می‌مانند و عکس روی خودِ بورد می‌نشیند */
+  function applyBoardFace(board, cfg) {
+    if (isImageBoard(cfg.b)) {
+      board.style.backgroundImage = 'url(' + boardUrl(cfg.b) + ')';
+      return null;
+    }
+    board.style.backgroundImage = 'none';
+    return legacyTheme(cfg.b);
+  }
+  function buildBoardEl(cells, cfg, set) {
     var b = document.createElement('div');
     b.className = 'ch-board';
+    var theme = applyBoardFace(b, cfg);
     for (var i = 0; i < 64; i++) {
       var sq = document.createElement('div');
       var r = Math.floor(i / 8), c = i % 8;
       sq.className = 'ch-sq';
-      sq.style.background = (r + c) % 2 === 0 ? theme.l : theme.d;
+      if (theme) sq.style.background = (r + c) % 2 === 0 ? theme.l : theme.d;
       sq.dataset.i = i;
       if (cells[i]) sq.appendChild(makePiece(cells[i], set));
       b.appendChild(sq);
     }
     return b;
   }
-  function fillBoard(board, placement, theme, set) {
+  function fillBoard(board, placement, cfg, set) {
     var fresh = fenToCells(placement);
+    var theme = isImageBoard(cfg.b) ? null : legacyTheme(cfg.b);
     for (var i = 0; i < 64; i++) {
       var sq = board.children[i];
       var old = sq.querySelector('.ch-pc');
       if (old) old.remove();
-      sq.style.background = (Math.floor(i / 8) + (i % 8)) % 2 === 0 ? theme.l : theme.d;
+      if (theme) sq.style.background = (Math.floor(i / 8) + (i % 8)) % 2 === 0 ? theme.l : theme.d;
       if (fresh[i]) sq.appendChild(makePiece(fresh[i], set));
     }
   }
 
   /* ═══════ نمایش بلوک (عقب / پخش / جلو — شروع از حرکت آخر) ═══════ */
   function renderBlock(host, cfg) {
-    var theme = themeOf(cfg.b);
-    var set = PIECE_SETS.indexOf(cfg.p) >= 0 ? cfg.p : 'neo';
+    var set = CATALOG.sets.indexOf(cfg.p) >= 0 ? cfg.p : (CATALOG.sets[0] || 'neo');
     var fens = [cfg.s || cfg.fen];
     (cfg.m || []).forEach(function (mv) { if (mv && mv[2]) fens.push(mv[2]); });
     if (!fens[fens.length - 1]) fens[fens.length - 1] = cfg.fen;
@@ -195,7 +279,112 @@
 
     var box = document.createElement('div');
     box.className = 'ch-page-box';
-    var board = buildBoardEl(fenToCells(fens[idx].split(' ')[0]), theme, set);
+    var bwrap = document.createElement('div');
+    bwrap.className = 'ch-bwrap';
+    var board = buildBoardEl(fenToCells(fens[idx].split(' ')[0]), cfg, set);
+    bwrap.appendChild(board);
+    var dsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    dsvg.setAttribute('class', 'ch-draw-svg');
+    dsvg.setAttribute('viewBox', '0 0 8 8');
+    bwrap.appendChild(dsvg);
+    box.appendChild(bwrap);
+    /* ═ فلش/دایرهٔ کاربر — دسکتاپ: کلیک راست؛ موبایل: نوار ۴ رنگ ═ */
+    var DRAW_COLORS = [['#22c55e', 'سبز'], ['#3b82f6', 'آبی'], ['#ef4444', 'قرمز'], ['#eab308', 'زرد']];
+    var drawColor = null, shapes = [], drag = null, previewEl = null;
+    function sqName(i) { return String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8)); }
+    function centerOf(name) { return [name.charCodeAt(0) - 97 + 0.5, 8 - (+name[1]) - 0.5]; }
+    function clearPreview() { if (previewEl) { previewEl.remove(); previewEl = null; } }
+    function lineEl(a, b, color, w) {
+      var l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]);
+      l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]);
+      l.setAttribute('stroke', color);
+      l.setAttribute('stroke-width', w || 0.16);
+      l.setAttribute('stroke-linecap', 'round');
+      l.setAttribute('opacity', '0.85');
+      return l;
+    }
+    function circleEl(c, color) {
+      var ci = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ci.setAttribute('cx', c[0]); ci.setAttribute('cy', c[1]);
+      ci.setAttribute('r', 0.42);
+      ci.setAttribute('fill', 'none');
+      ci.setAttribute('stroke', color);
+      ci.setAttribute('stroke-width', 0.14);
+      ci.setAttribute('opacity', '0.85');
+      return ci;
+    }
+    function redrawShapes() {
+      while (dsvg.firstChild) dsvg.removeChild(dsvg.firstChild);
+      shapes.forEach(function (sh) {
+        if (sh.type === 'arrow') dsvg.appendChild(lineEl(centerOf(sh.from), centerOf(sh.to), sh.color));
+        else dsvg.appendChild(circleEl(centerOf(sh.orig), sh.color));
+      });
+    }
+    function sqFromEvent(ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('.ch-sq') : null;
+      if (!t || !board.contains(t)) return null;
+      return sqName(+t.dataset.i);
+    }
+    board.style.touchAction = 'none';
+    bwrap.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+    bwrap.addEventListener('pointerdown', function (ev) {
+      var isRight = ev.pointerType === 'mouse' && ev.button === 2;
+      var isTouchDraw = ev.pointerType !== 'mouse' && drawColor;
+      if (!isRight && !isTouchDraw) return;
+      var from = sqFromEvent(ev);
+      if (!from) return;
+      ev.preventDefault();
+      drag = { from: from, color: isRight ? '#22c55e' : drawColor, id: ev.pointerId };
+      try { bwrap.setPointerCapture(ev.pointerId); } catch (e0) {}
+    });
+    bwrap.addEventListener('pointermove', function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var to = sqFromEvent(ev);
+      clearPreview();
+      if (to && to !== drag.from) {
+        previewEl = lineEl(centerOf(drag.from), centerOf(to), drag.color);
+        dsvg.appendChild(previewEl);
+      }
+    });
+    function endDrag(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var to = sqFromEvent(ev);
+      clearPreview();
+      if (to && to !== drag.from) shapes.push({ type: 'arrow', from: drag.from, to: to, color: drag.color });
+      else if (to && to === drag.from) shapes.push({ type: 'circle', orig: to, color: drag.color });
+      drag = null;
+      redrawShapes();
+    }
+    bwrap.addEventListener('pointerup', endDrag);
+    bwrap.addEventListener('pointercancel', function (ev) { if (drag && ev.pointerId === drag.id) { drag = null; clearPreview(); } });
+    /* نوار ۴ رنگ — فقط روی دستگاه لمسی نمایان است (دسکتاپ: کلیک راست) */
+    var drow = document.createElement('div');
+    drow.className = 'ch-draw-row';
+    DRAW_COLORS.forEach(function (c0) {
+      var ch = document.createElement('button');
+      ch.type = 'button';
+      ch.className = 'ch-chip';
+      ch.style.background = c0[0];
+      ch.title = 'فلش/دایرهٔ ' + c0[1];
+      ch.addEventListener('click', function () {
+        drawColor = (drawColor === c0[0]) ? null : c0[0];
+        drow.querySelectorAll('.ch-chip').forEach(function (x) { x.classList.remove('on'); });
+        if (drawColor) ch.classList.add('on');
+      });
+      drow.appendChild(ch);
+    });
+    var eraser = document.createElement('button');
+    eraser.type = 'button';
+    eraser.className = 'ch-erase';
+    eraser.innerHTML = '<i class="fas fa-eraser"></i>';
+    eraser.title = 'پاک‌کردن فلش‌ها و دایره‌ها';
+    eraser.addEventListener('click', function () { shapes = []; redrawShapes(); });
+    drow.appendChild(eraser);
+    box.appendChild(drow);
+    var box = document.createElement('div');
+    box.className = 'ch-page-box';
+    var board = buildBoardEl(fenToCells(fens[idx].split(' ')[0]), cfg, set);
     box.appendChild(board);
 
     if (!cfg.st) {
@@ -211,7 +400,7 @@
       var count = ctl.querySelector('.ch-count');
       var playBtn = ctl.querySelector('[data-a="play"]');
       function show() {
-        fillBoard(board, fens[idx].split(' ')[0], themeOf(cfg.b), set);
+        fillBoard(board, fens[idx].split(' ')[0], cfg, set);
         count.textContent = idx + '/' + (fens.length - 1);
         playBtn.innerHTML = auto
           ? '<i class="fas fa-pause"></i>'
@@ -269,242 +458,324 @@
     document.head.appendChild(s);
   }
 
-  function openBuilder(onInsert) {
+  function openBuilder(onInsert, existingCfg, existingNode) {
     injectCss();
     ensureChess(function () {
-      var ov = document.getElementById('bpModal');
-      if (ov) ov.remove();
-      ov = document.createElement('div');
-      ov.id = 'bpModal';
-      ov.className = 'bp-modal';
-      ov.innerHTML =
-        '<div class="bp-box">' +
-          '<div class="bp-head"><h3><i class="fas fa-chess-board"></i> ایجاد صفحه</h3><button type="button" id="bpClose">بستن</button></div>' +
-          '<div class="bp-body">' +
-            '<div class="bp-bwrap" id="bpBoardWrap"></div>' +
-            '<div class="bp-side">' +
-              '<div class="bp-tabs"><button type="button" id="bpTabPlace" class="on">چینش مهره</button><button type="button" id="bpTabMoves">حرکت‌ها</button></div>' +
-              '<div class="bp-pal" id="bpPal"></div>' +
-              '<p class="bp-hint" id="bpHint"></p>' +
-              '<div class="bp-movelist" id="bpMoves" hidden></div>' +
-              '<div class="bp-row"><label>نوبت:</label><select id="bpTurn"><option value="w">سفید</option><option value="b">سیاه</option></select>' +
-                '<button type="button" id="bpUndo" hidden style="border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:.35rem .7rem;cursor:pointer;font-family:inherit">برگردان آخرین حرکت</button></div>' +
-              '<div class="bp-row"><label>تنظیمات صفحه — رنگ:</label><select id="bpBoard"></select><label>مهره:</label><select id="bpSet"></select></div>' +
-              '<div class="bp-row"><label>کپشن:</label><input id="bpCap" type="text" placeholder="مثلاً: سیسیلی نایدروف — صفحهٔ اصلی" style="flex:1;min-width:160px" /></div>' +
+      loadCatalog().then(function () {
+        var defs = userDefaults();
+        var ov = document.getElementById('bpModal');
+        if (ov) ov.remove();
+        ov = document.createElement('div');
+        ov.id = 'bpModal';
+        ov.className = 'bp-modal';
+        ov.innerHTML =
+          '<div class="bp-box">' +
+            '<div class="bp-head"><h3><i class="fas fa-chess-board"></i> ' + (existingCfg ? 'ویرایش صفحه' : 'ایجاد صفحه') + '</h3><button type="button" id="bpClose">بستن</button></div>' +
+            '<div class="bp-body">' +
+              '<div class="bp-bwrap" id="bpBoardWrap"></div>' +
+              '<div class="bp-side">' +
+                '<div class="bp-tabs"><button type="button" id="bpTabPlace" class="on">چینش مهره</button><button type="button" id="bpTabMoves">حرکت‌ها</button></div>' +
+                '<div class="bp-pal" id="bpPal"></div>' +
+                '<p class="bp-hint" id="bpHint"></p>' +
+                '<div class="bp-movelist" id="bpMoves" hidden></div>' +
+                '<div class="bp-row"><label>نوبت:</label><select id="bpTurn"><option value="w">سفید</option><option value="b">سیاه</option></select>' +
+                  '<button type="button" id="bpUndo" hidden style="border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:.35rem .7rem;cursor:pointer;font-family:inherit">برگردان آخرین حرکت</button></div>' +
+                '<div class="bp-row"><label>تنظیمات صفحه — تخته:</label><select id="bpBoard"></select><label>مهره:</label><select id="bpSet"></select></div>' +
+                '<div class="bp-row"><label>کپشن:</label><input id="bpCap" type="text" placeholder="مثلاً: سیسیلی نایدروف — صفحهٔ اصلی" style="flex:1;min-width:160px" /></div>' +
+              '</div>' +
             '</div>' +
-          '</div>' +
-          '<div class="bp-foot">' +
-            '<button type="button" class="primary" id="bpInsPage"><i class="fas fa-cube"></i> درج صفحهٔ تعاملی</button>' +
-            '<button type="button" id="bpInsPic"><i class="fas fa-image"></i> درج فقط عکس</button>' +
-            '<button type="button" class="ghost" id="bpReset"><i class="fas fa-rotate-left"></i> شروع موقعیت</button>' +
-            '<button type="button" class="ghost" id="bpClear"><i class="fas fa-eraser"></i> صفحهٔ خالی</button>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(ov);
+            '<div class="bp-foot">' +
+              '<button type="button" class="primary" id="bpInsPage"><i class="fas fa-cube"></i> ' + (existingCfg ? 'ذخیرهٔ تغییرات' : 'درج صفحهٔ تعاملی') + '</button>' +
+              '<button type="button" id="bpInsPic"><i class="fas fa-image"></i> ' + (existingCfg ? 'تبدیل به فقط عکس' : 'درج فقط عکس') + '</button>' +
+              '<button type="button" class="ghost" id="bpReset"><i class="fas fa-rotate-left"></i> شروع موقعیت</button>' +
+              '<button type="button" class="ghost" id="bpClear"><i class="fas fa-eraser"></i> صفحهٔ خالی</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(ov);
 
-      var S = {
-        mode: 'place', sel: 'wp', cells: fenToCells(startFen()),
-        turn: 'w', moves: [], from: null, startPlacement: startFen()
-      };
-      var wrapEl = ov.querySelector('#bpBoardWrap');
-      var palEl = ov.querySelector('#bpPal');
-      var movesEl = ov.querySelector('#bpMoves');
-      var hintEl = ov.querySelector('#bpHint');
-      var undoBtn = ov.querySelector('#bpUndo');
-      var turnSel = ov.querySelector('#bpTurn');
-      var boardSel = ov.querySelector('#bpBoard');
-      var setSel = ov.querySelector('#bpSet');
-
-      BOARD_THEMES.forEach(function (t) {
-        var o = document.createElement('option');
-        o.value = t.k;
-        o.textContent = t.n;
-        boardSel.appendChild(o);
-      });
-      PIECE_SETS.forEach(function (k) {
-        var o = document.createElement('option');
-        o.value = k;
-        o.textContent = k;
-        setSel.appendChild(o);
-      });
-      boardSel.value = 'start';
-      setSel.value = 'neo';
-
-      var PALETTE = ['wp', 'wn', 'wb', 'wr', 'wq', 'wk', 'bp', 'bn', 'bb', 'br', 'bq', 'bk', 'del'];
-      function palSet() { return PIECE_SETS.indexOf(setSel.value) >= 0 ? setSel.value : 'neo'; }
-      function buildPal() {
-        palEl.innerHTML = '';
-        PALETTE.forEach(function (code) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.dataset.code = code;
-          if (code === 'del') {
-            b.innerHTML = '<span style="font-size:1.2rem">🗑</span>';
-            b.title = 'پاک‌کردن خانه';
-          } else {
-            b.appendChild(makePiece(code[0] === 'w' ? code[1].toUpperCase() : code[1], palSet()));
-          }
-          palEl.appendChild(b);
-        });
-        markPal();
-      }
-      function markPal() {
-        palEl.querySelectorAll('button').forEach(function (b) {
-          b.classList.toggle('on', b.dataset.code === S.sel);
-        });
-      }
-      function redrawBuilder() {
-        wrapEl.innerHTML = '';
-        var b = buildBoardEl(S.cells, themeOf(boardSel.value), palSet());
-        b.classList.add('ch-board-picker');
-        b.addEventListener('click', onSqClick);
-        wrapEl.appendChild(b);
-      }
-      function idxToName(i) { return String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8)); }
-      function nameToIdx(n) { return (8 - (+n[1])) * 8 + (n.charCodeAt(0) - 97); }
-      function refreshMoves() {
-        if (!S.moves.length) { movesEl.hidden = true; undoBtn.hidden = true; return; }
-        movesEl.hidden = false;
-        undoBtn.hidden = false;
-        movesEl.textContent = S.moves.map(function (m, i2) { return (i2 + 1) + '. ' + m[1]; }).join('   ');
-      }
-      function clearMarks() {
-        wrapEl.querySelectorAll('.ch-sq.sel, .ch-sq.dst').forEach(function (x) {
-          x.classList.remove('sel', 'dst');
-        });
-      }
-      function onSqClick(ev) {
-        var sq = ev.target.closest('.ch-sq');
-        if (!sq) return;
-        var i = +sq.dataset.i;
-        if (S.mode === 'place') {
-          if (S.sel === 'del') S.cells[i] = '';
-          else S.cells[i] = S.sel[0] === 'w' ? S.sel[1].toUpperCase() : S.sel[1];
-          redrawBuilder();
-          return;
+        /* حالت اولیه: ویرایش بلوک موجود یا موقعیت شروع */
+        var S = {
+          mode: 'place', sel: 'wp',
+          cells: fenToCells(startFen()),
+          turn: 'w', moves: [], from: null,
+          startPlacement: startFen(),
+          node: existingNode || null,
+        };
+        if (existingCfg) {
+          try {
+            S.startPlacement = String(existingCfg.s || existingCfg.fen).split(' ')[0];
+            S.cells = fenToCells(S.startPlacement);
+            S.moves = Array.isArray(existingCfg.m) ? existingCfg.m.slice() : [];
+            var lastFen = String(existingCfg.fen || existingCfg.s || '');
+            if (lastFen.split(' ')[1]) S.turn = lastFen.split(' ')[1];
+          } catch (e) {}
         }
-        if (!window.Chess) { toastMsg('کتابخانهٔ شطرنج در دسترس نیست'); return; }
-        if (S.from != null) {
-          var from = S.from;
-          clearMarks();
+        var wrapEl = ov.querySelector('#bpBoardWrap');
+        var palEl = ov.querySelector('#bpPal');
+        var movesEl = ov.querySelector('#bpMoves');
+        var hintEl = ov.querySelector('#bpHint');
+        var undoBtn = ov.querySelector('#bpUndo');
+        var turnSel = ov.querySelector('#bpTurn');
+        var boardSel = ov.querySelector('#bpBoard');
+        var setSel = ov.querySelector('#bpSet');
+        turnSel.value = S.turn;
+
+        /* کاتالوگ تخته/مهره = کاتالوگ تنظیمات خودِ سایت */
+        CATALOG.boards.forEach(function (f) {
+          var o = document.createElement('option');
+          o.value = f.replace(/\.(png|webp|jpe?g)$/i, '');
+          o.textContent = o.value;
+          boardSel.appendChild(o);
+        });
+        CATALOG.sets.forEach(function (k) {
+          var o = document.createElement('option');
+          o.value = k;
+          o.textContent = k;
+          setSel.appendChild(o);
+        });
+        boardSel.value = (existingCfg && existingCfg.b) ? existingCfg.b : defs.board;
+        if (!boardSel.value) boardSel.value = CATALOG.boards[0].replace(/\.(png|webp|jpe?g)$/i, '');
+        setSel.value = (existingCfg && existingCfg.p && CATALOG.sets.indexOf(existingCfg.p) >= 0)
+          ? existingCfg.p : defs.pieceSet;
+        if (CATALOG.sets.indexOf(setSel.value) < 0) setSel.value = CATALOG.sets[0] || 'neo';
+        if (existingCfg && existingCfg.cap) ov.querySelector('#bpCap').value = existingCfg.cap;
+
+        var PALETTE = ['wp', 'wn', 'wb', 'wr', 'wq', 'wk', 'bp', 'bn', 'bb', 'br', 'bq', 'bk', 'del'];
+        function palSet() { return CATALOG.sets.indexOf(setSel.value) >= 0 ? setSel.value : (CATALOG.sets[0] || 'neo'); }
+        function buildPal() {
+          palEl.innerHTML = '';
+          PALETTE.forEach(function (code) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.code = code;
+            if (code === 'del') {
+              b.innerHTML = '<span style="font-size:1.2rem">🗑</span>';
+              b.title = 'پاک‌کردن خانه (برای حذف کل بلوک، در ویرایشگر روی بلوک بزن)';
+            } else {
+              b.appendChild(makePiece(code[0] === 'w' ? code[1].toUpperCase() : code[1], palSet()));
+            }
+            palEl.appendChild(b);
+          });
+          markPal();
+        }
+        function markPal() {
+          palEl.querySelectorAll('button').forEach(function (b) {
+            b.classList.toggle('on', b.dataset.code === S.sel);
+          });
+        }
+        function redrawBuilder() {
+          wrapEl.innerHTML = '';
+          var b = buildBoardEl(S.cells, { b: boardSel.value }, palSet());
+          b.classList.add('ch-board-picker');
+          b.addEventListener('click', onSqClick);
+          wrapEl.appendChild(b);
+        }
+        function idxToName(i) { return String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8)); }
+        function nameToIdx(n) { return (8 - (+n[1])) * 8 + (n.charCodeAt(0) - 97); }
+        function refreshMoves() {
+          if (!S.moves.length) { movesEl.hidden = true; undoBtn.hidden = true; return; }
+          movesEl.hidden = false;
+          undoBtn.hidden = false;
+          movesEl.textContent = S.moves.map(function (m, i2) { return (i2 + 1) + '. ' + m[1]; }).join('   ');
+        }
+        function clearMarks() {
+          wrapEl.querySelectorAll('.ch-sq.sel, .ch-sq.dst').forEach(function (x) {
+            x.classList.remove('sel', 'dst');
+          });
+        }
+        function onSqClick(ev) {
+          var sq = ev.target.closest('.ch-sq');
+          if (!sq) return;
+          var i = +sq.dataset.i;
+          if (S.mode === 'place') {
+            if (S.sel === 'del') S.cells[i] = '';
+            else S.cells[i] = S.sel[0] === 'w' ? S.sel[1].toUpperCase() : S.sel[1];
+            redrawBuilder();
+            return;
+          }
+          if (!window.Chess) { toastMsg('کتابخانهٔ شطرنج در دسترس نیست'); return; }
+          if (S.from != null) {
+            var from = S.from;
+            clearMarks();
+            S.from = null;
+            if (from === i) return;
+            var g2 = new Chess();
+            g2.load(cellsToFen(S.cells) + ' ' + S.turn + ' - - 0 1');
+            var mv = g2.move({ from: idxToName(from), to: idxToName(i), promotion: 'q' });
+            if (!mv) { toastMsg('این حرکت مجاز نیست'); redrawBuilder(); return; }
+            S.moves.push([mv.from + mv.to + (mv.promotion || ''), mv.san, g2.fen()]);
+            S.cells = fenToCells(g2.fen().split(' ')[0]);
+            S.turn = g2.turn();
+            turnSel.value = S.turn;
+            redrawBuilder();
+            refreshMoves();
+            return;
+          }
+          var v = S.cells[i];
+          if (!v) return;
+          /* 🔧 v6.2 — اگر مهرهٔ طرف مقابل را زدی، نوبت خودکار عوض می‌شود
+             (دیگر «هیچ‌ اتفاقی نمی‌افتد») */
+          if ((v === v.toUpperCase() ? 'w' : 'b') !== S.turn) {
+            S.turn = (v === v.toUpperCase() ? 'w' : 'b');
+            turnSel.value = S.turn;
+            toastMsg('نوبت به «' + (S.turn === 'w' ? 'سفید' : 'سیاه') + '» تغییر کرد');
+          }
+          sq.classList.add('sel');
+          S.from = i;
+          try {
+            var g = new Chess();
+            g.load(cellsToFen(S.cells) + ' ' + S.turn + ' - - 0 1');
+            var board = wrapEl.querySelector('.ch-board');
+            g.moves({ square: idxToName(i), verbose: true }).forEach(function (m) {
+              var t = nameToIdx(m.to);
+              if (t >= 0 && board.children[t]) board.children[t].classList.add('dst');
+            });
+          } catch (e) {}
+        }
+        function setMode(m) {
+          S.mode = m;
           S.from = null;
-          if (from === i) return;
-          var g2 = new Chess();
-          g2.load(cellsToFen(S.cells) + ' ' + S.turn + ' - - 0 1');
-          var mv = g2.move({ from: idxToName(from), to: idxToName(i), promotion: 'q' });
-          if (!mv) { toastMsg('این حرکت مجاز نیست'); redrawBuilder(); return; }
-          S.moves.push([mv.from + mv.to + (mv.promotion || ''), mv.san, g2.fen()]);
-          S.cells = fenToCells(g2.fen().split(' ')[0]);
-          S.turn = g2.turn();
+          ov.querySelector('#bpTabPlace').classList.toggle('on', m === 'place');
+          ov.querySelector('#bpTabMoves').classList.toggle('on', m === 'moves');
+          movesEl.hidden = m !== 'moves' || !S.moves.length;
+          undoBtn.hidden = m !== 'moves';
+          hintEl.textContent = m === 'place'
+            ? 'مهره را از جعبه انتخاب کن و روی خانه بزن. 🗑 = پاک‌کردن خانه؛ «شروع موقعیت» = چیدمان اولیه؛ «صفحهٔ خالی» = از صفر. حذفِ کل بلوک از داخل ویرایشگر است (کلیک روی بلوک).'
+            : 'مبدأ را کلیک کن (نقطهٔ آبی = مقصدهای مجاز) بعد مقصد. اگر مهرهٔ طرف مقابل را بزنی نوبت خودکار عوض می‌شود. صفحهٔ نهایی همیشه از حرکت آخر باز می‌شود.';
+          redrawBuilder();
+        }
+
+        palEl.addEventListener('click', function (ev) {
+          var b = ev.target.closest('button');
+          if (!b) return;
+          S.sel = b.dataset.code;
+          markPal();
+          if (S.mode !== 'place') setMode('place');
+        });
+        boardSel.addEventListener('change', redrawBuilder);
+        setSel.addEventListener('change', function () { buildPal(); redrawBuilder(); });
+        turnSel.addEventListener('change', function () { S.turn = turnSel.value; });
+        undoBtn.addEventListener('click', function () {
+          if (!S.moves.length) return;
+          S.moves.pop();
+          var fen = (S.moves.length ? S.moves[S.moves.length - 1][2] : (S.startPlacement + ' w - - 0 1'));
+          var g = new Chess();
+          if (g.load(fen)) {
+            S.cells = fenToCells(g.fen().split(' ')[0]);
+            S.turn = g.turn();
+          }
           turnSel.value = S.turn;
           redrawBuilder();
           refreshMoves();
-          return;
-        }
-        var v = S.cells[i];
-        if (!v) return;
-        if ((v === v.toUpperCase() ? 'w' : 'b') !== S.turn) {
-          toastMsg('نوبتِ «' + (S.turn === 'w' ? 'سفید' : 'سیاه') + '» است');
-          return;
-        }
-        sq.classList.add('sel');
-        S.from = i;
-        try {
-          var g = new Chess();
-          g.load(cellsToFen(S.cells) + ' ' + S.turn + ' - - 0 1');
-          var board = wrapEl.querySelector('.ch-board');
-          g.moves({ square: idxToName(i), verbose: true }).forEach(function (m) {
-            var t = nameToIdx(m.to);
-            if (t >= 0 && board.children[t]) board.children[t].classList.add('dst');
-          });
-        } catch (e) {}
-      }
-      function setMode(m) {
-        S.mode = m;
-        S.from = null;
-        ov.querySelector('#bpTabPlace').classList.toggle('on', m === 'place');
-        ov.querySelector('#bpTabMoves').classList.toggle('on', m === 'moves');
-        movesEl.hidden = m !== 'moves' || !S.moves.length;
-        undoBtn.hidden = m !== 'moves';
-        hintEl.textContent = m === 'place'
-          ? 'مهره را از جعبه انتخاب کن و روی خانه بزن. «حذف» = پاک‌کردن خانه، «شروع موقعیت» = چیدمان اولیه، «صفحهٔ خالی» = از صفر.'
-          : 'از موقعیتِ فعلی حرکت‌ها را با کلیک (مبدأ ← مقصد) بساز — مثلاً حرکات سیسیلی نایدروف. صفحهٔ ساخته‌شده همیشه از حرکت آخر باز می‌شود.';
-        redrawBuilder();
-      }
+        });
+        ov.querySelector('#bpReset').addEventListener('click', function () {
+          S.cells = fenToCells(startFen());
+          S.moves = [];
+          S.turn = 'w';
+          turnSel.value = 'w';
+          redrawBuilder();
+          refreshMoves();
+        });
+        ov.querySelector('#bpClear').addEventListener('click', function () {
+          S.cells = fenToCells('8/8/8/8/8/8/8/8');
+          S.moves = [];
+          S.turn = 'w';
+          turnSel.value = 'w';
+          redrawBuilder();
+          refreshMoves();
+        });
+        ov.querySelector('#bpClose').addEventListener('click', function () { ov.classList.remove('open'); });
+        ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.classList.remove('open'); });
 
-      palEl.addEventListener('click', function (ev) {
-        var b = ev.target.closest('button');
-        if (!b) return;
-        S.sel = b.dataset.code;
-        markPal();
-        if (S.mode !== 'place') setMode('place');
-      });
-      boardSel.addEventListener('change', redrawBuilder);
-      setSel.addEventListener('change', function () { buildPal(); redrawBuilder(); });
-      turnSel.addEventListener('change', function () { S.turn = turnSel.value; });
-      undoBtn.addEventListener('click', function () {
-        if (!S.moves.length) return;
-        S.moves.pop();
-        var fen = (S.moves.length ? S.moves[S.moves.length - 1][2] : (S.startPlacement + ' w - - 0 1'));
-        var g = new Chess();
-        if (g.load(fen)) {
-          S.cells = fenToCells(g.fen().split(' ')[0]);
-          S.turn = g.turn();
+        function currentCfg(st) {
+          return {
+            fen: cellsToFen(S.cells) + ' ' + S.turn + ' - - 0 1',
+            s: S.startPlacement + ' w - - 0 1',
+            m: S.moves,
+            b: boardSel.value,
+            p: palSet(),
+            cap: (ov.querySelector('#bpCap').value || '').trim(),
+            st: st ? 1 : 0,
+          };
         }
-        turnSel.value = S.turn;
-        redrawBuilder();
-        refreshMoves();
-      });
-      ov.querySelector('#bpReset').addEventListener('click', function () {
-        S.cells = fenToCells(startFen());
-        S.moves = [];
-        S.turn = 'w';
-        turnSel.value = 'w';
-        redrawBuilder();
-        refreshMoves();
-      });
-      ov.querySelector('#bpClear').addEventListener('click', function () {
-        S.cells = fenToCells('8/8/8/8/8/8/8/8');
-        S.moves = [];
-        S.turn = 'w';
-        turnSel.value = 'w';
-        redrawBuilder();
-        refreshMoves();
-      });
-      ov.querySelector('#bpClose').addEventListener('click', function () { ov.classList.remove('open'); });
-      ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.classList.remove('open'); });
+        function finish(st) {
+          var cfg = currentCfg(st);
+          var html = '<div class="ch-page" data-cfg="' + escAttrJson(cfg) + '"></div>';
+          ov.classList.remove('open');
+          onInsert(html, cfg, S.node);
+        }
+        ov.querySelector('#bpInsPage').addEventListener('click', function () { finish(false); });
+        ov.querySelector('#bpInsPic').addEventListener('click', function () { finish(true); });
 
-      function currentCfg(st) {
-        return {
-          fen: cellsToFen(S.cells) + ' ' + S.turn + ' - - 0 1',
-          s: S.startPlacement + ' w - - 0 1',
-          m: S.moves,
-          b: boardSel.value,
-          p: palSet(),
-          cap: (ov.querySelector('#bpCap').value || '').trim(),
-          st: st ? 1 : 0
-        };
-      }
-      ov.querySelector('#bpInsPage').addEventListener('click', function () {
-        var html = '<div class="ch-page" data-cfg="' + escAttrJson(currentCfg(false)) + '"></div>';
-        ov.classList.remove('open');
-        onInsert(html);
+        buildPal();
+        setMode(existingCfg ? 'place' : 'place');
+        if (existingCfg && S.moves.length) setMode('moves');
+        ov.classList.add('open');
+        if (!existingCfg) ov.querySelector('#bpCap').value = '';
       });
-      ov.querySelector('#bpInsPic').addEventListener('click', function () {
-        var html = '<div class="ch-page" data-cfg="' + escAttrJson(currentCfg(true)) + '"></div>';
-        ov.classList.remove('open');
-        onInsert(html);
-      });
-
-      buildPal();
-      setMode('place');
-      ov.classList.add('open');
-      var caps = ov.querySelector('#bpCap');
-      if (caps) caps.value = '';
     });
   }
 
-  /* ═══════ آب‌رسانی خودکار — بلوک‌ها در هر صفحه‌ای رندر می‌شوند ═══════ */
+  /* ═══════ منوی ویرایش/حذف بلوک در ویرایشگر ═══════ */
+  function attachEditorMenu(editorEl) {
+    if (!editorEl || editorEl._chPageMenu) return;
+    editorEl._chPageMenu = true;
+    var menu = null;
+    function closeMenu() {
+      if (menu) { menu.remove(); menu = null; }
+    }
+    editorEl.addEventListener('click', function (ev) {
+      var block = ev.target.closest('.ch-page[data-cfg]');
+      closeMenu();
+      if (!block) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      injectCss();
+      menu = document.createElement('div');
+      menu.className = 'ch-editmenu';
+      menu.innerHTML =
+        '<button type="button" data-m="edit"><i class="fas fa-pen"></i> ویرایش</button>' +
+        '<button type="button" data-m="del" class="del"><i class="fas fa-trash"></i> حذف</button>';
+      var rect = block.getBoundingClientRect();
+      var hostRect = editorEl.getBoundingClientRect();
+      menu.style.top = Math.max(4, rect.top - hostRect.top - 40) + 'px';
+      menu.style.left = Math.max(4, rect.left - hostRect.left) + 'px';
+      editorEl.style.position = editorEl.style.position || 'relative';
+      editorEl.appendChild(menu);
+      menu.addEventListener('click', function (e2) {
+        var b = e2.target.closest('[data-m]');
+        if (!b) return;
+        e2.preventDefault();
+        e2.stopPropagation();
+        if (b.dataset.m === 'del') {
+          /* حذف کامل بلوک — یک بار */
+          block.remove();
+          closeMenu();
+          editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+          editorEl.dispatchEvent(new Event('chpage:removed', { bubbles: true }));
+          return;
+        }
+        /* ویرایش: بلوک تا پس از ذخیره باقی می‌ماند و بعد جایگزین می‌شود */
+        var cfg = null;
+        try { cfg = JSON.parse(unEscAttr(block.getAttribute('data-cfg'))); } catch (e3) {}
+        closeMenu();
+        openBuilder(function (html, newCfg, node) {
+          var holder = document.createElement('div');
+          holder.innerHTML = html;
+          var fresh = holder.firstChild;
+          if (node && node.parentNode) node.parentNode.replaceChild(fresh, node);
+          else block.parentNode.replaceChild(fresh, block);
+          editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+          editorEl.dispatchEvent(new Event('chpage:changed', { bubbles: true }));
+        }, cfg, block);
+      });
+    });
+    document.addEventListener('click', function (ev) {
+      if (menu && !menu.contains(ev.target)) closeMenu();
+    }, true);
+  }
+
+  /* ═══════ آب‌رسانی خودکار ═══════ */
   function hydrate(root) {
     injectCss();
     var scope = root && root.querySelectorAll ? root : document;
@@ -536,7 +807,7 @@
   window.BoardPages = {
     hydrate: hydrate,
     openBuilder: openBuilder,
-    themes: BOARD_THEMES,
-    sets: PIECE_SETS
+    attachEditorMenu: attachEditorMenu,
+    catalog: CATALOG,
   };
 })();

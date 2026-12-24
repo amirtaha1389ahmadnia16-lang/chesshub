@@ -243,12 +243,22 @@
     }, (job.movetimeMs || 0) + 8000);
   }
 
+  /* 🔧 v6.2 — اگر یک استریم بی‌نهایت (تحلیل زنده) در حال اجراست و درخواستِ
+     «پرسش» (مرور بازی/بات/…) پشتش صف شده، استریم متوقف می‌شود تا صف جلو برود.
+     رفع گیرِ همیشگی «انجین دارد بازی را تحلیل می‌کند…» در مرور بازی */
+  function preemptStream() {
+    try {
+      if (busy && queue[0] && queue[0].streaming && worker) worker.postMessage("stop");
+    } catch (e) {}
+  }
+
   // fen ← موقعیت؛ opts: {movetime, depth, skill, multiPV}
   // در حال بوت شدن انجین، درخواست‌ها صف می‌شوند تا «uciok» برسد
   function ask(fen, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
       init();
+      preemptStream();
       if (typeof Worker === "undefined") {
         resolve({ move: null, score: null, pv: [], bestUci: null });
         return;
@@ -276,6 +286,7 @@
   function stream(fen, opts, onUpdate, onDone) {
     opts = opts || {};
     const handle = { stopped: false, _job: null, stop: null };
+    preemptStream(); // استریم جدید، استریم قبلی را جایگزین می‌کند
     handle.stop = function () {
       if (handle.stopped) return;
       handle.stopped = true;

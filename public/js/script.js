@@ -1677,7 +1677,7 @@ function initMobileMenu() {
   const ENGINE_META_STORE = "meta";
   const ENGINE_ACTIVE_KEY = "chesshub_engine_active";
   const ENGINE_PROMPT_KEY = "chesshub_engine_prompt_dismissed";
-  const ENGINE_DEFAULT_ID = "sf18lite";
+  const ENGINE_DEFAULT_ID = "sf19lite";
 
   // کاتالوگ رسمی انجین‌ها — 5 انجین (نسخه‌های رسمی single؛ سازگار با همهٔ هاست‌ها)
   const ENGINE_CATALOG = [
@@ -1697,10 +1697,10 @@ function initMobileMenu() {
     },
     {
       id: "sf19lite", label: "Stockfish 19 Lite", version: "19.0.1", sizeBytes: 1900000,
-      desc: "سبک‌ترین نسخهٔ رسمی 19 — دانلود سریع، شروع آنی",
-      tag: "سریع",
-      js: "https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.js",
-      wasm: "https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.wasm",
+      desc: "انجین پیش‌فرض سایت — فقط ۲ مگابایت، از هاست خودِ سایت (سریع و همیشه در دسترس)",
+      tag: "پیش‌فرض",
+      js: "/engine/stockfish-19-lite-single.js",
+      wasm: "/engine/stockfish-19-lite-single.wasm",
     },
     {
       id: "sf18lite", label: "Stockfish 18 Lite", version: "18.0.8", sizeBytes: 7300000,
@@ -1969,64 +1969,21 @@ function initMobileMenu() {
 
   /* ---- کادر دعوت دانلود انجین (فقط اولین ورود) ---- */
   function initEnginePrompt() {
-    const mount = document.getElementById("enginePromptMount");
-    if (!mount) return;
+    /* 🔧 v6.2 — دانلود خودکار انجین پیش‌فرض (Stockfish 19 Lite دومیگابایتی، از
+       هاست خودِ سایت) در اولین ورود — بی‌سروصدا در پس‌زمینه، بدون مودال.
+       اگر ناموفق بود (آفلاین) دفعهٔ بعد دوباره تلاش می‌شود. */
+    if (!window.EngineStore) return;
     EngineStore.listDownloaded().then(function (list) {
-      if (list.length || EngineStore.promptDismissed()) return;
-      mount.innerHTML =
-        '<div class="gh-dialog-overlay engine-prompt" id="enginePrompt" data-tone="engine">' +
-          '<div class="gh-dialog" role="dialog" aria-modal="true">' +
-            '<div class="gh-dialog-icon"><i class="fas fa-microchip"></i></div>' +
-            '<h3 class="gh-dialog-title">دانلود انجین Stockfish</h3>' +
-            '<p class="gh-dialog-desc">برای مرور دقیق بازی‌ها، می‌توانید موتور انجین اصل (Stockfish) را یک بار دانلود کنید. پس از دانلود، در مرورگر شما ذخیره می‌شود و دفعات بعد نیازی به دانلود دوباره نیست. <b>(حدود 7 مگابایت)</b></p>' +
-            '<div class="engine-prog" id="enginePromptProg"><div class="engine-prog-fill"></div></div>' +
-            '<div class="engine-prog-pct" id="enginePromptPct"></div>' +
-            '<div class="gh-dialog-actions">' +
-              '<button type="button" class="gh-btn gh-btn-save" id="enginePromptOk"><i class="fas fa-download"></i> دانلود انجین</button>' +
-              '<button type="button" class="gh-btn gh-btn-muted" id="enginePromptNo">فعلاً نه</button>' +
-              '<a class="gh-link" href="settings.html#engine-section">می‌توانید بعداً از بخش تنظیمات، انجین را دانلود کنید.</a>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      const ov = document.getElementById("enginePrompt");
-      requestAnimationFrame(function () { ov.classList.add("open"); });
-
-      function hide() { ov.classList.remove("open"); }
-
-      document.getElementById("enginePromptNo").addEventListener("click", function () {
-        EngineStore.dismissPrompt();
-        hide();
-      });
-      ov.addEventListener("click", function (e) { if (e.target === ov) hide(); });
-      document.getElementById("enginePromptOk").addEventListener("click", function () {
-        const btn = this;
-        const prog = document.getElementById("enginePromptProg");
-        const fill = prog.querySelector(".engine-prog-fill");
-        const pct = document.getElementById("enginePromptPct");
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> در حال دانلود…';
-        prog.classList.add("show");
-        EngineStore.download(ENGINE_DEFAULT_ID, function (p) {
-          fill.style.width = p + "%";
-          pct.textContent = faNum(p) + "٪";
+      if (list.length || EngineStore._autoStarted) return;
+      EngineStore._autoStarted = true;
+      EngineStore.download(ENGINE_DEFAULT_ID)
+        .then(function () {
+          document.dispatchEvent(new CustomEvent("engineStoreChanged"));
+          if (window.GameReview && GameReview.showToast) {
+            GameReview.showToast("♟ انجین Stockfish آماده شد — تحلیل‌ها دقیق‌تر می‌شوند");
+          }
         })
-          .then(function () {
-            hide();
-            if (window.GameReview && GameReview.showToast) {
-              GameReview.showToast("انجین ذخیره شد — از این به بعد در مرور بازی استفاده می‌شود");
-            }
-          })
-          .catch(function (err) {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-download"></i> تلاش مجدد';
-            prog.classList.remove("show");
-            pct.textContent = "";
-            console.warn("[EngineStore] دانلود ناموفق:", err && err.message);
-            if (window.GameReview && GameReview.showToast) {
-              GameReview.showToast("دانلود ناموفق بود — اینترنت را بررسی کن");
-            }
-          });
-      });
+        .catch(function () { EngineStore._autoStarted = false; });
     });
   }
 

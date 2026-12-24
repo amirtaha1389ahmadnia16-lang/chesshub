@@ -31,8 +31,17 @@
   })();
   /* پرچم اپ — صفحه‌ها با window.CH_APP رفتار اپ را می‌شناسند (بدون پاپ‌آپ و…) */
   try { window.CH_APP = IN_APP; window.CH_REMOTE = REMOTE; } catch (e) {}
-  var APP_VER = '6.0';
+  var APP_VER = '6.2';
   var APP_HEADER = { 'x-chesshub-app': 'chesshub-app-' + APP_VER };
+
+  /* 🔧 v6.2 — هات‌فیکس: هر بار که اپ آنلاین است، فایل اصلاحیِ سرور تازه
+     دریافت و اجرا می‌شود؛ فیکس‌های آینده بدون نصب مجدد به اپ می‌رسند. */
+  try {
+    var hf = document.createElement('script');
+    hf.src = REMOTE + '/app-offline/hotfix.js?_=' + Date.now();
+    hf.onerror = function () {};
+    (document.head || document.documentElement).appendChild(hf);
+  } catch (e) {}
 
   /* ---------- ابزارهای کوچک ---------- */
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
