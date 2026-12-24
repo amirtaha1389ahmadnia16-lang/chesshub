@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
-  <script src="/app-offline/offline-core.js?v=62"></script> <!-- هستهٔ آفلاین اپ -->
+  <script src="/app-offline/offline-core.js?v=63"></script> <!-- هستهٔ آفلاین اپ -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="مقالات شطرنج ChessHub — آموزش، استراتژی، تاریخچه و نکات حرفه‌ای + انتشار مستقیم مقاله توسط کاربران" />
@@ -99,12 +99,9 @@
               </div>
             </div>
             <div class="w-field">
-              <label>آیکن کارت مقاله</label>
-              <div class="w-icon-row">
-                <span class="w-icon-preview" id="wIconPreview"><i class="fas fa-book-open"></i></span>
-                <select id="wIcon"></select>
-              </div>
-              <div class="w-hint">آیکن کارت را از همان مجموعهٔ آیکن‌های «گشایش همکاری» انتخاب کن.</div>
+              <label>آیکن کارت مقاله <span class="w-hint" style="display:inline">– روی آیکن مورد نظر کلیک کن</span></label>
+              <div class="icon-grid" id="wIconGrid"></div>
+              <input type="hidden" id="wIcon" value="fas fa-book-open" />
             </div>
             <div class="w-field">
               <label>عنوان مقاله <span class="req">*</span></label>
@@ -129,13 +126,26 @@
           <div class="w-card-body">
             <div class="w-field">
               <label>متن مقاله <span class="req">*</span></label>
-              <textarea id="wBody" maxlength="40000" placeholder="مقاله‌ات را این‌جا بنویس…"></textarea>
+              <!-- 🔧 v6.4 — تول‌بار مدرن: کاربر دیگر # یا علامت تایپ نمی‌کند -->
+              <div class="editor-toolbar" id="wToolbar">
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="h2" type="button"><i class="fas fa-heading"></i> عنوان</button>
+                  <button class="tool-btn" data-tag="h3" type="button"><i class="fas fa-heading"></i> زیرعنوان</button>
+                  <button class="tool-btn" data-tag="p" type="button"><i class="fas fa-paragraph"></i> متن</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="ul" type="button"><i class="fas fa-list-ul"></i> فهرست</button>
+                  <button class="tool-btn" data-tag="b" type="button"><i class="fas fa-bold"></i> پررنگ</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="quote" type="button"><i class="fas fa-quote-right"></i> نقل‌قول</button>
+                  <button class="tool-btn" data-tag="hr" type="button"><i class="fas fa-minus"></i> خط جداکننده</button>
+                </div>
+              </div>
+              <textarea id="wBody" maxlength="40000" placeholder="مقاله‌ات را این‌جا بنویس — یا از دکمه‌های بالای کادر استفاده کن…"></textarea>
               <div class="w-hint">
-                <b>راهنمای قالب‌بندی ساده:</b>
-                خطی که با <b>##</b> شروع شود → تیتر فرعی &nbsp;|&nbsp;
-                خطی که با <b>-</b> شروع شود → فهرست گلوله‌ای &nbsp;|&nbsp;
-                خط خالی → پاراگراف جدید.
-                هر خط عادی یک پاراگراف کامل مقاله است.
+                با دکمه‌های بالای کادر قالب‌بندی کن: <b>عنوان</b> خط فعلی را تیتر می‌کند،
+                <b>فهرست</b> خط را گلوله‌ای می‌کند و <b>پررنگ</b> واژهٔ انتخاب‌شده را بولد می‌کند.
               </div>
             </div>
           </div>
@@ -164,7 +174,7 @@
       </div>
     </div>
 
-    <script src="js/script.js?v=18.6"></script>
+    <script src="js/script.js?v=18.7"></script>
     <script src="js/author.js"></script>
     <script src="js/profile.js?v=14.1"></script>
     <script src="js/auth.js?v=16.0"></script>
@@ -182,7 +192,14 @@
             .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
         function currentUser() {
-          return (window.ChessHubAuthor && window.ChessHubAuthor.name) || "";
+          /* 🔧 v6.4 — ترتیب هویت: پروفایل محلی ← پروفایل سایت ← حساب واردشده.
+             قبلاً فقط پروفایل محلی خوانده می‌شد؛ کاربرِ واردشده‌ای که پروفایل
+             نداشت «ناشناس» می‌شد و انتشار/ویرایش برایش قفل می‌شد. */
+          return (window.ChessHubAuthor && window.ChessHubAuthor.name) ||
+            (window.ChessHubProfile && ChessHubProfile.name) ||
+            (window.ChessHubAuth && ChessHubAuth.current && ChessHubAuth.current() &&
+              ChessHubAuth.current().name) ||
+            "";
         }
 
         // ═══════════ مقالات پایه (جزئی از کد سایت) ═══════════
@@ -237,22 +254,85 @@
           "fas fa-star": "ستاره",
         };
 
+        /* 🔧 v6.4 — گرید آیکن گرافیکی (هم‌سبک انتخاب آیکن دروس): کاربر آیکن
+           را می‌بیند و کلیک می‌کند، به‌جای خواندن اسم داخل لیست کشویی */
         function initIconSelect() {
-          const sel = $("wIcon");
-          if (!sel) return;
+          const grid = $("wIconGrid");
+          const hidden = $("wIcon");
+          if (!grid || !hidden) return;
           COOP_ICONS.forEach(function (ic) {
-            const o = document.createElement("option");
-            o.value = ic;
-            o.textContent = COOP_ICON_LABELS[ic] || ic.replace("fas fa-", "").replace(/-/g, " ");
-            sel.appendChild(o);
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "icon-btn" + (ic === hidden.value ? " active" : "");
+            b.title = COOP_ICON_LABELS[ic] || ic;
+            b.innerHTML = '<i class="' + ic + '"></i>';
+            b.addEventListener("click", function () {
+              hidden.value = ic;
+              grid.querySelectorAll(".icon-btn").forEach(function (x) { x.classList.remove("active"); });
+              b.classList.add("active");
+            });
+            grid.appendChild(b);
           });
-          sel.addEventListener("change", updateIconPreview);
         }
 
         function updateIconPreview() {
-          const el = $("wIconPreview");
-          if (!el) return;
-          el.innerHTML = '<i class="' + ($("wIcon").value || COOP_ICONS[0]) + '"></i>';
+          /* انتخاب با کلیک انجام می‌شود؛ حالت ویرایش هم کلاس active را می‌چیند */
+          const grid = $("wIconGrid");
+          const hidden = $("wIcon");
+          if (!grid || !hidden) return;
+          grid.querySelectorAll(".icon-btn").forEach(function (b, i) {
+            b.classList.toggle("active", COOP_ICONS[i] === hidden.value);
+          });
+        }
+
+        /* 🔧 v6.4 — تول‌بار ویرایشگر: عنوان/زیرعنوان/متن/فهرست/پررنگ/
+           نقل‌قول/خط — کاربر دیگر «#» یا علامت تایپ نمی‌کند */
+        function initEditorToolbar() {
+          const bar = $("wToolbar");
+          const ta = $("wBody");
+          if (!bar || !ta) return;
+          function currentLineRange() {
+            const start = ta.value.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+            let end = ta.value.indexOf("\n", ta.selectionStart);
+            if (end === -1) end = ta.value.length;
+            return [start, end];
+          }
+          function setLine(prefixes) {
+            const [s, e] = currentLineRange();
+            let line = ta.value.slice(s, e);
+            // اول پیشوندهای قبلی خط را بردار
+            line = line.replace(/^(#{2,3}|-|>)\s*/, "");
+            if (prefixes) line = prefixes + line;
+            ta.setRangeText(line, s, e, "end");
+            ta.focus();
+          }
+          bar.querySelectorAll(".tool-btn[data-tag]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const tag = btn.dataset.tag;
+              const [s, e] = currentLineRange();
+              const line = ta.value.slice(s, e);
+              if (tag === "h2") setLine(line.indexOf("## ") === 0 ? null : "## ");
+              else if (tag === "h3") setLine(line.indexOf("### ") === 0 ? null : "### ");
+              else if (tag === "ul") setLine(line.indexOf("- ") === 0 ? null : "- ");
+              else if (tag === "quote") setLine(line.indexOf("> ") === 0 ? null : "> ");
+              else if (tag === "p") setLine(null);
+              else if (tag === "hr") {
+                ta.setRangeText("\n----------\n", ta.selectionEnd, ta.selectionEnd, "end");
+                ta.focus();
+              } else if (tag === "b") {
+                const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+                if (sel) {
+                  const wrapped = sel.replace(/^\*\*(.*)\*\*$/, "$1") === sel
+                    ? "**" + sel + "**"
+                    : sel.replace(/^\*\*(.*)\*\*$/, "$1");
+                  ta.setRangeText(wrapped, ta.selectionStart, ta.selectionEnd, "end");
+                } else {
+                  ta.setRangeText("****", ta.selectionStart, ta.selectionStart, "end");
+                }
+                ta.focus();
+              }
+            });
+          });
         }
 
         // ═══════════ وضعیت ═══════════
@@ -265,28 +345,41 @@
         // دوباره escape نکن تا «&amp;» نمایش داده نشود (تک‌گذر).
         function formatUserBody(raw, preEscaped) {
           const esc = preEscaped ? function (s) { return s; } : escapeHtml;
+          /* پررنگ **متن** — بعد از escape اعمال می‌شود تا HTML تزریق نشود */
+          const bold = function (s) {
+            return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+          };
           const lines = String(raw || "").split(/\r?\n/);
           let html = "";
           let inList = false;
+          let inQuote = false;
           const closeList = function () { if (inList) { html += "</ul>"; inList = false; } };
+          const closeQuote = function () { if (inQuote) { html += "</blockquote>"; inQuote = false; } };
           lines.forEach(function (line) {
             const t = line.trim();
-            if (!t) { closeList(); return; }
+            if (!t) { closeList(); closeQuote(); return; }
+            /* خط جداکننده: ---------- یا --- */
+            if (/^-{3,}$/.test(t)) { closeList(); closeQuote(); html += "<hr>"; return; }
             if (t.indexOf("###") === 0) {
-              closeList();
-              html += "<h2>" + esc(t.slice(3).trim()) + "</h2>";
+              closeList(); closeQuote();
+              html += "<h3>" + bold(esc(t.slice(3).trim())) + "</h3>";
             } else if (t.indexOf("##") === 0) {
+              closeList(); closeQuote();
+              html += "<h2>" + bold(esc(t.slice(2).trim())) + "</h2>";
+            } else if (t.indexOf("> ") === 0 || t === ">") {
               closeList();
-              html += "<h2>" + esc(t.slice(2).trim()) + "</h2>";
+              if (!inQuote) { html += '<blockquote class="art-quote">'; inQuote = true; }
+              html += "<p>" + bold(esc(t.slice(1).trim())) + "</p>";
             } else if (t.indexOf("-") === 0) {
+              closeQuote();
               if (!inList) { html += "<ul>"; inList = true; }
-              html += "<li>" + esc(t.slice(1).trim()) + "</li>";
+              html += "<li>" + bold(esc(t.slice(1).trim())) + "</li>";
             } else {
-              closeList();
-              html += "<p>" + esc(t) + "</p>";
+              closeList(); closeQuote();
+              html += "<p>" + bold(esc(t)) + "</p>";
             }
           });
-          closeList();
+          closeList(); closeQuote();
           return html;
         }
 
@@ -330,13 +423,29 @@
           });
         }
 
+        /* 🔑 v6.4 — مجوز مدیریت مقاله: سازنده (owned از سرور) یا ادمین */
+        function canManageArticle(a) {
+          const cur = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
+          const meAdmin = !!cur && (cur.isAdmin === true ||
+            String(cur.name || "").trim().toLowerCase() === "team chesshub");
+          const me = currentUser();
+          return meAdmin ||
+            a.owned === true ||
+            (!!me && (a.author === me || (!!a.importedBy && a.importedBy === me)));
+        }
+
         function buildCard(a, isCommunity) {
           const card = document.createElement("div");
           card.className = "art-card" + (isCommunity ? " community" : "");
+          const iconCls = isCommunity
+            ? escapeHtml(a.icon || COOP_ICONS[0])
+            : "fas " + escapeHtml(a.icon); /* آیکن مقالات پایه بدون پیشوند fas ذخیره شده */
+          /* 🔧 v6.4 — کارت هم‌اندازهٔ کارت دروس/گشایش‌ها: بند رنگی بالای کارت */
           card.innerHTML =
-            '<div class="a-icon"><i class="fas ' +
-            escapeHtml(isCommunity ? a.icon || COOP_ICONS[0] : a.icon) +
-            '"></i></div>' +
+            '<div class="a-thumb' + (isCommunity ? " community" : "") + '">' +
+            '<span class="a-tag">' + escapeHtml(a.cat) + "</span>" +
+            '<i class="' + iconCls + '"></i></div>' +
+            '<div class="a-body">' +
             "<h3>" + escapeHtml(a.title) + "</h3>" +
             "<p>" + escapeHtml(a.desc) + "</p>" +
             '<div class="a-meta">' +
@@ -345,8 +454,25 @@
               ? '<span class="a-author"><i class="fas fa-pen-nib"></i> ' + escapeHtml(a.author || "ناشناس") + "</span>"
               : "") +
             '<span class="a-read"><i class="fas fa-book-open"></i> ' + fa(readMinutes(a)) + " دقیقه مطالعه</span>" +
-            "</div>";
+            "</div></div>";
           card.addEventListener("click", function () { openReader(a, isCommunity); });
+          /* 🔧 v6.4 — دکمهٔ ویرایش/حذف روی خود کارت (فقط برای سازنده/ادمین) */
+          if (isCommunity && canManageArticle(a)) {
+            const acts = document.createElement("div");
+            acts.className = "card-actions";
+            acts.innerHTML =
+              '<button type="button" class="ca-edit" title="ویرایش این مقاله"><i class="fas fa-pen"></i></button>' +
+              '<button type="button" class="ca-del" title="حذف این مقاله"><i class="fas fa-trash-alt"></i></button>';
+            acts.querySelector(".ca-edit").addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              openWriter(a);
+            });
+            acts.querySelector(".ca-del").addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              deleteArticleFlow(a, acts.querySelector(".ca-del"));
+            });
+            card.appendChild(acts);
+          }
           return card;
         }
 
@@ -369,16 +495,10 @@
           $("readerBody").innerHTML = hero +
             '<article class="a-prose">' + (isCommunity ? formatUserBody(a.body, true) : a.body) + "</article>";
 
-          // 🔑 v6.3 — ویرایش/حذف بر اساس پرچم «owned» سرور (سازندهٔ واقعی)
-          // یا نقش ادمین — دیگر به تطبیق نامِ محلی وابسته نیست و با تعویض
-          // مرورگر/صفحه از بین نمی‌رود.
-          const cur = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
-          const meAdmin = !!cur && (cur.isAdmin === true ||
-            String(cur.name || "").trim().toLowerCase() === "team chesshub");
-          const me = currentUser();
-          const isMine = isCommunity && (meAdmin ||
-            a.owned === true ||
-            (!!me && (a.author === me || (!!a.importedBy && a.importedBy === me))));
+          /* 🔑 v6.4 — ویرایش/حذف بر اساس پرچم «owned» سرور (سازندهٔ واقعی)
+             یا نقش ادمین — دیگر به تطبیق نامِ محلی وابسته نیست و با تعویض
+             مرورگر/صفحه از بین نمی‌رود. */
+          const isMine = isCommunity && canManageArticle(a);
           const editBtn = $("readerEdit");
           editBtn.style.display = isMine ? "flex" : "none";
           editBtn.onclick = function () {
@@ -387,6 +507,7 @@
           };
           const delBtn = $("readerDelete");
           delBtn.style.display = isMine ? "flex" : "none";
+          delBtn.onclick = function () { deleteArticleFlow(a, delBtn); };
 
           $("artReader").classList.add("open");
           document.body.style.overflow = "hidden";
@@ -418,12 +539,11 @@
           if (!m) { closeReader(); }
         });
 
-        $("readerDelete").addEventListener("click", function () {
-          const a = currentViewing;
+        /* 🔧 v6.4 — حذف مقاله به‌صورت تابع مشترک (روی کارت و داخل ریدر) */
+        function deleteArticleFlow(a, btnEl) {
           if (!a) return;
           if (!confirm("مقاله‌ی «" + a.title + "» برای همیشه حذف شود؟")) return;
-          this.disabled = true;
-          const self = this;
+          if (btnEl) btnEl.disabled = true;
           const delId = String(a.serverId || a.id || "");
           CommunityHub.save("articles", "delete", a.serverId || a.id, { author: currentUser() })
             .then(function () {
@@ -441,8 +561,10 @@
                 return String(x.serverId || x.id || "") !== delId && String(x.id || "") !== delId;
               });
               renderArticles();
-              $("artReader").classList.remove("open");
-              document.body.style.overflow = "";
+              if ($("artReader").classList.contains("open")) {
+                $("artReader").classList.remove("open");
+                document.body.style.overflow = "";
+              }
               // فهرست از سرور تازه گرفته می‌شود تا هیچ نسخهٔ کش‌شده باقی نماند
               if (window.CommunityHub && CommunityHub.fetchAll) {
                 CommunityHub.fetchAll(true).then(function (c) {
@@ -454,7 +576,11 @@
             .catch(function (err) {
               alert("حذف از سرور ممکن نشد: " + err.message);
             })
-            .finally(function () { self.disabled = false; });
+            .finally(function () { if (btnEl) btnEl.disabled = false; });
+        }
+
+        $("readerDelete").addEventListener("click", function () {
+          deleteArticleFlow(currentViewing, this);
         });
 
         document.addEventListener("keydown", function (e) {
@@ -594,7 +720,9 @@
           const isEdit = !!editingArticle;
           // 👤 نام نویسنده = پروفایل سراسری سایت (یکتا) — نه از فیلد خوانده می‌شود نه تغییر می‌کند
           const author =
-            (window.ChessHubProfile && ChessHubProfile.name) || $("wAuthor").value.trim();
+            (window.ChessHubProfile && ChessHubProfile.name) ||
+            $("wAuthor").value.trim() ||
+            currentUser(); /* 🔧 v6.4 — فالبک به حساب واردشده */
           const title = $("wTitle").value.trim();
           const desc = $("wDesc").value.trim();
           const body = $("wBody").value.trim();
@@ -710,11 +838,12 @@
 
         // ═══════════ شروع ═══════════
         initIconSelect();
+        initEditorToolbar();
         renderArticles();
         refreshCommunity();
       })();
     </script>
       <script src="js/board-pages.js?v=6.5"></script>
-    <script src="/js/site.js?v=27"></script>
+    <script src="/js/site.js?v=28"></script>
   </body>
 </html>

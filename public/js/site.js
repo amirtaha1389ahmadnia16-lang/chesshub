@@ -10,6 +10,15 @@
   const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
   const fa = (n) => String(n); /* ارقام انگلیسی */
 
+  /* 🔧 v6.4 — استایل یکپارچهٔ UI (دکمه/کارت/جستجو/اسکرول‌بار) بعد از همهٔ
+     استایل‌های صفحه تزریق می‌شود تا در دروس/گشایش‌ها/مقالات یکدست باشند. */
+  try {
+    const uiLink = document.createElement('link');
+    uiLink.rel = 'stylesheet';
+    uiLink.href = '/css/chesshub-ui.css?v=1.0';
+    (document.head || document.documentElement).appendChild(uiLink);
+  } catch (e) { /* بدون استایل یکپارچه هم صفحه کار می‌کند */ }
+
   async function loadComponent(selector, url) {
     const element = document.querySelector(selector);
     if (!element) return false;

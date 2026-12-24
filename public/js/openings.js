@@ -437,6 +437,40 @@
     other: ["#64748b", "#334155"],
   };
 
+  /* 🔧 v6.4 — تختهٔ کوچک واقعی روی کارت گشایش: پوزیسیون بعد از حرکات اصلی
+     با همان مجموعهٔ مهره‌های سایت رندر می‌شود؛ مهره‌ها بزرگ‌تر و سر جایشان. */
+  function miniBoardDOM(moves) {
+    const wrap = document.createElement("div");
+    wrap.className = "op-mini-board";
+    try {
+      const game = new Chess();
+      (moves || []).forEach(function (m) {
+        try { game.move(m, { sloppy: true }); } catch (e) { /* حرکت نامعتبر — نادیده */ }
+      });
+      const board = game.board();
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) {
+          const piece = board[i][j];
+          const sq = document.createElement("div");
+          sq.className = "mbsq " + ((i + j) % 2 === 0 ? "light" : "dark");
+          if (piece) {
+            const key = (piece.color === "w" ? "w" : "b") + piece.type.toLowerCase();
+            const img = document.createElement("img");
+            img.src = "images/pieces/" + getCurrentPieceSet() + "/" + pieceCodes[key];
+            img.draggable = false;
+            img.alt = "";
+            sq.appendChild(img);
+          }
+          wrap.appendChild(sq);
+        }
+      }
+    } catch (e) {
+      wrap.classList.add("op-mini-fallback");
+      wrap.innerHTML = '<i class="fas fa-chess-knight"></i>';
+    }
+    return wrap;
+  }
+
   function buildCard(opening, cat) {
     const card = document.createElement("div");
     card.className = "opening-card";
@@ -486,7 +520,7 @@
 
     card.innerHTML = `
       <div class="opening-thumb" style="background: linear-gradient(135deg, ${pair[0]}, ${pair[1]})">
-        <i class="fas fa-${isSpecial ? "chess-queen" : "chess-knight"}"></i>
+        ${moves.length ? miniBoardDOM(moves).outerHTML : '<i class="fas fa-chess-knight"></i>'}
         ${opening.eco ? '<span class="opening-eco-badge" dir="ltr">' + escapeHtml(opening.eco) + "</span>" : ""}
         ${ownBadge}
       </div>
@@ -719,6 +753,106 @@
     }
     /* 🔧 v11.28 — مختصات، هم‌سان با بقیهٔ صفحه‌ها */
     if (window.ChessUtils && ChessUtils.attachCoords) ChessUtils.attachCoords(container);
+
+    /* 🔧 v6.4 — لایهٔ فلش/دایرهٔ کاربر (کلیک راست، سبک لایچس):
+       روی هر پوزیسیون می‌توان فلش و دایره کشید؛ با تکرار روی همان شکل،
+       رنگ عوض می‌شود و در پایان حذف می‌شود. با عوض‌شدن حرکت پاک می‌شود. */
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "op-shape-layer");
+    svg.setAttribute("viewBox", "0 0 8 8");
+    svg.setAttribute("preserveAspectRatio", "none");
+    container.appendChild(svg);
+
+    if (container._opShapePos !== moveIndex) {
+      container._opShapePos = moveIndex;
+      container._opShapes = [];
+    }
+    opRenderShapes(container);
+    opBindShapeGestures(container);
+  }
+
+  /* ---------- فلش/دایرهٔ کاربر — ابزار داخلی ---------- */
+  const OP_SHAPE_COLORS = ["#15781B", "#882020", "#003088", "#e68f00"];
+  function opShapesOf(container) {
+    if (!container._opShapes) container._opShapes = [];
+    return container._opShapes;
+  }
+  function opRenderShapes(container) {
+    const svg = container.querySelector(".op-shape-layer");
+    if (!svg) return;
+    let html = "<defs>";
+    OP_SHAPE_COLORS.forEach(function (c, i) {
+      html +=
+        '<marker id="opah' + i + '" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto">' +
+        '<path d="M0,0 L4,2 L0,4 z" fill="' + c + '"></path></marker>';
+    });
+    html += "</defs>";
+    opShapesOf(container).forEach(function (sh) {
+      const ci = Math.max(0, OP_SHAPE_COLORS.indexOf(sh.color));
+      if (sh.kind === "circle") {
+        html +=
+          '<circle class="shape-circle" cx="' + (sh.from[0] + 0.5) + '" cy="' + (sh.from[1] + 0.5) +
+          '" r="0.42" stroke="' + sh.color + '"></circle>';
+      } else {
+        html +=
+          '<line class="arrow-line" x1="' + (sh.from[0] + 0.5) + '" y1="' + (sh.from[1] + 0.5) +
+          '" x2="' + (sh.to[0] + 0.5) + '" y2="' + (sh.to[1] + 0.5) +
+          '" stroke="' + sh.color + '" stroke-width="0.17" marker-end="url(#opah' + ci + ')"></line>';
+      }
+    });
+    svg.innerHTML = html;
+  }
+  function opBindShapeGestures(container) {
+    if (container._opGesturesBound) return;
+    container._opGesturesBound = true;
+    let drag = null;
+    const sqAt = function (ev) {
+      const r = container.getBoundingClientRect();
+      const col = Math.min(7, Math.max(0, Math.floor(((ev.clientX - r.left) / r.width) * 8)));
+      const row = Math.min(7, Math.max(0, Math.floor(((ev.clientY - r.top) / r.height) * 8)));
+      return [col, row];
+    };
+    container.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    container.addEventListener("pointerdown", function (e) {
+      if (e.button !== 2 || e.pointerType !== "mouse") return;
+      drag = { from: sqAt(e) };
+      try { container.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    container.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      drag.to = sqAt(e);
+      const base = opShapesOf(container).filter(function (s) { return !s.preview; });
+      container._opShapes = base.concat([{
+        kind: drag.from[0] === drag.to[0] && drag.from[1] === drag.to[1] ? "circle" : "arrow",
+        from: drag.from, to: drag.to, color: OP_SHAPE_COLORS[0], preview: true,
+      }]);
+      opRenderShapes(container);
+    });
+    container.addEventListener("pointerup", function (e) {
+      if (!drag) return;
+      const to = sqAt(e);
+      const shapes = opShapesOf(container).filter(function (s) { return !s.preview; });
+      const kind = drag.from[0] === to[0] && drag.from[1] === to[1] ? "circle" : "arrow";
+      const idx = shapes.findIndex(function (s) {
+        return s.kind === kind && s.from[0] === drag.from[0] && s.from[1] === drag.from[1] &&
+          s.to[0] === to[0] && s.to[1] === to[1];
+      });
+      if (idx >= 0) {
+        const ni = OP_SHAPE_COLORS.indexOf(shapes[idx].color);
+        if (ni === OP_SHAPE_COLORS.length - 1) shapes.splice(idx, 1);
+        else shapes[idx].color = OP_SHAPE_COLORS[ni + 1];
+      } else {
+        shapes.push({ kind: kind, from: drag.from, to: to, color: OP_SHAPE_COLORS[0] });
+      }
+      container._opShapes = shapes;
+      drag = null;
+      opRenderShapes(container);
+    });
+    container.addEventListener("pointercancel", function () {
+      drag = null;
+      opRenderShapes(container);
+    });
   }
 
   function setupBoard(boardId, moves) {

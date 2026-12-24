@@ -1053,6 +1053,16 @@ window.chPh = function (w, h, label) {
       const self = this;
       return this._postWithRetry(type, action, id, item, bodyExtra)
         .then(function (j) {
+          /* 🔧 v6.4 — پاسخ صف آفلاین {ok, data:{pending, item}} به شکل استاندارد
+             {ok, item} نرمال می‌شود؛ وگرنه مقاله/درسی که در اپ منتشر شده
+             «ظاهراً موفق» می‌شد ولی هیچ‌وقت در لیست رندر نمی‌شد. */
+          if (!j.item && j.data && j.data.item) {
+            const q = j.data.item;
+            if (!q.id) {
+              q.id = "q_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+            }
+            j.item = q;
+          }
           // همگام‌سازی کش محلی
           if (self._cache && j.item) {
             const arr = self._cache[type] || (self._cache[type] = []);

@@ -1,0 +1,462 @@
+/* ═══════════════════════════════════════════════════════════════
+   ChessHub — chesshub-ui.css v1.0  (استایل یکپارچهٔ UI)
+   ─────────────────────────────────────────────────────────────
+   یک استایل برای همهٔ سه بخش (دروس / گشایش‌ها / مقالات):
+     • اسکرول‌بار زیبا با رنگ برند (همه‌جا + مودال راهنما + ریدرها)
+     • دکمه‌ها: یک فرم واحد — شعاع ۸px، ارتفاع و تایپوگرافی یکسان؛
+       فقط رنگ هر بخش متفاوت است
+     • جستجو: یک استایل و یک رنگ در هر سه بخش + فیلترهای کشویی هم‌استایل
+     • کارت‌ها: هم‌اندازه (هم‌شعاع، هم‌ارتفاع بند تصویر، هم‌فاصله)؛
+       فقط رنگ متفاوت
+   این فایل توسط js/site.js بعد از بقیهٔ استایل‌ها تزریق می‌شود، پس
+   قوانینش بر استایل‌های قبلی اولویت دارند.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ---------- ① اسکرول‌بار یکپارچه ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ch-sb, #9db8dd) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #b7cbe8, #8fb0da);
+  border-radius: 99px;
+  border: 2.5px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #9db8dd, #6f96c9);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner { background: transparent; }
+/* تم تیره */
+.theme-dark *, body.dark-mode *, .theme-dark {
+  --ch-sb: #4a6076;
+  scrollbar-color: var(--ch-sb) transparent;
+}
+.theme-dark ::-webkit-scrollbar-thumb,
+body.dark-mode ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #41586f, #2e4055);
+  background-clip: padding-box;
+}
+
+/* ---------- ② دکمه‌ها — یک فرم، شعاع ۸px، فقط رنگ متفاوت ---------- */
+.btn-sm,
+.btn-sm.primary,
+.lessons-more,
+.openings-more,
+.w-actions button,
+.reader-actions button,
+.coop-gate-btn,
+.coop-guide-btn,
+.coop-head-link,
+.ac-mine-item button,
+.apply-color-btn,
+.lsn-reader-head button,
+.page-overlay .close-btn {
+  border-radius: 8px !important;
+  font-weight: 800;
+  letter-spacing: 0;
+  transition: filter 0.15s ease, border-color 0.15s ease, background 0.15s ease,
+    color 0.15s ease, transform 0.15s ease;
+}
+.btn-sm:hover,
+.lessons-more:hover,
+.openings-more:hover,
+.coop-guide-btn:hover,
+.coop-head-link:hover {
+  transform: translateY(-1px);
+}
+/* رنگ هر بخش — فقط رنگ فرق می‌کند */
+.lessons-more { background: var(--accent, #3b82f6); border: 0; color: #fff; }
+.openings-more { background: #7048b6; border: 0; color: #fff; }
+.openings-more:hover { filter: brightness(1.08); }
+.lessons-more:hover { filter: brightness(1.08); }
+/* دکمهٔ سبز مقاله‌های کاربران */
+.art-card .a-edit,
+.art-card .a-del,
+.lsn-card .a-edit,
+.op-card .a-edit {
+  border-radius: 8px !important;
+}
+
+/* ---------- ③ جستجو — یک استایل و یک رنگ در هر سه بخش ---------- */
+.search-box,
+.search-box input {
+  border-radius: 8px !important;
+}
+.search-box {
+  background: #f1f5fb !important;
+  border: 1.5px solid var(--gray-border, #e2e8f0) !important;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.search-box:focus-within {
+  background: #fff !important;
+  border-color: var(--accent, #3b82f6) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+}
+.search-box input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  color: #1e293b;
+}
+.search-box i {
+  color: #7c89a3;
+}
+/* فیلترهای کشویی — هم‌استایل با جستجو */
+.lsuite-toolbar select,
+.coop-toolbar select,
+select.ch-filter {
+  height: 42px;
+  border-radius: 8px !important;
+  border: 1.5px solid var(--gray-border, #e2e8f0);
+  background: #f1f5fb;
+  color: #1e293b;
+  font-family: "Vazir", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.lsuite-toolbar select:hover,
+select.ch-filter:hover {
+  border-color: #b9c8e0;
+}
+.lsuite-toolbar select:focus,
+select.ch-filter:focus {
+  outline: none;
+  border-color: var(--accent, #3b82f6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+}
+/* چیپ‌های فیلتر سریع — یک استایل در هر سه بخش */
+.lsuite-chips .tag {
+  border-radius: 8px !important;
+  font-weight: 800;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* ---------- ④ کارت‌ها — هم‌اندازه در سه بخش، فقط رنگ متفاوت ---------- */
+.lessons-grid,
+.art-grid,
+.openings-list {
+  align-items: stretch;
+}
+.lesson-card,
+.art-card,
+.opening-card {
+  height: 100%;
+  border-radius: 14px !important;
+}
+/* بند تصویر — ارتفاع یکسان */
+.lesson-thumb,
+.opening-thumb,
+.art-card .a-thumb {
+  height: 118px !important;
+  flex-shrink: 0;
+}
+/* عنوان و توضیح — تایپوگرافی یکسان */
+.lesson-card h3,
+.art-card h3,
+.opening-card h3 {
+  font-size: 0.92rem !important;
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.art-card p,
+.lesson-card .lesson-desc,
+.opening-card .op-desc {
+  font-size: 0.76rem !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* دکمه‌های روی کارت (ویرایش/حذف) — کوچک و یکدست */
+.card-actions {
+  position: absolute;
+  top: 0.55rem;
+  inset-inline-end: 0.55rem;
+  display: flex;
+  gap: 0.35rem;
+  z-index: 3;
+}
+.card-actions button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 0;
+  cursor: pointer;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: #334155;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.35);
+  transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.card-actions button:hover {
+  transform: translateY(-1px);
+}
+.card-actions button.ca-edit:hover {
+  background: #e7f1fb;
+  color: #2c5282;
+}
+.card-actions button.ca-del:hover {
+  background: #fdeaea;
+  color: #b23131;
+}
+
+/* کارت مقاله — بند رنگی بالای کارت (هم‌اندازهٔ درس/گشایش) + بدنهٔ داخلی */
+.art-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+.art-card .a-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2c7da0, #1b567d);
+}
+.art-card .a-thumb.community {
+  background: linear-gradient(135deg, #2f9e6e, #1f7a52);
+}
+.art-card .a-thumb > i {
+  font-size: 2.1rem;
+  color: rgba(255, 255, 255, 0.96);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+  transition: transform 0.18s ease;
+}
+.art-card:hover .a-thumb > i { transform: scale(1.08) rotate(-3deg); }
+.art-card .a-thumb .a-tag {
+  position: absolute;
+  top: 0.6rem;
+  inset-inline-start: 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.14rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1b567d;
+}
+.art-card .a-thumb.community .a-tag { color: #1f7a52; }
+.art-card .a-body {
+  padding: 0.9rem 1rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+/* ---------- ⑤ ویرایشگر مقاله — تول‌بار + گرید آیکن (هم‌سبک دروس) ---------- */
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  background: #f6f8fc;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  border-radius: 10px 10px 0 0;
+  border-bottom: 0;
+  padding: 0.5rem 0.6rem;
+}
+.tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-inline-end: 0.45rem;
+  border-inline-end: 1px dashed #d7dfeb;
+}
+.tool-group:last-child { border-inline-end: 0; padding-inline-end: 0; }
+.tool-btn {
+  border: 1px solid var(--gray-border, #e2e8f0);
+  background: #fff;
+  color: #334155;
+  font-family: "Vazir", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.tool-btn:hover {
+  background: var(--accent-soft, #ebf4ff);
+  border-color: var(--accent, #3b82f6);
+  color: var(--accent, #3b82f6);
+}
+.tool-btn.active {
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent-dark, #2563eb));
+  border-color: transparent;
+  color: #fff;
+}
+/* textarea زیر تول‌بار — گوشهٔ بالا تخت می‌شود */
+.editor-toolbar + textarea {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 0.5rem;
+  max-height: 132px;
+  overflow-y: auto;
+  padding: 0.15rem;
+}
+.icon-btn {
+  aspect-ratio: 1;
+  border: 1.5px solid var(--gray-border, #e2e8f0);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text-light, #64748b);
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.icon-btn:hover {
+  border-color: var(--accent, #3b82f6);
+  color: var(--accent, #3b82f6);
+  background: var(--accent-soft, #ebf4ff);
+  transform: translateY(-1.5px);
+}
+.icon-btn.active {
+  border-color: var(--accent, #3b82f6);
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent-dark, #2563eb));
+  color: #fff;
+  box-shadow: 0 5px 12px -5px rgba(37, 99, 235, 0.6);
+}
+.icon-grid::-webkit-scrollbar { width: 6px; }
+.icon-grid::-webkit-scrollbar-thumb { background: var(--gray-border, #cbd5e1); border-radius: 99px; }
+
+/* نقل‌قول داخل مقاله — هم‌استایل در ریدر مقالات و همکاری */
+blockquote.art-quote {
+  margin: 0.7rem 0;
+  padding: 0.6rem 0.9rem;
+  background: #f5f8fd;
+  border-inline-start: 3px solid var(--accent, #3b82f6);
+  border-radius: 8px;
+  color: #43506b;
+}
+blockquote.art-quote p { margin: 0.15rem 0; font-size: 0.85rem; }
+
+/* ---------- سه صفحهٔ همکاری — کادرهای فشرده‌تر (رفع «کادرهای خیلی بزرگ») ---------- */
+.coop-page .coop-card { margin-bottom: 1rem; }
+.coop-page .coop-card-head { padding: 0.8rem 1.1rem; }
+.coop-page .coop-card-head h3 { font-size: 0.92rem; }
+.coop-page .coop-card-head p { font-size: 0.72rem; }
+.coop-page .coop-card-ico { width: 34px; height: 34px; font-size: 0.85rem; }
+.coop-page .coop-card-body { padding: 0.95rem 1.1rem 1.05rem; }
+.coop-page .form-group { margin-bottom: 0.85rem; }
+.coop-page textarea { min-height: 200px; }
+@media (max-width: 720px) {
+  .coop-page .coop-card-head,
+  .coop-page .coop-card-body { padding-inline: 0.9rem; }
+}
+
+/* ---------- ⑥ تختهٔ گشایش‌ها — مهره‌های بزرگ‌تر و لایهٔ فلش/دایره ---------- */
+.chessboard .piece-img {
+  width: 92% !important;
+  height: 92% !important;
+}
+.chessboard {
+  position: relative;
+}
+.op-shape-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+.op-shape-layer .arrow-line {
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+.op-shape-layer .shape-circle {
+  fill: none;
+  stroke-width: 0.14;
+  opacity: 0.9;
+}
+/* تختهٔ کوچک روی کارت گشایش — همیشه LTR و گرید ۸×۸ تا در صفحهٔ RTL سالم بماند */
+.op-mini-board {
+  width: 116px;
+  height: 116px;
+  direction: ltr;
+  display: grid !important;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.5);
+  flex-shrink: 0;
+}
+.op-mini-board .mbsq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.op-mini-board .mbsq.light { background: var(--board-light, #f0d9b5); }
+.op-mini-board .mbsq.dark { background: var(--board-dark, #b58863); }
+.op-mini-board .mbsq img {
+  width: 96%;
+  height: 96%;
+  pointer-events: none;
+}
+.op-mini-board.op-mini-fallback {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 1.9rem;
+}
+
+/* ---------- ⑥ ریسپانسیو ---------- */
+@media (max-width: 720px) {
+  .lessons-grid,
+  .art-grid,
+  .openings-list {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+    gap: 0.8rem;
+  }
+  .card-actions button {
+    width: 34px;
+    height: 34px;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .lessons-grid,
+  .art-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .openings-list {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+  }
+  .lesson-thumb,
+  .opening-thumb,
+  .art-card .a-thumb {
+    height: 104px !important;
+  }
+}

@@ -61,30 +61,41 @@
       .replace(/&amp;/g, "&");
   }
 
-  /* همان قالب‌بندی سادهٔ صفحهٔ مقالات — فرار کامل + تیتر/فهرست */
+  /* همان قالب‌بندی صفحهٔ مقالات — فرار کامل + تیتر/فهرست/نقل‌قول/پررنگ/خط */
   function formatUserBody(raw) {
+    const bold = function (s) {
+      return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    };
     const lines = String(raw || "").split(/\r?\n/);
     let html = "";
     let inList = false;
+    let inQuote = false;
     const closeList = function () { if (inList) { html += "</ul>"; inList = false; } };
+    const closeQuote = function () { if (inQuote) { html += "</blockquote>"; inQuote = false; } };
     lines.forEach(function (line) {
       const t = line.trim();
-      if (!t) { closeList(); return; }
+      if (!t) { closeList(); closeQuote(); return; }
+      if (/^-{3,}$/.test(t)) { closeList(); closeQuote(); html += "<hr>"; return; }
       if (t.indexOf("###") === 0) {
-        closeList();
-        html += "<h2>" + escapeHtml(t.slice(3).trim()) + "</h2>";
+        closeList(); closeQuote();
+        html += "<h3>" + bold(escapeHtml(t.slice(3).trim())) + "</h3>";
       } else if (t.indexOf("##") === 0) {
+        closeList(); closeQuote();
+        html += "<h2>" + bold(escapeHtml(t.slice(2).trim())) + "</h2>";
+      } else if (t.indexOf("> ") === 0 || t === ">") {
         closeList();
-        html += "<h2>" + escapeHtml(t.slice(2).trim()) + "</h2>";
+        if (!inQuote) { html += '<blockquote class="art-quote">'; inQuote = true; }
+        html += "<p>" + bold(escapeHtml(t.slice(1).trim())) + "</p>";
       } else if (t.indexOf("-") === 0) {
+        closeQuote();
         if (!inList) { html += "<ul>"; inList = true; }
-        html += "<li>" + escapeHtml(t.slice(1).trim()) + "</li>";
+        html += "<li>" + bold(escapeHtml(t.slice(1).trim())) + "</li>";
       } else {
-        closeList();
-        html += "<p>" + escapeHtml(t) + "</p>";
+        closeList(); closeQuote();
+        html += "<p>" + bold(escapeHtml(t)) + "</p>";
       }
     });
-    closeList();
+    closeList(); closeQuote();
     return html;
   }
 
@@ -137,19 +148,83 @@
   }
 
   /* ---------- فرم ---------- */
+  /* 🔧 v6.4 — گرید آیکن گرافیکی هم‌سبک دروس */
   function initIconSelect() {
-    const sel = $("acIcon");
+    const grid = $("acIconGrid");
+    const hidden = $("acIcon");
+    if (!grid || !hidden) return;
     COOP_ICONS.forEach(function (ic) {
-      const o = document.createElement("option");
-      o.value = ic;
-      o.textContent = COOP_ICON_LABELS[ic] || ic.replace("fas fa-", "").replace(/-/g, " ");
-      sel.appendChild(o);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "icon-btn" + (ic === hidden.value ? " active" : "");
+      b.title = COOP_ICON_LABELS[ic] || ic;
+      b.innerHTML = '<i class="' + ic + '"></i>';
+      b.addEventListener("click", function () {
+        hidden.value = ic;
+        grid.querySelectorAll(".icon-btn").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+      });
+      grid.appendChild(b);
     });
-    sel.value = COOP_ICONS[0];
-    sel.addEventListener("change", updateIconPreview);
   }
   function updateIconPreview() {
-    $("acIconPreview").innerHTML = '<i class="' + ($("acIcon").value || COOP_ICONS[0]) + '"></i>';
+    const grid = $("acIconGrid");
+    const hidden = $("acIcon");
+    if (!grid || !hidden) return;
+    grid.querySelectorAll(".icon-btn").forEach(function (b, i) {
+      b.classList.toggle("active", COOP_ICONS[i] === hidden.value);
+    });
+  }
+
+  /* 🔧 v6.4 — تول‌بار ویرایشگر: کاربر علامت تایپ نمی‌کند */
+  function initEditorToolbar() {
+    const bar = $("acToolbar");
+    const ta = $("acBody");
+    if (!bar || !ta) return;
+    function currentLineRange() {
+      const start = ta.value.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+      let end = ta.value.indexOf("\n", ta.selectionStart);
+      if (end === -1) end = ta.value.length;
+      return [start, end];
+    }
+    function setLine(prefixes) {
+      const [s, e] = currentLineRange();
+      let line = ta.value.slice(s, e);
+      line = line.replace(/^(#{2,3}|-|>)\s*/, "");
+      if (prefixes) line = prefixes + line;
+      ta.setRangeText(line, s, e, "end");
+      renderPreview();
+      ta.focus();
+    }
+    bar.querySelectorAll(".tool-btn[data-tag]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const tag = btn.dataset.tag;
+        const [s, e] = currentLineRange();
+        const line = ta.value.slice(s, e);
+        if (tag === "h2") setLine(line.indexOf("## ") === 0 ? null : "## ");
+        else if (tag === "h3") setLine(line.indexOf("### ") === 0 ? null : "### ");
+        else if (tag === "ul") setLine(line.indexOf("- ") === 0 ? null : "- ");
+        else if (tag === "quote") setLine(line.indexOf("> ") === 0 ? null : "> ");
+        else if (tag === "p") setLine(null);
+        else if (tag === "hr") {
+          ta.setRangeText("\n----------\n", ta.selectionEnd, ta.selectionEnd, "end");
+          renderPreview();
+          ta.focus();
+        } else if (tag === "b") {
+          const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+          if (sel) {
+            const wrapped = sel.replace(/^\*\*(.*)\*\*$/, "$1") === sel
+              ? "**" + sel + "**"
+              : sel.replace(/^\*\*(.*)\*\*$/, "$1");
+            ta.setRangeText(wrapped, ta.selectionStart, ta.selectionEnd, "end");
+          } else {
+            ta.setRangeText("****", ta.selectionStart, ta.selectionStart, "end");
+          }
+          renderPreview();
+          ta.focus();
+        }
+      });
+    });
   }
 
   function renderPreview() {
@@ -322,6 +397,7 @@
   /* ---------- بوت ---------- */
   function bind() {
     initIconSelect();
+    initEditorToolbar();
     $("acBody").addEventListener("input", renderPreview);
     $("acPublish").addEventListener("click", publish);
     $("acReset").addEventListener("click", function () {

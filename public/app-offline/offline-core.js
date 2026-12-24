@@ -23,7 +23,11 @@
   var IN_APP = (function () {
     try {
       var h = location.hostname, pr = location.protocol;
-      if (h === REMOTE_HOST || h === 'chesshub-online.onrender.com') return false; // سایت لایو
+      /* 🔧 v6.4 — مقایسه با host + پورت: قبلاً فقط hostname مقایسه می‌شد و
+         «localhost:3123 با ch.remote» باز هم اپ‌مود می‌شد → انتشار در صف
+         محلی می‌مانید و ظاهراً «منتشر شده» ولی روی سرور نمی‌رفت. */
+      var hostWithPort = location.host || h;
+      if (hostWithPort === REMOTE_HOST || h === 'chesshub-online.onrender.com') return false; // سایت لایو
       return h === 'appassets.androidplatform.net' || pr.indexOf('appassets') === 0 ||
         pr.indexOf('neutralino') === 0 || pr.indexOf('file:') === 0 ||
         h === '127.0.0.1' || h === 'localhost';
@@ -35,13 +39,17 @@
   var APP_HEADER = { 'x-chesshub-app': 'chesshub-app-' + APP_VER };
 
   /* 🔧 v6.2 — هات‌فیکس: هر بار که اپ آنلاین است، فایل اصلاحیِ سرور تازه
-     دریافت و اجرا می‌شود؛ فیکس‌های آینده بدون نصب مجدد به اپ می‌رسند. */
-  try {
-    var hf = document.createElement('script');
-    hf.src = REMOTE + '/app-offline/hotfix.js?_=' + Date.now();
-    hf.onerror = function () {};
-    (document.head || document.documentElement).appendChild(hf);
-  } catch (e) {}
+     دریافت و اجرا می‌شود؛ فیکس‌های آینده بدون نصب مجدد به اپ می‌رسند.
+     🔧 v6.4 — فقط در اپ؛ روی سایت لایو این درخواست بی‌فایده است و
+     CSP را هم خطا می‌دهد (script-src دامنهٔ دیگر را نمی‌پذیرد). */
+  if (IN_APP) {
+    try {
+      var hf = document.createElement('script');
+      hf.src = REMOTE + '/app-offline/hotfix.js?_=' + Date.now();
+      hf.onerror = function () {};
+      (document.head || document.documentElement).appendChild(hf);
+    } catch (e) {}
+  }
 
   /* ---------- ابزارهای کوچک ---------- */
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }

@@ -76,11 +76,14 @@ const MIME = {
    unpkg فقط برای دانلود اختیاری موتور Stockfish، و explorer.lichess.ovh برای اکسپلورر. */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
+  /* 🔧 v6.4 — دامنهٔ خود سایت هم مجاز شد: وقتی اپ/لوکال‌هاست صفحه از سرور
+     دیگری سرو می‌شود و offline-core برای پروب/hotfix به آدرس لایو وصل
+     می‌شود؛ قبلاً CSP این را بلاک می‌کرد و ارور کنسول می‌آمد. */
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://chesshub-online.onrender.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' blob: data: ws: wss: https://unpkg.com https://explorer.lichess.ovh https://lichess.org",
+  "connect-src 'self' blob: data: ws: wss: https://unpkg.com https://explorer.lichess.ovh https://lichess.org https://chesshub-online.onrender.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

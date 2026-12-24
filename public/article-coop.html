@@ -117,11 +117,9 @@
               </div>
             </div>
             <div class="form-group">
-              <label>آیکن کارت مقاله</label>
-              <div class="w-icon-row">
-                <span class="w-icon-preview" id="acIconPreview"><i class="fas fa-book-open"></i></span>
-                <select id="acIcon"></select>
-              </div>
+              <label>آیکن کارت مقاله <span class="hint">– روی آیکن مورد نظر کلیک کن</span></label>
+              <div class="icon-grid" id="acIconGrid"></div>
+              <input type="hidden" id="acIcon" value="fas fa-book-open" />
             </div>
             <div class="form-group">
               <label>عنوان مقاله <span class="required">*</span></label>
@@ -139,12 +137,28 @@
             <span class="coop-card-ico"><i class="fas fa-file-lines"></i></span>
             <div>
               <h3>متن مقاله + پیش‌نمایش زنده</h3>
-              <p>تیتر با ##، فهرست با -، خط خالی = پاراگراف جدید</p>
+              <p>با دکمه‌های ویرایشگر قالب‌بندی کن — نیاز به تایپ علامت نیست</p>
             </div>
           </header>
           <div class="coop-card-body">
             <div class="coop-field">
-              <textarea id="acBody" maxlength="40000" class="editor-area" style="min-height:260px" placeholder="مقاله‌ات را این‌جا بنویس…"></textarea>
+              <!-- 🔧 v6.4 — تول‌بار مدرن: عنوان/زیرعنوان/متن/فهرست/پررنگ/نقل‌قول/خط -->
+              <div class="editor-toolbar" id="acToolbar">
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="h2" type="button"><i class="fas fa-heading"></i> عنوان</button>
+                  <button class="tool-btn" data-tag="h3" type="button"><i class="fas fa-heading"></i> زیرعنوان</button>
+                  <button class="tool-btn" data-tag="p" type="button"><i class="fas fa-paragraph"></i> متن</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="ul" type="button"><i class="fas fa-list-ul"></i> فهرست</button>
+                  <button class="tool-btn" data-tag="b" type="button"><i class="fas fa-bold"></i> پررنگ</button>
+                </div>
+                <div class="tool-group">
+                  <button class="tool-btn" data-tag="quote" type="button"><i class="fas fa-quote-right"></i> نقل‌قول</button>
+                  <button class="tool-btn" data-tag="hr" type="button"><i class="fas fa-minus"></i> خط جداکننده</button>
+                </div>
+              </div>
+              <textarea id="acBody" maxlength="40000" class="editor-area" style="min-height:260px" placeholder="مقاله‌ات را این‌جا بنویس — یا از دکمه‌های بالای کادر استفاده کن…"></textarea>
             </div>
             <div class="ac-preview-toolbar">
               <h4><i class="fas fa-eye"></i> پیش‌نمایش زنده</h4>
@@ -213,13 +227,13 @@
 
     <div id="footer-placeholder"></div>
 
-    <script src="js/script.js?v=28"></script>
+    <script src="js/script.js?v=18.7"></script>
     <script src="js/profile.js?v=14.1"></script>
     <script src="js/auth.js?v=16.0"></script>
     <script src="js/articles-data.js?v=14.1"></script>
     <script src="js/contrib-guide.js?v=14.1"></script>
     <script src="js/article-coop.js?v=1"></script>
-    <script src="/js/site.js?v=27"></script>
+    <script src="/js/site.js?v=28"></script>
     <script src="js/board-pages.js?v=6.5"></script>
   </body>
 </html>
