@@ -169,6 +169,7 @@ const PAGES = [
   ['/online', 'online.html'],
   ['/games-database', 'games-database.html'],
   ['/articles', 'articles.html'],
+  ['/article-coop', 'article-coop.html'], // محیط همکاری در مقالات — هم‌سبک با همکاری در دروس
   ['/downloads', 'downloads.html'],
   ['/app', 'download-apps.html'], // صفحهٔ دانلود اپ‌های موبایل/ویندوز
   ['/settings', 'settings.html'],

@@ -1025,7 +1025,9 @@ window.chPh = function (w, h, label) {
           .then(function (r) {
             return r.json().catch(function () { return null; }).then(function (j) {
               if (!r.ok || !j || !j.ok) {
-                const err = new Error((j && j.error) || "خطای سرور (" + r.status + ")");
+                /* 🔧 v6.3 — j.error یک شیء {code, message} است؛ پیام درست استخراج شود */
+                const msg = (j && j.error && j.error.message) || (typeof (j && j.error) === "string" ? j.error : null) || "خطای سرور (" + r.status + ")";
+                const err = new Error(msg);
                 err.status = r.status;
                 err.body = j;
                 throw err;
@@ -1082,7 +1084,10 @@ window.chPh = function (w, h, label) {
     let tries = 0;
     function place() {
       const cur = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
-      const isAdmin = !!cur && String(cur.name || "").trim().toLowerCase() === "team chesshub";
+      /* 🔧 v6.3 — نقش واقعی حساب (isAdmin) به‌جای تطبیق نام هاردکد؛
+         «Team ChessHub» هم به‌عنوان فالبک حساب‌های قدیمی می‌ماند */
+      const isAdmin = !!cur && (cur.isAdmin === true ||
+        String(cur.name || "").trim().toLowerCase() === "team chesshub");
       const existing = document.getElementById("adminPanelLink");
       if (existing) existing.remove();
       if (!isAdmin) return;

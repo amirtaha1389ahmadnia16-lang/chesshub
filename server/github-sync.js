@@ -31,6 +31,12 @@ const REPO = (process.env.GITHUB_REPO || '').trim();
 const BRANCH = process.env.GITHUB_BRANCH || 'main';
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'); // server/data
 const SYNC_ACCOUNTS = (process.env.GITHUB_SYNC_ACCOUNTS ?? '1') !== '0';
+/* 🔧 v6.3 — کلید نشست هم sync می‌شود. قبلاً روی Render با هر بیدارشدن/دیپلوی
+   secret.key از نو ساخته می‌شد → همهٔ کوکی/توکن‌ها بی‌اعتبار → کاربران با رفتن
+   به صفحهٔ بعد از حساب بیرون می‌افتادند. با persist شدن کلید، نشست‌ها می‌مانند.
+   (اگر مخزن خصوصی است دست نگه دار؛ اگر عمومی است و env CHESSHUB_TOKEN_SECRET
+   را ست کرده‌ای، با GITHUB_SYNC_SECRET=0 این را خاموش کن.) */
+const SYNC_SECRET = (process.env.GITHUB_SYNC_SECRET ?? '1') !== '0';
 const PERIOD_MS = Number(process.env.GITHUB_SYNC_PERIOD_MS || 60_000);
 const BOOT_DELAY_MS = 5_000;
 
@@ -46,12 +52,15 @@ const log = (...a) => console.log('🔒 [sync]', ...a);
 
 function dataFiles() {
   try {
-    return fs
+    const files = fs
       .readdirSync(DATA_DIR)
       .filter((f) => f.endsWith('.json'))
       .filter((f) => f !== 'accounts.json' || SYNC_ACCOUNTS)
       .filter((f) => !f.endsWith('.tmp') && !f.endsWith('.bak'))
       .map((f) => path.join(DATA_DIR, f));
+    const key = path.join(DATA_DIR, 'secret.key');
+    if (SYNC_SECRET && fs.existsSync(key)) files.push(key);
+    return files;
   } catch {
     return [];
   }
@@ -141,7 +150,7 @@ async function listRemoteDataFiles() {
   const { status, body } = await ghFetch(url, { headers: ghHeaders() });
   if (status !== 200 || !Array.isArray(body)) return [];
   return body
-    .filter((it) => it.type === 'file' && it.name.endsWith('.json'))
+    .filter((it) => it.type === 'file' && (it.name.endsWith('.json') || (SYNC_SECRET && it.name === 'secret.key')))
     .filter((it) => it.name !== 'accounts.json' || SYNC_ACCOUNTS)
     .map((it) => ({ name: it.name, downloadUrl: it.download_url, path: it.path }));
 }
@@ -188,12 +197,25 @@ async function restoreFromGithub() {
     let restored = 0;
     for (const it of remote) {
       const local = path.join(DATA_DIR, it.name);
-      if (fs.existsSync(local)) continue; // محلی هست — دست نمی‌زنیم
+      /* 🔧 v6.3 — secret.key در همان لحظهٔ بوت خودکار ساخته می‌شود؛ اگر نسخهٔ
+         پایدار روی گیت‌هاب هست، نسخهٔ تازه‌ساختهٔ همین بوت باید جایگزین شود تا
+         نشست‌ها (و pwdEnc حساب‌ها) با کلید قبلی سازنده بمانند. */
+      const isSecret = it.name === 'secret.key' && SYNC_SECRET;
+      const freshThisBoot = (() => {
+        try { return Date.now() - fs.statSync(local).birthtimeMs < 120_000; } catch { return false; }
+      })();
+      if (fs.existsSync(local) && !(isSecret && freshThisBoot)) continue; // محلی هست — دست نمی‌زنیم
       const res = await fetch(it.downloadUrl, { headers: ghHeaders() });
       if (!res.ok) continue;
       const content = await res.text();
       fs.mkdirSync(DATA_DIR, { recursive: true });
       fs.writeFileSync(local, content, 'utf8');
+      if (isSecret) {
+        try {
+          const { resetTokenSecretCache } = await import('./auth.js');
+          resetTokenSecretCache();
+        } catch { /* ماژول نیست؟ — بعد از ری‌استارت هم اعمال می‌شود */ }
+      }
       restored++;
       log('restore ✓', it.name);
     }

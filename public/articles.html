@@ -261,7 +261,10 @@
         let editingArticle = null;  // ✏️ مقاله‌ی در حال ویرایش (null = نوشتن مقاله‌ی جدید)
 
         // متن خام مقاله کاربر → HTML امن (فرار کامل + قالب‌بندی ساده)
-        function formatUserBody(raw) {
+        // preEscaped=true → متن از سرور آمده و سرور قبلاً escape کرده است؛
+        // دوباره escape نکن تا «&amp;» نمایش داده نشود (تک‌گذر).
+        function formatUserBody(raw, preEscaped) {
+          const esc = preEscaped ? function (s) { return s; } : escapeHtml;
           const lines = String(raw || "").split(/\r?\n/);
           let html = "";
           let inList = false;
@@ -271,20 +274,29 @@
             if (!t) { closeList(); return; }
             if (t.indexOf("###") === 0) {
               closeList();
-              html += "<h2>" + escapeHtml(t.slice(3).trim()) + "</h2>";
+              html += "<h2>" + esc(t.slice(3).trim()) + "</h2>";
             } else if (t.indexOf("##") === 0) {
               closeList();
-              html += "<h2>" + escapeHtml(t.slice(2).trim()) + "</h2>";
+              html += "<h2>" + esc(t.slice(2).trim()) + "</h2>";
             } else if (t.indexOf("-") === 0) {
               if (!inList) { html += "<ul>"; inList = true; }
-              html += "<li>" + escapeHtml(t.slice(1).trim()) + "</li>";
+              html += "<li>" + esc(t.slice(1).trim()) + "</li>";
             } else {
               closeList();
-              html += "<p>" + escapeHtml(t) + "</p>";
+              html += "<p>" + esc(t) + "</p>";
             }
           });
           closeList();
           return html;
+        }
+
+        /* 🔧 v6.3 — بازکردن entityهای استاندارد هنگام بارگذاری متن سرور در
+           دفترچهٔ ویرایش؛ وگرنه هر بار ذخیره یک لایه escape اضافه می‌شد */
+        function unescapeEntities(s) {
+          return String(s == null ? "" : s)
+            .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+            .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'")
+            .replace(/&amp;/g, "&");
         }
 
         function readMinutes(a) {
@@ -355,12 +367,18 @@
           hero += "</div>";
 
           $("readerBody").innerHTML = hero +
-            '<article class="a-prose">' + (isCommunity ? formatUserBody(a.body) : a.body) + "</article>";
+            '<article class="a-prose">' + (isCommunity ? formatUserBody(a.body, true) : a.body) + "</article>";
 
-          // ویرایش/حذف فقط توسط نویسنده‌ی همان مقاله (یا آپلودکننده‌ی فایل — مطابق مجوز سرور)
+          // 🔑 v6.3 — ویرایش/حذف بر اساس پرچم «owned» سرور (سازندهٔ واقعی)
+          // یا نقش ادمین — دیگر به تطبیق نامِ محلی وابسته نیست و با تعویض
+          // مرورگر/صفحه از بین نمی‌رود.
+          const cur = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
+          const meAdmin = !!cur && (cur.isAdmin === true ||
+            String(cur.name || "").trim().toLowerCase() === "team chesshub");
           const me = currentUser();
-          const isMine = isCommunity && me &&
-            (a.author === me || (!!a.importedBy && a.importedBy === me));
+          const isMine = isCommunity && (meAdmin ||
+            a.owned === true ||
+            (!!me && (a.author === me || (!!a.importedBy && a.importedBy === me))));
           const editBtn = $("readerEdit");
           editBtn.style.display = isMine ? "flex" : "none";
           editBtn.onclick = function () {
@@ -406,20 +424,32 @@
           if (!confirm("مقاله‌ی «" + a.title + "» برای همیشه حذف شود؟")) return;
           this.disabled = true;
           const self = this;
+          const delId = String(a.serverId || a.id || "");
           CommunityHub.save("articles", "delete", a.serverId || a.id, { author: currentUser() })
             .then(function () {
               toast("🗑 مقاله حذف شد و برای دیگران هم دیگر نمایش داده نمی‌شود");
-              // حذف از نسخه‌ی محلی هم (اگر باشد)
+              // 🔧 v6.3 — حذف «بر اساس شناسه» نه مرجع شیء: همهٔ نسخه‌های تکراری
+              // (کش، لوکال‌استوریج، فهرست رندر) یک‌جا پاک می‌شوند → دیگر هیچ
+              // مقاله‌ای بعد از حذف دوباره در لیست ظاهر نمی‌شود.
               try {
                 const KEY = "chesshub_user_articles";
                 const list = JSON.parse(localStorage.getItem(KEY) || "[]")
-                  .filter(function (x) { return String(x.id) !== String(a.id) && String(x.serverId || "") !== String(a.id); });
+                  .filter(function (x) { return String(x.id) !== delId && String(x.serverId || "") !== delId; });
                 localStorage.setItem(KEY, JSON.stringify(list));
               } catch (e) {}
-              communityArticles = communityArticles.filter(function (x) { return x !== a; });
+              communityArticles = communityArticles.filter(function (x) {
+                return String(x.serverId || x.id || "") !== delId && String(x.id || "") !== delId;
+              });
               renderArticles();
               $("artReader").classList.remove("open");
               document.body.style.overflow = "";
+              // فهرست از سرور تازه گرفته می‌شود تا هیچ نسخهٔ کش‌شده باقی نماند
+              if (window.CommunityHub && CommunityHub.fetchAll) {
+                CommunityHub.fetchAll(true).then(function (c) {
+                  communityArticles = dedupeArticles((c.articles || []).map(normArticle));
+                  renderArticles();
+                }).catch(function () { /* سرور موقتاً در دسترس نیست — لیست محلی درست است */ });
+              }
             })
             .catch(function (err) {
               alert("حذف از سرور ممکن نشد: " + err.message);
@@ -457,6 +487,7 @@
           if (editingArticle) {
             // ✏️ حالت ویرایش — فیلدها با محتوای فعلی مقاله پر می‌شوند
             // (نام نویسنده ثابت می‌ماند؛ سرور فقط نویسنده‌ی همان اثر را می‌پذیرد)
+            // 🔧 v6.3 — متن سرور escape شده است؛ قبل از نشستن در textarea باز شود
             $("wAuthor").value = editingArticle.author || currentUser() || "";
             $("wAuthor").readOnly = true;
             $("wCat").value = editingArticle.category || "سایر";
@@ -464,7 +495,7 @@
             updateIconPreview();
             $("wTitle").value = editingArticle.title || "";
             $("wDesc").value = editingArticle.desc || "";
-            $("wBody").value = editingArticle.body || "";
+            $("wBody").value = unescapeEntities(editingArticle.body || "");
           } else {
             // 👤 نام نویسنده از پروفایل سراسری سایت می‌آید — همیشه قفل است
             $("wAuthor").value =
@@ -508,7 +539,9 @@
           }
           whenAuth(function () {
             const u = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
-            const isAdmin = !!u && String(u.name || "").trim().toLowerCase() === "team chesshub";
+            /* 🔑 v6.3 — نقش واقعی حساب (isAdmin) به‌جای تطبیق نام هاردکد */
+            const isAdmin = !!u && (u.isAdmin === true ||
+              String(u.name || "").trim().toLowerCase() === "team chesshub");
             if (!isAdmin) return;
             fetch("/api/v1/admin/content", { cache: "no-store" })
               .then(function (r) { return r.json(); })
@@ -523,7 +556,7 @@
                   icon: it.thumbIcon || COOP_ICONS[0],
                   title: it.title || "",
                   desc: it.description || "",
-                  body: it.content || "",
+                  body: unescapeEntities(it.content || ""),
                 });
               })
               .catch(function () { toast("❌ خطا در واکشی مقاله"); });
@@ -542,6 +575,18 @@
           x.description = x.description || x.desc;
           x.content = x.content || x.body;
           return x;
+        }
+
+        /* 🔧 v6.3 — حذف نسخه‌های تکراری بر اساس شناسه؛ ورودی همیشه تک‌نسخه است
+           تا ریشهٔ باگ «بعد از حذف، مقاله دوبار دیده می‌شود» خشک شود */
+        function dedupeArticles(list) {
+          const seen = new Set();
+          return (list || []).filter(function (x) {
+            const k = String((x && (x.serverId || x.id)) || "");
+            if (!k || seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
         }
 
         $("wPublish").addEventListener("click", async function () {
@@ -577,16 +622,24 @@
             });
             if (j.item) {
               j.item = normArticle(j.item);
+              /* 🔧 v6.3 — مقالهٔ تازه‌ذخیره‌شده مالِ همین کاربر است (سرور اجازه داده) */
+              j.item.owned = true;
+              const savedId = String(j.item.id);
               if (isEdit) {
-                // جایگزینی نسخه‌ی قبلی در فهرست عمومی
+                // جایگزینی تک‌نسخه‌ای در فهرست عمومی — نسخهٔ تکراری حذف می‌شود
                 const idx = communityArticles.findIndex(function (x) {
-                  return String(x.id) === String(j.item.id);
+                  return String(x.id) === savedId || String(x.serverId || "") === savedId;
                 });
                 if (idx >= 0) communityArticles[idx] = j.item;
                 else communityArticles.unshift(j.item);
               } else {
-                communityArticles.unshift(j.item);
+                const idx = communityArticles.findIndex(function (x) {
+                  return String(x.id) === savedId || String(x.serverId || "") === savedId;
+                });
+                if (idx >= 0) communityArticles[idx] = j.item;
+                else communityArticles.unshift(j.item);
               }
+              communityArticles = dedupeArticles(communityArticles);
               // نسخه‌ی محلی برای حالت آفلاین
               try {
                 const KEY = "chesshub_user_articles";
@@ -629,7 +682,8 @@
               if (!window.CommunityHub) { renderArticles(); applyDeepLink(); return; }
               return CommunityHub.fetchAll()
                 .then(function (c) {
-                  communityArticles = (c.articles || []).map(normArticle); /* 🔧 v6.2 — نرمال‌سازی desc/body */
+                  /* 🔧 v6.3 — همیشه بدون تکرار رندر می‌شود */
+                  communityArticles = dedupeArticles((c.articles || []).map(normArticle));
                   renderArticles();
                   applyDeepLink();
                 })

@@ -47,7 +47,18 @@ function escAttr(s) {
   return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 function escText(s) {
-  return String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /* 🔒 v2.1 — «&» هم escape می‌شود؛ بدون این، ورودی مثل «&ltimg onerror=…&gt»
+     در مرورگر به‌صورت legacy-entity بدون سمی‌کالن دوباره به تگ واقعی
+     بازسازی می‌شد → XSS ذخیره‌شده.
+     🔧 v2.2 — اما entityهای درستِ همین خروجی (که از pass قبلی مانده‌اند)
+     دوباره escape نمی‌شوند تا پاک‌ساز idempotent بماند (publicItem محتوای
+     ذخیره‌شده را مجدداً sanitize می‌کند؛ قبلاً هر بار «&amp;amp;» می‌ساخت).
+     نکته: فقط entity «با سمی‌کالن» مستثناست — «&ltimg» بدون سمی‌کالن
+     همچنان escape می‌شود و خنثی می‌ماند. */
+  return String(s)
+    .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/gi, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 /** URL امن یا null. kind: 'link' | 'img' */

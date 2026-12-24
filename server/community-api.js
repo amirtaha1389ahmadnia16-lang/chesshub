@@ -74,8 +74,12 @@ function fail(res, corsOrigin, status, code, message) {
   json(res, status, { ok: false, error: { code, message } }, corsOrigin);
 }
 
-/** رکورد درس را به شکل امن برای کلاینت برمی‌گرداند */
-function publicItem(rec) {
+/** رکورد درس را به شکل امن برای کلاینت برمی‌گرداند
+    🔧 v6.3 — پرچم «owned»: فقط وقتی کاربرِ درخواست‌دهنده همان سازندهٔ رکورد است
+    true می‌شود؛ کلاینت دکمهٔ ویرایش/حذف را بر همین اساس نشان می‌دهد (به‌جای
+    تطبیق نامِ محلی که با تعویض مرورگر/صفحه از بین می‌رفت). */
+function publicItem(rec, user) {
+  const owned = !!(user && rec.authorUsername && rec.authorUsername === user.username);
   /* آخربازی‌های کاربران — پوزیسیون + مراحل ضبط‌شده */
   if (rec.fen) {
     return {
@@ -88,6 +92,7 @@ function publicItem(rec) {
       author: rec.authorName,
       authorUsername: rec.authorUsername,
       visibility: rec.visibility,
+      owned,
       createdAt: rec.createdAt,
       updatedAt: rec.updatedAt,
     };
@@ -105,6 +110,7 @@ function publicItem(rec) {
       color: rec.color,
       author: rec.authorName,
       visibility: rec.visibility,
+      owned,
       createdAt: rec.createdAt,
       updatedAt: rec.updatedAt,
     };
@@ -121,6 +127,7 @@ function publicItem(rec) {
     content: sanitizeHtml(rec.content), // پاک‌سازی هنگام خواندن → داده‌های قدیمی/آلوده هم امن می‌شوند
     author: rec.authorName,
     visibility: rec.visibility,
+    owned,
     createdAt: rec.createdAt,
     updatedAt: rec.updatedAt,
   };
@@ -155,21 +162,21 @@ export function registerCommunityRoutes(router, corsOrigin) {
     const visible = db.lessons.filter(
       (l) => l.visibility !== 'private' || (user && l.authorUsername === user.username)
     );
-    const lessons = visible.map(publicItem);
+    const lessons = visible.map((l) => publicItem(l, user));
     /* گشایش‌های خصوصی هم فقط برای سازندهٔ خودش */
     const visibleOpenings = db.openings.filter(
       (o) => o.visibility !== 'private' || (user && o.authorUsername === user.username)
     );
-    const openings = visibleOpenings.map(publicItem);
+    const openings = visibleOpenings.map((o) => publicItem(o, user));
     /* آخربازی‌های خصوصی هم فقط برای سازندهٔ خودش */
     const visibleEndgames = db.endgames.filter(
       (e) => e.visibility !== 'private' || (user && e.authorUsername === user.username)
     );
-    const endgames = visibleEndgames.map(publicItem);
+    const endgames = visibleEndgames.map((e) => publicItem(e, user));
     /* مقالات هم مثل درس‌ها: خصوصی فقط برای سازنده (قبلاً همه را بدون فیلتر برمی‌گرداند) */
     const articles = db.articles
       .filter((a) => a.visibility !== 'private' || (user && a.authorUsername === user.username))
-      .map(publicItem);
+      .map((a) => publicItem(a, user));
     const payload = {
       ok: true,
       lessons,
@@ -272,7 +279,7 @@ export function registerCommunityRoutes(router, corsOrigin) {
       };
       list.unshift(rec);
       await saveDb(db);
-      return json(res, 201, { ok: true, item: publicItem(rec) }, cors(req));
+      return json(res, 201, { ok: true, item: publicItem(rec, user) }, cors(req));
     }
 
     if (action === 'publish' && type === 'endgames') {
@@ -312,7 +319,7 @@ export function registerCommunityRoutes(router, corsOrigin) {
       };
       list.unshift(rec);
       await saveDb(db);
-      return json(res, 201, { ok: true, item: publicItem(rec) }, cors(req));
+      return json(res, 201, { ok: true, item: publicItem(rec, user) }, cors(req));
     }
 
     if (action === 'publish') {
@@ -346,7 +353,7 @@ export function registerCommunityRoutes(router, corsOrigin) {
       };
       list.unshift(rec);
       await saveDb(db);
-      return json(res, 201, { ok: true, item: publicItem(rec) }, cors(req));
+      return json(res, 201, { ok: true, item: publicItem(rec, user) }, cors(req));
     }
 
     const id = String(body?.id || '');
@@ -390,7 +397,7 @@ export function registerCommunityRoutes(router, corsOrigin) {
       }
       list[idx].updatedAt = Date.now();
       await saveDb(db);
-      return json(res, 200, { ok: true, item: publicItem(list[idx]) }, cors(req));
+      return json(res, 200, { ok: true, item: publicItem(list[idx], user) }, cors(req));
     }
     /* گشایش‌ها: فیلدهای خودشان هم پچ می‌شود */
     if (type === 'openings') {
@@ -403,19 +410,22 @@ export function registerCommunityRoutes(router, corsOrigin) {
       if (Array.isArray(patch.variants)) list[idx].variants = patch.variants.slice(0, 40);
       list[idx].updatedAt = Date.now();
       await saveDb(db);
-      return json(res, 200, { ok: true, item: publicItem(list[idx]) }, cors(req));
+      return json(res, 200, { ok: true, item: publicItem(list[idx], user) }, cors(req));
     }
+    /* 🔧 v6.3 — سقف هر فیلد همان سقفِ انتشار (توضیح ۵۰۰؛ قبلاً در ویرایش ۲۰۰ بود
+       و توضیح بلند کاربر در هر ویرایش بریده می‌شد) */
+    const CAPS = { title: 200, category: 60, level: 40, duration: 40, description: 500, thumbIcon: 80 };
     for (const f of ['title', 'category', 'level', 'duration', 'description', 'thumbIcon', 'content']) {
       if (f in patch && patch[f] != null) {
         list[idx][f] = f === 'content'
           ? sanitizeHtml(patch[f])
-          : String(patch[f]).slice(0, 200);
+          : String(patch[f]).slice(0, CAPS[f] || 200);
       }
     }
     if ('color' in patch && /^#[0-9a-fA-F]{3,8}$/.test(String(patch.color || ''))) list[idx].color = patch.color;
     list[idx].updatedAt = Date.now();
     await saveDb(db);
-    return json(res, 200, { ok: true, item: publicItem(list[idx]) }, cors(req));
+    return json(res, 200, { ok: true, item: publicItem(list[idx], user) }, cors(req));
   }));
 }
 

@@ -416,9 +416,15 @@
 
     document.getElementById('authFormLogin').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = e.target.querySelector('.auth-submit');
+      const oldHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> در حال ورود…'; }
       const identifier = document.getElementById('loginId').value.trim();
       const password = document.getElementById('loginPw').value;
-      if (!identifier || !password) return authError('ایمیل یا نام کاربری و رمز عبور را وارد کن');
+      if (!identifier || !password) {
+        if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
+        return authError('ایمیل یا نام کاربری و رمز عبور را وارد کن');
+      }
       try {
         const d = await apiPost('/api/v1/auth/login', { identifier, password });
         auth.user = d.user;
@@ -432,17 +438,28 @@
         }
         closeAuthModal();
         renderNavAuth();
+        /* 🔧 v6.3 — رویداد نشست: لینک پنل ادمین و بخش‌های وابسته بدون رفرش به‌روز می‌شوند */
+        try { document.dispatchEvent(new CustomEvent('chesshub:auth-changed')); } catch (e) {}
       } catch (err) {
         authError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
       }
     });
 
     document.getElementById('authFormRegister').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = e.target.querySelector('.auth-submit');
+      const oldHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> در حال ساخت حساب…'; }
       const name = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPw').value;
-      if (!name || !email || !password) return authError('همه فیلدها را پر کن');
+      if (!name || !email || !password) {
+        if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
+        return authError('همه فیلدها را پر کن');
+      }
       try {
         const d = await apiPost('/api/v1/auth/register', { name, email, password });
         auth.user = d.user;
@@ -456,8 +473,11 @@
         }
         closeAuthModal();
         renderNavAuth();
+        try { document.dispatchEvent(new CustomEvent('chesshub:auth-changed')); } catch (e) {}
       } catch (err) {
         authError(err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
       }
     });
 

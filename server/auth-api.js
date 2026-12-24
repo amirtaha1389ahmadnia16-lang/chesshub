@@ -5,7 +5,8 @@
  *  • کوکی نشست HttpOnly — توکن هرگز در پاسخ JSON نمی‌رود
  *  • تغییر رمز نیازمند نشست معتبر
  */
-import { isAppOrigin, 
+import {
+  isAppOrigin,
   registerAccount,
   loginAccount,
   changePassword,
@@ -21,9 +22,21 @@ import { isAppOrigin,
   isSameOrigin,
   isHttps,
   readJsonBody,
+  readAccounts,
 } from './auth.js';
 import { sendJson } from './router.js';
 import { clientIp } from './security.js';
+
+/* 🔧 v6.3 — «من کی‌ام» پروفایل کامل را برمی‌گرداند (نام + نقش ادمین + آواتار).
+   قبلاً فقط name می‌رفت → بعد از تعویض صفحه/بوت مجدد، لینک پنل ادمین و
+   ویرایش ادمینی گم می‌شد. */
+function publicProfileFromToken(payload) {
+  try {
+    const rec = readAccounts()[payload.u];
+    if (rec) return publicProfile(rec);
+  } catch (_e) { /* حساب حذف شده؟ — به شکل قدیمی ادامه بده */ }
+  return { name: payload.n, isAdmin: false };
+}
 
 function setCookieHeader(res, cookie) {
   const prev = res.getHeader('set-cookie');
@@ -127,7 +140,7 @@ export function registerAuthRoutes(router, corsOrigin) {
         setCookieHeader(res, sessionMarker(Math.floor(TOKEN_TTL_MS / 1000)));
       }
     } catch (_e) { /* تمدید شکست خورد؟ نشست فعلی سالم می‌ماند */ }
-    const data = { user: { name: payload.n } };
+    const data = { user: publicProfileFromToken(payload) };
     if (renewedToken) data.renewedToken = renewedToken;
     return sendJson(res, 200, { ok: true, data, meta: { requestId } }, requestId, corsOrigin);
   });

@@ -115,6 +115,15 @@ function getTokenSecret() {
   return tokenSecret;
 }
 
+/* 🔧 v6.3 — بعد از restore کلید نشست از گیت‌هاب (بوت Render)، کلیدِ cached در
+   حافظه باید دور ریخته شود تا امضای توکن/رمزنگاری با نسخهٔ پایدار یکی شود. */
+export function resetTokenSecretCache() {
+  if (tokenSecretSource === 'env') return; // کلید env همیشه اولویت دارد — دست نمی‌زنیم
+  tokenSecret = null;
+  pwdKey = null;
+  tokenSecretSource = '';
+}
+
 /* ---------------- پسورد قابل‌بازیابی برای پنل مدیریت ----------------
    به درخواست مالک سایت: پسورد هر حساب علاوه بر هش scrypt، با AES-256-GCM
    (کلید از data/secret.key) هم ذخیره می‌شود تا پنل ادمین بتواند پسورد
