@@ -889,6 +889,22 @@
   ],
   "articles": [
     {
+      "id": "srv_my1ptgdp304ef81475",
+      "authorUsername": "uitester2",
+      "authorName": "UITester2",
+      "visibility": "public",
+      "createdAt": 1798126040365,
+      "updatedAt": 1798126040365,
+      "title": "مقالهٔ نهایی تست مرورگری",
+      "category": "مبانی",
+      "level": "",
+      "duration": "",
+      "description": "تست کامل انتشار و ویرایش و حذف پس از اصلاحات.",
+      "thumbIcon": "fas fa-chess-pawn",
+      "color": "#2c7da0",
+      "content": "## تیتر تستی\n- مورد اول\n- مورد دوم\nاین واژه **مهم** است و متن کافی برای تست کامل انتشار درون مرورگر پس از اصلاحات نهایی است."
+    },
+    {
       "id": "srv_my1nenrkd73637508c",
       "authorUsername": "amirtaha",
       "authorName": "Amirtaha",
