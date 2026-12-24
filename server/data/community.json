@@ -888,6 +888,23 @@
       "visibility": "public"
     }
   ],
-  "articles": [],
+  "articles": [
+    {
+      "id": "srv_my1b05mxcd0cff3880",
+      "authorUsername": "امیرطاها",
+      "authorName": "امیرطاها",
+      "visibility": "public",
+      "createdAt": 1798101158793,
+      "updatedAt": 1798101158793,
+      "title": "تست برای سلامت سایت",
+      "category": "مبانی",
+      "level": "",
+      "duration": "",
+      "description": "برای سلامت سایت یک تست آنی گرفته میشه.",
+      "thumbIcon": "fas fa-book-open",
+      "color": "#2c7da0",
+      "content": "این مقاله برای تست نوشته شده و بعد از چند ساعت پاک خواهد شد - این مقاله نمایانگر این است که سایت به درستی کار میکند و اگر شما این مقاله رو در سایت خود دیدید یعنی شما هم میتونید بدون دردسر مقاله بسازید."
+    }
+  ],
   "endgames": []
 }
