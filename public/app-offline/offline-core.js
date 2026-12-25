@@ -23,14 +23,25 @@
   var IN_APP = (function () {
     try {
       var h = location.hostname, pr = location.protocol;
-      /* 🔧 v6.4 — مقایسه با host + پورت: قبلاً فقط hostname مقایسه می‌شد و
-         «localhost:3123 با ch.remote» باز هم اپ‌مود می‌شد → انتشار در صف
-         محلی می‌مانید و ظاهراً «منتشر شده» ولی روی سرور نمی‌رفت. */
+      /* 🔧 v6.5 — localhost/127.0.0.1 دیگر به‌خودی‌خود «اپ» فرض نمی‌شود!
+         قبلاً هر صفحه‌ای که از لوکال‌هاست لود می‌شد اپ‌مود می‌شد و همهٔ
+         درخواست‌های API به سرور لایو می‌رفت → نشست روی سایت محلی/پیش‌نمایش
+         «بیرون می‌افتاد» و انتشار محتوا جواب اشتباه می‌گرفت.
+         حالا لوکال‌هاست فقط وقتی اپ است که:
+           ۱) پوستهٔ دسکتاپ واقعی باشد (Neutralino)، یا
+           ۲) ریموت به‌طور صریح تنظیم شده باشد (ch.remote). */
       var hostWithPort = location.host || h;
       if (hostWithPort === REMOTE_HOST || h === 'chesshub-online.onrender.com') return false; // سایت لایو
-      return h === 'appassets.androidplatform.net' || pr.indexOf('appassets') === 0 ||
-        pr.indexOf('neutralino') === 0 || pr.indexOf('file:') === 0 ||
-        h === '127.0.0.1' || h === 'localhost';
+      if (pr.indexOf('appassets') === 0 || pr.indexOf('neutralino') === 0 ||
+        pr.indexOf('file:') === 0 || h === 'appassets.androidplatform.net') return true;
+      if (h === '127.0.0.1' || h === 'localhost') {
+        var isDesktopShell = false;
+        try { isDesktopShell = !!(window.Neutralino || window.NL_PORT); } catch (e) {}
+        var hasExplicitRemote = false;
+        try { hasExplicitRemote = !!localStorage.getItem('ch.remote'); } catch (e) {}
+        return isDesktopShell || hasExplicitRemote;
+      }
+      return false;
     } catch (e) { return false; }
   })();
   /* پرچم اپ — صفحه‌ها با window.CH_APP رفتار اپ را می‌شناسند (بدون پاپ‌آپ و…) */

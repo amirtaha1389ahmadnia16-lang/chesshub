@@ -1280,9 +1280,11 @@ html { background: var(--bg, #f6f8fb); }
 .container > main { flex: 1 0 auto; }
 
 /* ---------- ۳) کادر «بازی‌های زنده» — هم‌اندازهٔ کادر پازل روز ---------- */
-.area-live { align-self: start; }
+/* ارتفاع دقیق با equalizeLiveHeight در js/home.js تنظیم می‌شود (سلکتور .area-live.panel) */
+.area-live.panel { display: flex; flex-direction: column; }
+.area-live.panel .live-box { flex: 1 1 auto; padding: 0.55rem 0.4rem 0.45rem; }
 .area-live .panel { display: flex; flex-direction: column; }
-.area-live .live-box { flex: 0 0 auto; padding: 0.55rem 0.4rem 0.45rem; }
+.area-live .live-box { flex: 1 1 auto; padding: 0.55rem 0.4rem 0.45rem; }
 .area-live .live-box .lv-ico { width: 1.9rem; height: 1.9rem; font-size: 0.85rem; margin-bottom: 0.35rem; }
 .area-live .live-box .lv-empty { font-size: 0.72rem; line-height: 1.6; }
 .area-live .live-list { width: 100%; }

@@ -230,7 +230,8 @@
 
   /* ============ 2ج) کادر «بازی‌های زنده» = هم‌اندازهٔ کادر پازل روز ============ */
   function equalizeLiveHeight() {
-    const live = document.querySelector(".area-live .panel");
+    /* در ایندکس کلاس panel روی خود .area-live است — هر دو حالت پوشش داده شود */
+    const live = document.querySelector(".area-live.panel") || document.querySelector(".area-live .panel") || document.querySelector(".area-live");
     const puzzle = document.querySelector(".puzzle-mini");
     if (!live || !puzzle) return;
     if (window.innerWidth <= 1080) {
