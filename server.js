@@ -21,6 +21,7 @@ import { registerReviewRoutes } from './server/reviews-api.js';
 import { registerCommunityRoutes } from './server/community-api.js';
 import { registerAdminRoutes } from './server/admin-api.js';
 import { registerRushRoutes } from './server/rush-api.js';
+import { registerBotGamesRoutes } from './server/bot-games-api.js';
 import { RateLimiter, DEFAULT_RATE_RULES, AUTH_RATE_RULES } from './server/rate-limit.js';
 import { safeStaticPath, MAX_URL_LENGTH, ERROR_MESSAGES_FA, clientIp } from './server/security.js';
 import { verifyToken, tokenFromReq, migrateFounderAdmin, isAppOrigin } from './server/auth.js';
@@ -116,6 +117,7 @@ registerReviewRoutes(router, CORS_ORIGIN);
 registerCommunityRoutes(router, CORS_ORIGIN);
 registerAdminRoutes(router, CORS_ORIGIN);
 registerRushRoutes(router, CORS_ORIGIN);
+registerBotGamesRoutes(router, CORS_ORIGIN);
 
 const limiter = new RateLimiter([...AUTH_RATE_RULES, ...DEFAULT_RATE_RULES]);
 

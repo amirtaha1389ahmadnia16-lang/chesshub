@@ -834,6 +834,38 @@
         .chips-group .chip-btn { font-size: 0.7rem; padding: 0.4rem 0.2rem; }
         .color-btn { font-size: 0.72rem; padding: 0.45rem 0.2rem; }
       }
+
+      /* ═══ v6.6 — بخش «تاریخچه» بازی‌های کاربر با بات‌ها ═══ */
+      .bot-history-panel { margin-top: 0.4rem; }
+      .bot-history-list { display: flex; flex-direction: column; gap: 0.5rem; }
+      .bh-item {
+        display: flex; align-items: center; gap: 0.6rem;
+        background: var(--surface, #fff);
+        border: 1px solid var(--border, #e3e9f2);
+        border-radius: 12px; padding: 0.55rem 0.7rem;
+      }
+      .bh-avatar { width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover; background: var(--bg, #f6f8fb); flex: 0 0 auto; }
+      .bh-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; gap: 0.1rem; }
+      .bh-main b { font-size: 0.85rem; }
+      .bh-main small { font-size: 0.72rem; color: var(--text-light, #6b7a90); font-weight: 600; }
+      .bh-date { direction: ltr; text-align: right; }
+      .bh-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 99px; }
+      .bh-win  { background: #e6f7ec; color: #17803d; }
+      .bh-loss { background: #fdeaea; color: #b3261e; }
+      .bh-draw { background: #eef1f6; color: #55627a; }
+      .bh-pgn {
+        flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+        border: 1px solid var(--border, #e3e9f2); background: var(--bg, #f6f8fb);
+        color: var(--accent, #2563eb); cursor: pointer; display: grid; place-items: center;
+        font-size: 0.8rem; transition: var(--transition, 0.15s);
+      }
+      .bh-pgn:hover { background: var(--accent, #2563eb); color: #fff; }
+      .empty-history { text-align: center; color: var(--text-light, #6b7a90); font-size: 0.8rem; font-weight: 700; padding: 1rem; }
+      @media (max-width: 640px) {
+        .bh-item { flex-wrap: wrap; }
+        .bh-badge { order: 3; }
+        .bh-pgn { order: 4; margin-inline-start: auto; }
+      }
     </style>
       <link rel="stylesheet" href="/css/site.css?v=26.4" />
       <link rel="stylesheet" href="/css/responsive.css?v=12.0" />
@@ -989,6 +1021,22 @@
         </div>
       </div>
 
+      <!-- ═══ v6.6 — بخش «تاریخچه»: بازی‌های این کاربر با بات‌ها (از سرور) ═══ -->
+      <section class="lsuite-head" style="margin-top:1.4rem;">
+        <div class="lsuite-head-text">
+          <h2 style="font-size:1.15rem; display:flex; align-items:center; gap:0.5rem;">
+            <i class="fas fa-clock-rotate-left"></i> تاریخچه
+            <small style="font-weight:600; color:var(--text-light,#6b7a90);">بازی‌های تو با بات‌ها</small>
+          </h2>
+          <p id="botHistorySub">آخرین ۲۰ بازی‌ای که با بات‌ها تمام کرده‌ای — با دکمهٔ دانلود، PGN هر بازی را بگیر.</p>
+        </div>
+        <div class="bot-history-panel">
+          <div id="botHistoryList" class="bot-history-list">
+            <div class="empty-history">در حال خواندن تاریخچه…</div>
+          </div>
+        </div>
+      </section>
+
       <div id="footer-placeholder"></div>
     </div>
 
@@ -1045,8 +1093,8 @@
     <script src="js/board-ui-legacy.js?v=15.6"></script>
     <script src="js/gamereview.js?v=15.2"></script>
     <script src="js/pgn-viewer.js?v=1.1"></script>
-    <script src="js/bots.js?v=2.3"></script>
-    <script src="js/engine-game.js?v=3.21"></script>
+    <script src="js/bots.js?v=2.4"></script>
+    <script src="js/engine-game.js?v=3.23"></script>
       <script src="/js/site.js?v=28"></script>
   </body>
 </html>

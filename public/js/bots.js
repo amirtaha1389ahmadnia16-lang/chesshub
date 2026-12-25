@@ -176,7 +176,7 @@
   // غنی‌سازی + مسیر آواتار طبق قرارداد
   BOTS.forEach(function (b) {
     b.faRating = faDigits(b.rating);
-    b.avatar = "/assets/bots/" + b.id + ".png";
+    b.avatar = "/assets/bots/" + b.id + ".png?v=66";
     b.avatarAlt = "/assets/bots/" + b.id + ".jpg";
     b.engineProfile = b.profile;
   });

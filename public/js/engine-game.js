@@ -36,6 +36,7 @@
   let timerInterval = null;
   let isActive = false;
   let gameStarted = false;
+  let gameStartedAt = 0; // v6.6 — شروع زمان بازی برای مدت‌زمان تاریخچه
   let gameEnded = false;
   let botThinking = false;
   let uciMoves = [];
@@ -338,7 +339,111 @@
     const openResult = () => $("resultOverlay").classList.add("open");
     if (reason === "checkmate") setTimeout(openResult, 1200);
     else openResult();
+
+    // 🗂 v6.6 — ذخیرهٔ بازی روی سرور (فایل bot-games.json) + تازه‌سازی تاریخچه
+    saveBotGame(reason);
   }
+
+  // ===== v6.6 — بخش «تاریخچه»: ذخیره‌سازی و نمایش بازی‌های کاربر با بات‌ها =====
+  function guestId() {
+    let id = null;
+    try {
+      id = localStorage.getItem("chesshub_guest_id");
+      if (!id) {
+        id = "g" + Date.now().toString(16) + "-" + Math.random().toString(16).slice(2, 10);
+        localStorage.setItem("chesshub_guest_id", id);
+      }
+    } catch (e) { id = ""; }
+    return id;
+  }
+  function saveBotGame(reason) {
+    if (!uciMoves.length || !selectedBot || !lastResult || lastResult === "*") return;
+    const user = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
+    const rec = {
+      botId: selectedBot.id,
+      botName: selectedBot.name,
+      userColor: userColor,
+      result: lastResult,
+      reason: reason,
+      moves: uciMoves.length,
+      pgn: buildPgn(),
+      timeControl: selectedTime || "-",
+      durationMs: gameStartedAt ? Date.now() - gameStartedAt : 0,
+      endedAt: Date.now(),
+    };
+    if (user && user.name) rec.ownerName = user.name;
+    else rec.guestId = guestId();
+    fetch("/api/bot-games", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(rec),
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.ok) refreshBotHistory();
+    }).catch(function () { /* آفلاین — تاریخچه از دستگاه محلی می‌آید */ });
+  }
+  function resultFa(result, userColor) {
+    // نتیجه از دید کاربر
+    const userWin = (userColor === "b" ? result === "0-1" : result === "1-0");
+    if (result === "1/2-1/2") return { t: "تساوی", cls: "draw" };
+    return userWin ? { t: "برد", cls: "win" } : { t: "باخت", cls: "loss" };
+  }
+  function reasonFa(r) {
+    return {
+      checkmate: "کیش‌ومات", stalemate: "پات", insufficient: "مهرهٔ ناکافی",
+      threefold: "تکرار سه‌باره", fifty: "قانون ۵۰ حرکت", timeout: "تمام‌شدن وقت",
+      resign: "انصراف", abandon: "رهاشده",
+    }[r] || r;
+  }
+  function fmtDate(ts) {
+    try {
+      return new Date(ts).toLocaleDateString("fa-IR", { month: "long", day: "numeric" }) +
+        " — " + new Date(ts).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return ""; }
+  }
+  function refreshBotHistory() {
+    const box = $("botHistoryList");
+    if (!box) return;
+    const user = window.ChessHubAuth && ChessHubAuth.current ? ChessHubAuth.current() : null;
+    const qs = user && user.name ? "" : "?guest=" + encodeURIComponent(guestId());
+    fetch("/api/bot-games" + qs + (qs ? "&" : "?") + "limit=20", { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        const games = j && j.ok ? j.data.games : null;
+        if (!games) return;
+        if (!games.length) {
+          box.innerHTML = '<div class="empty-history">هنوز بازی‌ای ثبت نشده — اولین بازی‌ات را با یک بات شروع کن!</div>';
+          return;
+        }
+        box.innerHTML = games.map(function (g) {
+          const res = resultFa(g.result, g.userColor);
+          const avatar = "/assets/bots/" + g.botId + ".png?v=66";
+          return '<div class="bh-item">' +
+            '<img class="bh-avatar" src="' + avatar + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
+            '<div class="bh-main"><b>' + g.botName + '</b>' +
+            '<small>' + reasonFa(g.reason) + ' · ' + g.moves + ' حرکت · ' + (!g.timeControl || g.timeControl === "0" || g.timeControl === "-" ? "بدون وقت" : g.timeControl) + '</small>' +
+            '<small class="bh-date">' + fmtDate(g.endedAt) + '</small></div>' +
+            '<span class="bh-badge bh-' + res.cls + '">' + res.t + '</span>' +
+            (g.pgn ? '<button type="button" class="bh-pgn" data-pgn="' + g.pgn.replace(/"/g, "&quot;").replace(/\n/g, "\\n") + '" title="دانلود PGN"><i class="fas fa-download"></i></button>' : "") +
+            '</div>';
+        }).join("");
+      })
+      .catch(function () {
+        box.innerHTML = '<div class="empty-history">تاریخچه الان در دسترس نیست — بعداً دوباره نگاه کن.</div>';
+      });
+  }
+  // کلیک روی دکمهٔ دانلود PGN هر ردیف تاریخچه
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest && e.target.closest(".bh-pgn");
+    if (!btn) return;
+    const pgn = btn.getAttribute("data-pgn").replace(/\\n/g, "\n");
+    const blob = new Blob([pgn], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "chesshub-bot-game.pgn";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
 
   // ===== شروع/ریست =====
   function startGame() {
@@ -348,7 +453,9 @@
     else userColor = selectedColorChoice === "white" ? "w" : "b";
 
     clearSavedGame();
+    gameStartedAt = Date.now();
     gameEnded = false; gameStarted = true; isActive = true;
+    if (!gameStartedAt) gameStartedAt = Date.now();
     engineFailNotified = false;
     game = new Chess();
     reviewPly = null; reviewLastMove = null;
@@ -790,6 +897,7 @@
       userTime = typeof p.ut === "number" ? p.ut : Infinity;
       botTime = typeof p.bt === "number" ? p.bt : Infinity;
       gameEnded = false; gameStarted = true; isActive = true;
+    if (!gameStartedAt) gameStartedAt = Date.now();
       engineFailNotified = false; botThinking = false;
       reviewPly = null; reviewLastMove = null; lastResult = "*";
       clockSnapshots = [];
@@ -955,6 +1063,9 @@
     document.addEventListener("pieceSetChanged", function () { refresh(); });
     document.addEventListener("themeChanged", function () { refresh(); });
   }
+
+  // v6.6 — تاریخچه در نخستین بوت صفحه تازه می‌شود
+  refreshBotHistory();
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
