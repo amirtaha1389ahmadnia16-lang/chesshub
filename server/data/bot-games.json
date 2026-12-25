@@ -1,4 +1,1 @@
-{
- "games": [],
- "updatedAt": 0
-}
+{"games":[{"id":"my2xc7soyf2v1j","owner":"g:g1a2acff9d10-21ddba0a","ownerName":"مهمان","guest":true,"botId":"bot3-2","botName":"ویکتور","userColor":"w","result":"0-1","reason":"checkmate","moves":44,"pgn":"[Event \"ChessHub — بازی با ربات\"]\n[Site \"ChessHub\"]\n[Date \"2026.12.25\"]\n[White \"مهمان\"]\n[Black \"ویکتور (Viktor)\"]\n[Result \"0-1\"]\n[TimeControl \"-\"]\n\n1. e4 e5 2. f4 exf4 3. Nf3 d6 4. d4 g5 5. Nc3 g4 6. Bxf4 gxf3 7. Qxf3 Qh4+ 8. g3 Qg4 9. Qf2 Ne7 10. Be2 Qe6 11. Rf1 Bg7 12. O-O-O O-O 13. Nd5 Nxd5 14. exd5 Qxd5 15. c4 Qe6 16. Rde1 Nc6 17. d5 Qe4 18. dxc6 Bf5 19. Bd1 Qb1+ 20. Kd2 Qxb2+ 21. Ke3 Qc3+ 22. Ke2 Qd3# 0-1","timeControl":"0","durationMs":353835,"endedAt":1798199139035}],"updatedAt":1798199139193}
