@@ -33,7 +33,13 @@ window.ContribGuide = (function () {
     "width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center}" +
     ".cgu-close:hover{background:#fef2f2;color:#e05252}" +
     ".cgu-card{position:relative}" +
-    ".cgu-body{padding:1.1rem 1.5rem 1.2rem;overflow-y:auto;text-align:right;color:#17203a;line-height:2.1;font-size:.83rem}" +
+    ".cgu-body{padding:1.1rem 1.5rem 1.2rem;overflow-y:auto;text-align:right;color:#17203a;line-height:2.1;font-size:.83rem;" +
+    "scrollbar-width:thin;scrollbar-color:#8fb0da transparent}" +
+    ".cgu-body::-webkit-scrollbar{width:6px}" +
+    ".cgu-body::-webkit-scrollbar-track{background:transparent}" +
+    ".cgu-body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b7cbe8,#8fb0da);border-radius:99px;" +
+    "border:2px solid transparent;background-clip:padding-box}" +
+    ".cgu-body::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#9db8dd,#6f96c9);background-clip:padding-box}" +
     ".cgu-sec{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:.85rem 1rem;margin-bottom:.8rem}" +
     ".cgu-sec:last-child{margin-bottom:0}" +
     ".cgu-sec h4{margin:0 0 .45rem;font-size:.86rem;font-weight:800;color:#0e2a55;display:flex;align-items:center;gap:.45rem}" +

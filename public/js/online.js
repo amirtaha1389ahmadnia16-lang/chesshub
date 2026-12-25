@@ -467,6 +467,30 @@
     histPage = 1;
     renderHistRows();
   }
+  /* 🔧 v6.7 — ساخت PGN از حرکات UCI برای دکمهٔ دانلود تاریخچه */
+  function uciToPgn(g, wName, bName) {
+    try {
+      const cg = new Chess();
+      (g.moves || []).forEach(function (m) {
+        if (!m || m.length < 4) return;
+        cg.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m.length > 4 ? m[4] : undefined });
+      });
+      const d = new Date(g.date || Date.now());
+      const hdr = '[Event "ChessHub — بازی آنلاین"]\n[Site "ChessHub"]\n[Date "' +
+        d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0") + '"]\n' +
+        '[White "' + wName + '"]\n[Black "' + bName + '"]\n[Result "' + (g.result || "*") + '"]\n\n';
+      return hdr + (cg.pgn({ maxWidth: 80, newline: "\n" }) || "") + " " + (g.result || "*");
+    } catch (e0) { return ""; }
+  }
+  function downloadPgnFile(pgn, name) {
+    if (!pgn) return;
+    const blob = new Blob([pgn], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name || "chesshub-online-game.pgn";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
   function resultForMe(g) {
     const won = (g.myColor === "w" && g.result === "1-0") || (g.myColor === "b" && g.result === "0-1");
     const draw = g.result === "1/2-1/2" || g.result === "*";
@@ -506,7 +530,10 @@
           timeFa(g.date) + " · " + reasonFa(g.reason) +
           (isMine ? "" : ' <span class="ol-private-note">حرکات خصوصی</span>') + "</div>" +
         "</div>" +
-        '<div class="ol-row-side">' + resBadge + "</div>";
+        '<div class="ol-row-side">' + resBadge +
+        (isMine && g.moves && g.moves.length ? '<button type="button" class="ol-row-act ol-row-review" title="مرور بازی"><i class="fas fa-chess-knight"></i></button>' : "") +
+        (isMine && g.moves && g.moves.length ? '<button type="button" class="ol-row-act ol-row-dl" title="دانلود PGN"><i class="fas fa-download"></i></button>' : "") +
+        "</div>";
       if (isMine && g.moves && g.moves.length) {
         div.addEventListener("click", function () {
           window.GameReview.open({
@@ -517,6 +544,21 @@
             subtitle: "برابر " + (g.opponent ? g.opponent.name : "") + " — " + tcMinuteStr(g.tc),
             result: g.result,
           });
+        });
+        div.querySelector(".ol-row-review").addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          window.GameReview.open({
+            moves: g.moves || [],
+            white: wName,
+            black: bName,
+            title: "بازی آنلاین ChessHub",
+            subtitle: "برابر " + (g.opponent ? g.opponent.name : "") + " — " + tcMinuteStr(g.tc),
+            result: g.result,
+          });
+        });
+        div.querySelector(".ol-row-dl").addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          downloadPgnFile(uciToPgn(g, wName, bName), "chesshub-online-" + (g.gameId || "game") + ".pgn");
         });
       } else {
         div.style.cursor = "default";

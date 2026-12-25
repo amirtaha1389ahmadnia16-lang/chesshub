@@ -404,7 +404,7 @@ blockquote.art-quote p { margin: 0.15rem 0; font-size: 0.85rem; }
   display: grid !important;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
-  border-radius: 10px;
+  border-radius: 6px; /* 🔧 v6.7 — مثل بقیهٔ سایت، نه خیلی گرد */
   overflow: hidden;
   box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.5);
   flex-shrink: 0;

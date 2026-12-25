@@ -835,36 +835,78 @@
         .color-btn { font-size: 0.72rem; padding: 0.45rem 0.2rem; }
       }
 
-      /* ═══ v6.6 — بخش «تاریخچه» بازی‌های کاربر با بات‌ها ═══ */
-      .bot-history-panel { margin-top: 0.4rem; }
-      .bot-history-list { display: flex; flex-direction: column; gap: 0.5rem; }
-      .bh-item {
-        display: flex; align-items: center; gap: 0.6rem;
-        background: var(--surface, #fff);
-        border: 1px solid var(--border, #e3e9f2);
-        border-radius: 12px; padding: 0.55rem 0.7rem;
+      /* ═══ v6.7 — بخش «تاریخچه»: کادر و ردیف‌ها دقیقاً هم‌سبک بازی آنلاین ═══ */
+      .bh-panel {
+        margin-top: 0.4rem;
+        background: #ffffff;
+        border: 1px solid #dbe1ea;
+        border-radius: 14px;
+        padding: 0.9rem;
+        max-height: 26rem;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #8fb0da transparent;
       }
-      .bh-avatar { width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover; background: var(--bg, #f6f8fb); flex: 0 0 auto; }
-      .bh-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; gap: 0.1rem; }
-      .bh-main b { font-size: 0.85rem; }
-      .bh-main small { font-size: 0.72rem; color: var(--text-light, #6b7a90); font-weight: 600; }
-      .bh-date { direction: ltr; text-align: right; }
-      .bh-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 99px; }
-      .bh-win  { background: #e6f7ec; color: #17803d; }
-      .bh-loss { background: #fdeaea; color: #b3261e; }
-      .bh-draw { background: #eef1f6; color: #55627a; }
-      .bh-pgn {
-        flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 50%;
-        border: 1px solid var(--border, #e3e9f2); background: var(--bg, #f6f8fb);
-        color: var(--accent, #2563eb); cursor: pointer; display: grid; place-items: center;
-        font-size: 0.8rem; transition: var(--transition, 0.15s);
+      .bh-panel::-webkit-scrollbar { width: 6px; }
+      .bh-panel::-webkit-scrollbar-track { background: transparent; }
+      .bh-panel::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #b7cbe8, #8fb0da);
+        border-radius: 99px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
       }
-      .bh-pgn:hover { background: var(--accent, #2563eb); color: #fff; }
-      .empty-history { text-align: center; color: var(--text-light, #6b7a90); font-size: 0.8rem; font-weight: 700; padding: 1rem; }
+      .bh-panel::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #9db8dd, #6f96c9);
+        background-clip: padding-box;
+      }
+      .bh-gamelist { display: flex; flex-direction: column; gap: 0.28rem; }
+      .bh-row {
+        display: flex; align-items: center; gap: 0.5rem;
+        background: rgba(148, 163, 184, 0.05);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 0.42rem 0.6rem;
+        transition: all 0.2s ease;
+        min-height: 42px;
+      }
+      .bh-row:hover { background: rgba(59, 130, 246, 0.07); border-color: rgba(59, 130, 246, 0.3); }
+      .bh-row .bh-av {
+        width: 30px; height: 30px; border-radius: 50%;
+        overflow: hidden; background: rgba(148, 163, 184, 0.15);
+        flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      }
+      .bh-row .bh-av img { width: 100%; height: 100%; object-fit: cover; }
+      .bh-row .bh-main { flex: 1; min-width: 0; }
+      .bh-row .bh-title {
+        font-size: 0.76rem; font-weight: 800; color: #17203a;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .bh-row .bh-title span { font-weight: 700; color: #5b6577; font-size: 0.68rem; margin-inline-start: 0.3rem; }
+      .bh-row .bh-sub {
+        font-size: 0.62rem; color: #5b6577; font-weight: 700;
+        display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+      }
+      .bh-side { display: flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
+      .bh-res { font-size: 0.64rem; font-weight: 800; border-radius: 99px; padding: 0.08rem 0.5rem; white-space: nowrap; }
+      .bh-res.bh-win  { background: rgba(47, 158, 110, 0.13); color: #2f9e6e; }
+      .bh-res.bh-loss { background: rgba(224, 82, 82, 0.13); color: #e05252; }
+      .bh-res.bh-draw { background: rgba(148, 163, 184, 0.13); color: #5b6577; }
+      .bh-act {
+        width: 26px; height: 26px; border-radius: 9px;
+        border: 1px solid #dbe1ea; background: #fff;
+        color: #2563eb; cursor: pointer; font-size: 0.68rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: all 0.15s ease;
+      }
+      .bh-act:hover { background: #2563eb; border-color: #2563eb; color: #fff; transform: translateY(-1px); }
+      .bh-empty {
+        text-align: center; color: #5b6577; font-size: 0.8rem; font-weight: 700;
+        padding: 1.4rem 0.8rem;
+      }
+      .bh-empty i { display: block; font-size: 1.5rem; color: #9db8dd; margin-bottom: 0.45rem; }
       @media (max-width: 640px) {
-        .bh-item { flex-wrap: wrap; }
-        .bh-badge { order: 3; }
-        .bh-pgn { order: 4; margin-inline-start: auto; }
+        .bh-row { flex-wrap: wrap; }
+        .bh-side { order: 3; margin-inline-start: auto; }
       }
     </style>
       <link rel="stylesheet" href="/css/site.css?v=26.4" />
@@ -1031,8 +1073,10 @@
           <p id="botHistorySub">آخرین ۲۰ بازی‌ای که با بات‌ها تمام کرده‌ای — با دکمهٔ دانلود، PGN هر بازی را بگیر.</p>
         </div>
         <div class="bot-history-panel">
-          <div id="botHistoryList" class="bot-history-list">
-            <div class="empty-history">در حال خواندن تاریخچه…</div>
+          <div class="bh-panel">
+            <div id="botHistoryList" class="bh-gamelist">
+              <div class="bh-empty">در حال خواندن تاریخچه…</div>
+            </div>
           </div>
         </div>
       </section>
@@ -1094,7 +1138,7 @@
     <script src="js/gamereview.js?v=15.2"></script>
     <script src="js/pgn-viewer.js?v=1.1"></script>
     <script src="js/bots.js?v=2.4"></script>
-    <script src="js/engine-game.js?v=3.23"></script>
-      <script src="/js/site.js?v=28"></script>
+    <script src="js/engine-game.js?v=3.24"></script>
+      <script src="/js/site.js?v=29"></script>
   </body>
 </html>

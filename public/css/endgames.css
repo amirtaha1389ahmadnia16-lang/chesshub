@@ -766,12 +766,71 @@
 }
 .eg-wip p a { color: var(--accent, #3b82f6); font-weight: 800; text-decoration: none; }
 .eg-wip p a:hover { text-decoration: underline; }
+/* 🔧 v6.7 — نوار پیشرفت «در حال ساخت» */
+.eg-wip-progress { margin: 0 auto 1.2rem; max-width: 300px; }
+.eg-wip-progress-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: #eef2f8;
+  border: 1px solid var(--gray-border, #e2e8f0);
+  overflow: hidden;
+}
+.eg-wip-progress-bar span {
+  display: block;
+  height: 100%;
+  width: 67%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent, #3b82f6), var(--accent-dark, #2563eb));
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.4);
+  animation: egProgress 1.4s ease-out both;
+}
+@keyframes egProgress { from { width: 0; } to { width: 67%; } }
+.eg-wip-progress small {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-light, #64748b);
+}
+/* 🔧 v6.7 — دکمه‌های لینک داخل تابلو */
+.eg-wip-links {
+  margin-top: 1.3rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.eg-wip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.3rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-family: inherit;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent-dark, #2563eb));
+  box-shadow: 0 5px 14px -5px rgba(37, 99, 235, 0.6);
+  transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+}
+.eg-wip-btn:hover { transform: translateY(-1.5px); filter: brightness(1.06); }
+.eg-wip-btn.ghost {
+  background: #fff;
+  color: var(--accent, #2563eb);
+  border: 1px solid var(--gray-border, #dbe1ea);
+  box-shadow: none;
+}
+.eg-wip-btn.ghost:hover { background: var(--accent-soft, #ebf4ff); }
 .eg-wip-steps {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.eg-wip-steps span.done i { color: #2f9e6e; }
+.eg-wip-steps span.done { border-color: rgba(47, 158, 110, 0.35); background: rgba(47, 158, 110, 0.06); }
 .eg-wip-steps span {
   display: inline-flex;
   align-items: center;

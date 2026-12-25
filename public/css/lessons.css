@@ -101,15 +101,14 @@
   border-color: var(--accent, #3182ce);
   box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
 }
+/* 🔧 v6.7 — چیپ‌ها wrap می‌شوند؛ دیگر هیچ چیپی از لبه کادر بریده نمی‌شود */
 .lsuite-chips {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   padding: 0.15rem 0;
 }
-.lsuite-chips::-webkit-scrollbar { display: none; }
 
 /* چیپ فیلتر — مشترک */
 .chip {

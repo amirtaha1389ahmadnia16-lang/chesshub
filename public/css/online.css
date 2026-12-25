@@ -193,10 +193,21 @@
   max-height: calc(100vh - 120px);
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+  scrollbar-color: #8fb0da transparent;
 }
+/* 🔧 v6.7 — اسکرول‌بار هم‌سبک برند (نه خاکستریِ بی‌روح): نازک، گرادیانی، فاصله از لبه */
 .ol-panel::-webkit-scrollbar { width: 6px; }
-.ol-panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 99px; }
+.ol-panel::-webkit-scrollbar-track { background: transparent; }
+.ol-panel::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #b7cbe8, #8fb0da);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.ol-panel::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #9db8dd, #6f96c9);
+  background-clip: padding-box;
+}
 
 /* ═══ HUD تماشا ═══ */
 .ol-spect-hud {
@@ -739,6 +750,15 @@
 /* آیکون نوع زمان */
 .ol-tc-ic { font-size: 0.62rem; color: var(--ol-sky); }
 .ol-tc-code { direction: ltr; font-weight: 800; font-size: 0.64rem; color: var(--ol-dim); }
+/* 🔧 v6.7 — دکمه‌های مرور/دانلود روی ردیف تاریخچه */
+.ol-row-act {
+  width: 26px; height: 26px; border-radius: 9px;
+  border: 1px solid var(--ol-line); background: #fff;
+  color: var(--ol-sky, #2563eb); cursor: pointer; font-size: 0.68rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.15s ease;
+}
+.ol-row-act:hover { background: var(--ol-sky, #2563eb); border-color: var(--ol-sky, #2563eb); color: #fff; transform: translateY(-1px); }
 .ol-badge-playing {
   background: rgba(214, 158, 46, 0.12);
   color: var(--ol-gold);

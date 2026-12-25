@@ -547,12 +547,10 @@
   }
 
   // ===== پیش‌نمایش =====
-  function updatePreview() {
-    previewContent.innerHTML = editorArea.innerHTML;
-  }
-  editorArea.addEventListener("input", updatePreview);
-  editorArea.addEventListener("keyup", updatePreview);
-  editorArea.addEventListener("click", updatePreview);
+  /* 🔧 v6.7 — بخش «پیش‌نمایش محتوا» حذف شد؛ تابع فقط no-op می‌ماند
+     تا صدا زدن‌های دیگر جایشان نشکند */
+  function updatePreview() {}
+  previewContent && (previewContent.innerHTML = "");
 
   // ===== Toast =====
   function showToast(text, type = "success") {
@@ -795,7 +793,7 @@
         else if (el.type !== "color") el.value = "";
       });
     editorArea.innerHTML = "";
-    previewContent.innerHTML = "";
+    if (previewContent) previewContent.innerHTML = "";
     tablePanel.style.display = "none";
     selectedIcon = "fas fa-book-open";
     selectedIconInput.value = selectedIcon;

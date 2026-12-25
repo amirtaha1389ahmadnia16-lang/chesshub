@@ -85,6 +85,14 @@ export function sanitizeBotGame(body, sessionUser) {
   if (pgn.length > MAX_PGN_BYTES) pgn = pgn.slice(0, MAX_PGN_BYTES);
   if (!/\[Event /.test(pgn)) pgn = ''; // PGN بدون سرستون را ذخیره نکن
 
+  /* 🔧 v6.7 — حرکات UCI برای دکمهٔ «مرور بازی» در تاریخچه */
+  let uci = [];
+  if (Array.isArray(b.uci)) {
+    uci = b.uci
+      .filter(function (x) { return /^[a-h][1-8][a-h][1-8][qrbnQRBN]?$/.test(String(x)); })
+      .slice(0, 300);
+  }
+
   let owner, ownerName, guest = false;
   if (sessionUser) {
     owner = 'u:' + sessionUser.username;
@@ -109,6 +117,7 @@ export function sanitizeBotGame(body, sessionUser) {
     reason,
     moves,
     pgn,
+    uci,
     timeControl,
     durationMs,
     endedAt: Number.isFinite(Number(b.endedAt)) ? Math.round(Number(b.endedAt)) : Date.now(),

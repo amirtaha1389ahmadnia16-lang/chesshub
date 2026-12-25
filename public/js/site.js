@@ -15,7 +15,7 @@
   try {
     const uiLink = document.createElement('link');
     uiLink.rel = 'stylesheet';
-    uiLink.href = '/css/chesshub-ui.css?v=1.0';
+    uiLink.href = '/css/chesshub-ui.css?v=1.1';
     (document.head || document.documentElement).appendChild(uiLink);
   } catch (e) { /* بدون استایل یکپارچه هم صفحه کار می‌کند */ }
 

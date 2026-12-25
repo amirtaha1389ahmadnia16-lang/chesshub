@@ -370,6 +370,7 @@
       timeControl: selectedTime || "-",
       durationMs: gameStartedAt ? Date.now() - gameStartedAt : 0,
       endedAt: Date.now(),
+      uci: uciMoves.slice(-300),
     };
     if (user && user.name) rec.ownerName = user.name;
     else rec.guestId = guestId();
@@ -412,37 +413,61 @@
         const games = j && j.ok ? j.data.games : null;
         if (!games) return;
         if (!games.length) {
-          box.innerHTML = '<div class="empty-history">هنوز بازی‌ای ثبت نشده — اولین بازی‌ات را با یک بات شروع کن!</div>';
+          box.innerHTML = '<div class="bh-empty"><i class="fas fa-chess-pawn"></i> هنوز بازی‌ای ثبت نشده — اولین بازی‌ات را با یک بات شروع کن!</div>';
           return;
         }
+        /* 🔧 v6.7 — ردیف‌ها دقیقاً به سبک تاریخچهٔ بازی آنلاین (.ol-row) */
         box.innerHTML = games.map(function (g) {
           const res = resultFa(g.result, g.userColor);
           const avatar = "/assets/bots/" + g.botId + ".png?v=66";
-          return '<div class="bh-item">' +
-            '<img class="bh-avatar" src="' + avatar + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
-            '<div class="bh-main"><b>' + g.botName + '</b>' +
-            '<small>' + reasonFa(g.reason) + ' · ' + g.moves + ' حرکت · ' + (!g.timeControl || g.timeControl === "0" || g.timeControl === "-" ? "بدون وقت" : g.timeControl) + '</small>' +
-            '<small class="bh-date">' + fmtDate(g.endedAt) + '</small></div>' +
-            '<span class="bh-badge bh-' + res.cls + '">' + res.t + '</span>' +
-            (g.pgn ? '<button type="button" class="bh-pgn" data-pgn="' + g.pgn.replace(/"/g, "&quot;").replace(/\n/g, "\\n") + '" title="دانلود PGN"><i class="fas fa-download"></i></button>' : "") +
-            '</div>';
+          const tc = (!g.timeControl || g.timeControl === "0" || g.timeControl === "-") ? "بدون وقت" : g.timeControl;
+          const pgnAttr = g.pgn ? g.pgn.replace(/"/g, "&quot;").replace(/\n/g, "\\n") : "";
+          const uciAttr = (g.uci && g.uci.length) ? JSON.stringify(g.uci).replace(/"/g, "&quot;") : "";
+          return '<div class="bh-row">' +
+            '<span class="bh-av"><img src="' + avatar + '" alt="" onerror="this.style.visibility=\'hidden\'" /></span>' +
+            '<div class="bh-main">' +
+              '<div class="bh-title"><b>' + g.botName + '</b> <span dir="ltr">' + (g.result === "1/2-1/2" ? "½" : g.result.replace("-", "–")) + '</span></div>' +
+              '<div class="bh-sub">' + reasonFa(g.reason) + ' · ' + g.moves + ' حرکت · ' + tc + ' · ' + fmtDate(g.endedAt) + '</div>' +
+            '</div>' +
+            '<div class="bh-side">' +
+              '<span class="bh-res bh-' + res.cls + '">' + res.t + '</span>' +
+              (uciAttr ? '<button type="button" class="bh-act bh-review" data-uci="' + uciAttr + '" data-bot="' + g.botName + '" data-color="' + g.userColor + '" data-result="' + g.result + '" title="مرور بازی"><i class="fas fa-chess-knight"></i></button>' : "") +
+              (pgnAttr ? '<button type="button" class="bh-act bh-pgn" data-pgn="' + pgnAttr + '" title="دانلود PGN"><i class="fas fa-download"></i></button>' : "") +
+            '</div>' +
+          '</div>';
         }).join("");
       })
       .catch(function () {
-        box.innerHTML = '<div class="empty-history">تاریخچه الان در دسترس نیست — بعداً دوباره نگاه کن.</div>';
+        box.innerHTML = '<div class="bh-empty">تاریخچه الان در دسترس نیست — بعداً دوباره نگاه کن.</div>';
       });
   }
-  // کلیک روی دکمهٔ دانلود PGN هر ردیف تاریخچه
+  // کلیک روی دکمه‌های تاریخچه — مرور بازی و دانلود PGN
   document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest && e.target.closest(".bh-pgn");
-    if (!btn) return;
-    const pgn = btn.getAttribute("data-pgn").replace(/\\n/g, "\n");
-    const blob = new Blob([pgn], { type: "text/plain" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "chesshub-bot-game.pgn";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const pgnBtn = e.target && e.target.closest && e.target.closest(".bh-pgn");
+    if (pgnBtn) {
+      const pgn = pgnBtn.getAttribute("data-pgn").replace(/\\n/g, "\n");
+      const blob = new Blob([pgn], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "chesshub-bot-game.pgn";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      return;
+    }
+    const revBtn = e.target && e.target.closest && e.target.closest(".bh-review");
+    if (revBtn && window.GameReview) {
+      let uci = [];
+      try { uci = JSON.parse(revBtn.getAttribute("data-uci")); } catch (e2) {}
+      if (!uci.length) return;
+      window.GameReview.open({
+        moves: uci,
+        white: revBtn.getAttribute("data-color") === "b" ? revBtn.getAttribute("data-bot") + " (بات)" : "تو",
+        black: revBtn.getAttribute("data-color") === "b" ? "تو" : revBtn.getAttribute("data-bot") + " (بات)",
+        title: "بازی با بات ChessHub",
+        subtitle: "برابر " + revBtn.getAttribute("data-bot"),
+        result: revBtn.getAttribute("data-result"),
+      });
+    }
   });
 
   // ===== شروع/ریست =====

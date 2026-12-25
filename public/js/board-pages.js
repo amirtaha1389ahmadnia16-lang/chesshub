@@ -274,6 +274,9 @@
     var fens = [cfg.s || cfg.fen];
     (cfg.m || []).forEach(function (mv) { if (mv && mv[2]) fens.push(mv[2]); });
     if (!fens[fens.length - 1]) fens[fens.length - 1] = cfg.fen;
+    /* 🔧 v6.7 — صفحهٔ بدون حرکت: چینش نهاییِ سازنده نمایش داده می‌شود،
+       نه موقعیت شروع (باگ: «پوزیسیون چیده‌شده درج نمی‌شد») */
+    if (!(cfg.m || []).length) fens = [cfg.fen];
     var idx = fens.length - 1; /* همیشه از حرکت آخر */
     var auto = null;
 
@@ -382,12 +385,9 @@
     eraser.addEventListener('click', function () { shapes = []; redrawShapes(); });
     drow.appendChild(eraser);
     box.appendChild(drow);
-    var box = document.createElement('div');
-    box.className = 'ch-page-box';
-    var board = buildBoardEl(fenToCells(fens[idx].split(' ')[0]), cfg, set);
-    box.appendChild(board);
 
-    if (!cfg.st) {
+    /* کنترل پخش فقط وقتی معنا دارد که حداقل یک حرکت ثبت شده باشد */
+    if (!cfg.st && fens.length > 1) {
       var ctl = document.createElement('div');
       ctl.className = 'ch-ctl';
       ctl.innerHTML =
@@ -504,7 +504,10 @@
         if (existingCfg) {
           try {
             S.startPlacement = String(existingCfg.s || existingCfg.fen).split(' ')[0];
-            S.cells = fenToCells(S.startPlacement);
+            /* 🔧 v6.7 — ویرایش از «وضعیت ذخیره‌شدهٔ» بلوک باز می‌شود، نه از
+               موقعیت شروع (باگ: چینش اختصاصی هنگام ویرایش از بین می‌رفت) */
+            var savedPlacement = String(existingCfg.fen || existingCfg.s || S.startPlacement).split(' ')[0];
+            S.cells = fenToCells(savedPlacement);
             S.moves = Array.isArray(existingCfg.m) ? existingCfg.m.slice() : [];
             var lastFen = String(existingCfg.fen || existingCfg.s || '');
             if (lastFen.split(' ')[1]) S.turn = lastFen.split(' ')[1];
@@ -652,6 +655,10 @@
           markPal();
           if (S.mode !== 'place') setMode('place');
         });
+        /* 🔧 v6.7 — تب‌های «چینش مهره / حرکت‌ها» سیم‌کشی شدند (قبلاً هیچ
+           لیسنری نداشتند و تب حرکت‌ها اصلاً کار نمی‌کرد) */
+        ov.querySelector('#bpTabPlace').addEventListener('click', function () { setMode('place'); });
+        ov.querySelector('#bpTabMoves').addEventListener('click', function () { setMode('moves'); });
         boardSel.addEventListener('change', redrawBuilder);
         setSel.addEventListener('change', function () { buildPal(); redrawBuilder(); });
         turnSel.addEventListener('change', function () { S.turn = turnSel.value; });
@@ -736,6 +743,8 @@
       menu.innerHTML =
         '<button type="button" data-m="edit"><i class="fas fa-pen"></i> ویرایش</button>' +
         '<button type="button" data-m="del" class="del"><i class="fas fa-trash"></i> حذف</button>';
+      /* 🔧 v6.7 — حذف دومرحله‌ای: کلیک اول فقط هشدار می‌دهد؛ کلیک دوم حذف می‌کند */
+      var delArmed = false;
       var rect = block.getBoundingClientRect();
       var hostRect = editorEl.getBoundingClientRect();
       menu.style.top = Math.max(4, rect.top - hostRect.top - 40) + 'px';
@@ -748,7 +757,12 @@
         e2.preventDefault();
         e2.stopPropagation();
         if (b.dataset.m === 'del') {
-          /* حذف کامل بلوک — یک بار */
+          if (!delArmed) {
+            delArmed = true;
+            b.innerHTML = '<i class="fas fa-triangle-exclamation"></i> مطمئنی؟ دوباره بزن';
+            return;
+          }
+          /* حذف کامل بلوک — فقط با تأیید دومرحله‌ای */
           block.remove();
           closeMenu();
           editorEl.dispatchEvent(new Event('input', { bubbles: true }));
